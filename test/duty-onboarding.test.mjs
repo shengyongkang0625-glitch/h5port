@@ -21,7 +21,7 @@ function workspace(t) {
     return project(root)
   }
   function run(status, ...args) {
-    const command = [path.join(home, 'bin/h5port.mjs'), 'duty', ...args, '--end', end, '--json']
+    const command = [path.join(home, 'bin/lightfold.mjs'), 'duty', ...args, '--end', end, '--json']
     const result = spawnSync(process.execPath, command, {
       cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, NODE_NO_WARNINGS: '1' },
     })
@@ -37,18 +37,18 @@ test('首次值班按游戏展示可选渠道，未绑定不生成经营异常�
   game('island', { wechat: {} })
   const r = run(2, 'games', '--online', '--out', 'out')
   assert.equal(r.onboarding.length, 2)
-  assert.equal(r.onboarding[0].next, 'h5port connect --to taptap,wechat,toutiao,bilibili --interactive')
-  assert.equal(r.onboarding[1].next, 'h5port connect --to wechat --interactive')
+  assert.equal(r.onboarding[0].next, 'lightfold connect --to taptap,wechat,toutiao,bilibili --interactive')
+  assert.equal(r.onboarding[1].next, 'lightfold connect --to wechat --interactive')
   assert.match(r.text, /飞行<示例>.*未绑定 TapTap、微信小游戏、抖音小游戏、B 站 Toy/)
   assert.match(r.text, /未开通.*跳过/)
-  assert.match(read('.html'), /飞行&lt;示例&gt;.*h5port connect --to taptap,wechat,toutiao,bilibili/)
+  assert.match(read('.html'), /飞行&lt;示例&gt;.*lightfold connect --to taptap,wechat,toutiao,bilibili/)
   assert.deepEqual(JSON.parse(read('.json')).onboarding, r.onboarding)
   assert.doesNotMatch(read('-alerts.json'), /onboarding|--interactive/)
   assert.equal(r.critical, false)
   for (const key of ['signals', 'groups', 'alerts', 'changes', 'followups']) assert.deepEqual(r[key], [])
   const scoped = run(2, 'games/flight', '--to', 'TapTap', '--role', '运营', '--online')
-  assert.equal(scoped.onboarding[0].next, 'h5port connect --to taptap --interactive')
-  assert.equal(scoped.onboarding[0].recheck, 'h5port duty . --online --to taptap')
+  assert.equal(scoped.onboarding[0].next, 'lightfold connect --to taptap --interactive')
+  assert.equal(scoped.onboarding[0].recheck, 'lightfold duty . --online --to taptap')
   assert.equal(scoped.pulls[0].skipped, true)
   assert.equal(scoped.critical, false)
   assert.deepEqual(scoped.signals, [])
@@ -78,7 +78,7 @@ test('已有绑定或手工日报的游戏默认不提醒其他渠道，零值�
   assert.deepEqual(r.onboarding, [])
   assert.deepEqual(run(0, 'games/older', '--to', 'taptap').onboarding, [])
   const scoped = run(0, 'games/reported', '--to', 'taptap,wechat')
-  assert.equal(scoped.onboarding[0].next, 'h5port connect --to wechat --interactive')
+  assert.equal(scoped.onboarding[0].next, 'lightfold connect --to wechat --interactive')
 })
 
 test('离线空日报保留退出码，周报不追补当前提示，演练不推荐正式绑定', (t) => {

@@ -28,144 +28,144 @@ const releaseVersion = JSON.parse(
   fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ).version
 const quickHelp = [
-  '游港 H5Port  ' + releaseVersion + '   ·   从一份 H5 准备多平台发行包',
+  'Lightfold  ' + releaseVersion + '   ·   从一份 H5 准备多平台发行包',
   '',
-  '本机试用   h5port init --example --verify    内置独立 Canvas 页面，无需账号，验证首屏需本机 Chrome',
-  '首次接入   h5port init ./game.zip',
+  '本机试用   lightfold init --example --verify    内置独立 Canvas 页面，无需账号，验证首屏需本机 Chrome',
+  '首次接入   lightfold init ./game.zip',
   '          也可传单个 HTML 或含 index.html 的发布目录。默认 TapTap、微信小游戏、抖音小游戏、B 站 Toy。',
   '          可信游戏加 --verify 可用无头 Chrome 检查四端首屏。可选 --out 新工程目录、--name 游戏名、--version 1.0.0、',
   '          --orientation landscape|portrait、--to 微信,抖音。默认保留原包，新工程放在当前目录的 游戏名-port。',
-  'English   h5port init --example --en    Add --en to init or check --verify for an English summary.',
+  'English   lightfold init --example --en    Add --en to init or check --verify for an English summary.',
   '',
   '进入生成的工程目录后，也可以用 --root 指定工程',
-  '工具准备   h5port connect --setup       首次下载微信官方编译器和 B 站 Toy Doctor，可在工程外执行',
-  '只读查找   h5port connect --discover    查询已登录渠道，按游戏名筛选。加 --to 抖音 或 --to TapTap 查候选',
-  '连接渠道   h5port connect               查看本机缺少的绑定，不登录、不上传',
-  '软著草稿   h5port copyright             从工程源码生成本地核对材料，绝不上传或提交登记',
-  '          h5port connect --interactive 跟随提示填写公开 ID，可跳过没有账号的渠道',
-  '复查首屏   h5port check --verify        重新构建与本机首屏检查，保留原有报告',
+  '工具准备   lightfold connect --setup       首次下载微信官方编译器和 B 站 Toy Doctor，可在工程外执行',
+  '只读查找   lightfold connect --discover    查询已登录渠道，按游戏名筛选。加 --to 抖音 或 --to TapTap 查候选',
+  '连接渠道   lightfold connect               查看本机缺少的绑定，不登录、不上传',
+  '软著草稿   lightfold copyright             从工程源码生成本地核对材料，绝不上传或提交登记',
+  '          lightfold connect --interactive 跟随提示填写公开 ID，可跳过没有账号的渠道',
+  '复查首屏   lightfold check --verify        重新构建与本机首屏检查，保留原有报告',
   '          启动较慢可加 --startup 6000（等待毫秒，范围 500 到 15000），检查后看 compare.html',
-  '官方预检   h5port publish --official     分渠道检查发行包、读取已绑账号权限、预览发行计划，不上传',
+  '官方预检   lightfold publish --official     分渠道检查发行包、读取已绑账号权限、预览发行计划，不上传',
   '          可信游戏加 --ide 让已绑定的抖音小游戏在官方 IDE 编译并运行。无账号也能预检其他端。',
-  '          示例  h5port publish --official --ide --to TapTap,微信,抖音,B站',
-  '广告接入   h5port ads verify --apply      可信游戏自动探索奖励并模拟验证，成功才绑定，广告保持关闭',
-  '奖励核查   h5port ads audit --online     区分本版开发包、官方模拟器与客户端发奖事件，不开广告',
-  '广告条件   h5port ads status --online    核对已有位置与权限。抖音报表工具用 connect --setup --to 抖音',
-  '多游戏值班 h5port duty ./games --online   读取已绑定渠道，按岗位交接。自动执行用 duty watch，七日复盘用 duty week',
-  '经营大盘   h5port data --online --html 经营.html  核验已绑定渠道。离线复看用 data，查官方工具用 data tools',
-  '数据接入   h5port data check             本机核验事件。无账号可用 data sample --html 演练.html 体验对账',
-  '收益观测   h5port ads income             平台日报、真实到账、模拟漏斗分开查看。详见 ads --help',
-  '发行计划   h5port publish               只预览各端计划，不加 --execute 不上传',
-  '日常管理   h5port hub .                 已有游戏的发行、数据和运营工作台',
+  '          示例  lightfold publish --official --ide --to TapTap,微信,抖音,B站',
+  '广告接入   lightfold ads verify --apply      可信游戏自动探索奖励并模拟验证，成功才绑定，广告保持关闭',
+  '奖励核查   lightfold ads audit --online     区分本版开发包、官方模拟器与客户端发奖事件，不开广告',
+  '广告条件   lightfold ads status --online    核对已有位置与权限。抖音报表工具用 connect --setup --to 抖音',
+  '多游戏值班 lightfold duty ./games --online   读取已绑定渠道，按岗位交接。自动执行用 duty watch，七日复盘用 duty week',
+  '经营大盘   lightfold data --online --html 经营.html  核验已绑定渠道。离线复看用 data，查官方工具用 data tools',
+  '数据接入   lightfold data check             本机核验事件。无账号可用 data sample --html 演练.html 体验对账',
+  '收益观测   lightfold ads income             平台日报、真实到账、模拟漏斗分开查看。详见 ads --help',
+  '发行计划   lightfold publish               只预览各端计划，不加 --execute 不上传',
+  '日常管理   lightfold hub .                 已有游戏的发行、数据和运营工作台',
   '',
-  '单个渠道示例   h5port connect --to 微信 --app-id 你的微信AppID',
-  '               h5port connect --to 抖音 --app-id 你的抖音AppID',
-  '               h5port connect --to TapTap --dev-id 开发者ID --app-id 游戏ID',
-  '               h5port connect --to B站 --toy-id 已有作品ID',
+  '单个渠道示例   lightfold connect --to 微信 --app-id 你的微信AppID',
+  '               lightfold connect --to 抖音 --app-id 你的抖音AppID',
+  '               lightfold connect --to TapTap --dev-id 开发者ID --app-id 游戏ID',
+  '               lightfold connect --to B站 --toy-id 已有作品ID',
   '小游戏可选 --ad-unit 广告位ID。改绑需 --replace-binding。勿输入密钥、口令或令牌。',
-  '抖音埋点   h5port connect --to 抖音 --analytics on|off   仅适用于已登记的 hp_gameplay 和 hp_rewarded，旧包需重新构建。',
+  '抖音埋点   lightfold connect --to 抖音 --analytics on|off   仅适用于已登记的 hp_gameplay 和 hp_rewarded，旧包需重新构建。',
   '接入、连接与发行预览支持中文渠道名，旧命令中 toutiao 为抖音小游戏，douyin 为抖音小站。',
-  '完整命令   h5port help all     结构化结果加 --json',
+  '完整命令   lightfold help all     结构化结果加 --json',
 ].join('\n')
 const help = [
-  'H5Port 游港 · H5 游戏发行与变现     ' + releaseVersion,
+  'Lightfold · H5 游戏发行与变现     ' + releaseVersion,
   '',
-  '  h5port hub 目录... [--source live|preview]    多游戏发行、数据、运营和对账工作台',
-  '  h5port hub accounts 目录... [--to wechat,toutiao,bilibili] [--out 外部模板路径 | --pull --days 7]    渠道账号、到期提醒、归属和逐日核验',
-  '  h5port hub accounts 目录... --to wechat --pull --days 14 --html 微信.html    微信经营核验与只读大盘，wxgame 或 wxstats 模式支持用户分析',
-  '  h5port hub dy-auth status|login|resume    查看报表登录或显式打开、完成官方授权',
-  '  h5port hub dy-local [游戏代号] --pull --html 抖音.html    用已授权的 dymg 发现小游戏并核验近 14 个完整日，无需工程',
-  '  h5port dy-placements --to toutiao           只读核对流量主资格、已配置激励广告位与开关',
-  '  h5port dy-events --to toutiao [--file 核对.json]    埋点清单、验收计数与人工核对记录',
-  '  h5port play-mini --to toutiao --reward-test --journey 路线.json [--record]    模拟奖励，不使用真实广告',
-  '  h5port preview --ide --to toutiao --reward-test [--execute]    仅临时预览模拟奖励，隔离存档与上报',
-  '  h5port hub accounts 目录... --to toutiao --pull --days 14 --html 抖音.html    抖音小游戏经营数据与只读大盘',
-  '  h5port hub wx-local 工程 --out 本机目录 --pull [--at 09:00]    用已有凭据查微信大盘。另加 --issue-stable 会调用微信签发凭据，非只读',
-  '  h5port hub intake 目录... --source live|preview --file 报表.json [--apply]    本机预览或合入多游戏日报及渠道导出',
-  '  h5port hub duty 目录... [--end YYYY-MM-DD] [--as-of YYYY-MM-DD] [--out 目录]    本机值班归档',
-  '  h5port hub watch 目录... --at 09:00 --out 目录 [--pull --to taptap]    前台每日值班',
-  '  h5port hub week 目录... [--end YYYY-MM-DD]    七天历史、恢复、风险与分群',
-  '  h5port hub market 目录...    只读 B 站 Toy 公开选品',
-  '  h5port hub team-init --out 成员文件    创建本机访问码，放在工程外并按需设置范围',
-  '  h5port hub 目录... --team 成员文件    按成员、游戏和角色进入本机工作台',
-  '  h5port hub refresh 目录... [--to taptap,bilibili,wechat,toutiao,douyin]    只读核验并缓存平台读数，不改账本',
-  '  h5port hub morning 目录... [--source live|preview]    昨日指标、平台状态和未结跟进',
-  '  h5port hub brief 目录... [--json]    按风险排序的运营建议与依据，只读',
-  '  h5port hub report 目录... [--html 工作台.html]    经营快照或 JSON',
-  '  h5port hub plan|sandbox 目录... [--to 渠道列表]    多项目本地计划或模拟收包',
-  '  h5port hub collect 目录...    多游戏采集和配置接口，独立于管理端',
-  '  h5port ai ops [--out .agents/skills/yougang-ops]   查看或导出发行与经营分析技能',
-  '  h5port ai [--out .agents/skills/yougang]   查看或导出 AI 创作指引 SKILL.md',
-  '  h5port create 新目录 --engine canvas|phaser|pixi|three [--name 游戏名]   从零生成 AI 接入项目',
-  '  h5port ship [--version 1.1.0] [--announcement 文案 --multiplier 2] [--official]   六端离线验收与版本交付',
-  '  h5port convert 新目录 --source 游戏 [--orientation portrait|landscape] [--lobby] [--fit-safe]',
+  '  lightfold hub 目录... [--source live|preview]    多游戏发行、数据、运营和对账工作台',
+  '  lightfold hub accounts 目录... [--to wechat,toutiao,bilibili] [--out 外部模板路径 | --pull --days 7]    渠道账号、到期提醒、归属和逐日核验',
+  '  lightfold hub accounts 目录... --to wechat --pull --days 14 --html 微信.html    微信经营核验与只读大盘，wxgame 或 wxstats 模式支持用户分析',
+  '  lightfold hub dy-auth status|login|resume    查看报表登录或显式打开、完成官方授权',
+  '  lightfold hub dy-local [游戏代号] --pull --html 抖音.html    用已授权的 dymg 发现小游戏并核验近 14 个完整日，无需工程',
+  '  lightfold dy-placements --to toutiao           只读核对流量主资格、已配置激励广告位与开关',
+  '  lightfold dy-events --to toutiao [--file 核对.json]    埋点清单、验收计数与人工核对记录',
+  '  lightfold play-mini --to toutiao --reward-test --journey 路线.json [--record]    模拟奖励，不使用真实广告',
+  '  lightfold preview --ide --to toutiao --reward-test [--execute]    仅临时预览模拟奖励，隔离存档与上报',
+  '  lightfold hub accounts 目录... --to toutiao --pull --days 14 --html 抖音.html    抖音小游戏经营数据与只读大盘',
+  '  lightfold hub wx-local 工程 --out 本机目录 --pull [--at 09:00]    用已有凭据查微信大盘。另加 --issue-stable 会调用微信签发凭据，非只读',
+  '  lightfold hub intake 目录... --source live|preview --file 报表.json [--apply]    本机预览或合入多游戏日报及渠道导出',
+  '  lightfold hub duty 目录... [--end YYYY-MM-DD] [--as-of YYYY-MM-DD] [--out 目录]    本机值班归档',
+  '  lightfold hub watch 目录... --at 09:00 --out 目录 [--pull --to taptap]    前台每日值班',
+  '  lightfold hub week 目录... [--end YYYY-MM-DD]    七天历史、恢复、风险与分群',
+  '  lightfold hub market 目录...    只读 B 站 Toy 公开选品',
+  '  lightfold hub team-init --out 成员文件    创建本机访问码，放在工程外并按需设置范围',
+  '  lightfold hub 目录... --team 成员文件    按成员、游戏和角色进入本机工作台',
+  '  lightfold hub refresh 目录... [--to taptap,bilibili,wechat,toutiao,douyin]    只读核验并缓存平台读数，不改账本',
+  '  lightfold hub morning 目录... [--source live|preview]    昨日指标、平台状态和未结跟进',
+  '  lightfold hub brief 目录... [--json]    按风险排序的运营建议与依据，只读',
+  '  lightfold hub report 目录... [--html 工作台.html]    经营快照或 JSON',
+  '  lightfold hub plan|sandbox 目录... [--to 渠道列表]    多项目本地计划或模拟收包',
+  '  lightfold hub collect 目录...    多游戏采集和配置接口，独立于管理端',
+  '  lightfold ai ops [--out .agents/skills/lightfold-ops]   查看或导出发行与经营分析技能',
+  '  lightfold ai [--out .agents/skills/lightfold]   查看或导出 AI 创作指引 SKILL.md',
+  '  lightfold create 新目录 --engine canvas|phaser|pixi|three [--name 游戏名]   从零生成 AI 接入项目',
+  '  lightfold ship [--version 1.1.0] [--announcement 文案 --multiplier 2] [--official]   六端离线验收与版本交付',
+  '  lightfold convert 新目录 --source 游戏 [--orientation portrait|landscape] [--lobby] [--fit-safe]',
   '    自动生成微信和抖音小游戏工程，输出 mini-out。已有 onboard 工程可直接用 convert',
-  '  h5port play-mini --to wechat,toutiao [--journey route.json]  离线宿主模拟，实际执行游戏 ZIP',
-  '  h5port rehearse-mini --to wechat,toutiao [--record]  隔离演练激励，--record 仅写入 preview',
-  '  h5port access --to wechat,toutiao [--online] 查身份、授权与缺口',
-  '  h5port devices --to wechat,toutiao   三种屏幕、刘海安全区、切后台再恢复，本机模拟',
-  '  h5port explore 原始H5.zip [--out 新目录] [--official]   自主探索、双端验奖、本机收包和预览大盘',
-  '  h5port income-proof [--source live|preview] [--to 渠道]   对照展示、完播、发奖和对账缺口',
-  '  h5port earn [scan|auto|coins|life|item|revive]  自动找奖励并跑跳过、异常、双回调。--apply 通过才绑定',
+  '  lightfold play-mini --to wechat,toutiao [--journey route.json]  离线宿主模拟，实际执行游戏 ZIP',
+  '  lightfold rehearse-mini --to wechat,toutiao [--record]  隔离演练激励，--record 仅写入 preview',
+  '  lightfold access --to wechat,toutiao [--online] 查身份、授权与缺口',
+  '  lightfold devices --to wechat,toutiao   三种屏幕、刘海安全区、切后台再恢复，本机模拟',
+  '  lightfold explore 原始H5.zip [--out 新目录] [--official]   自主探索、双端验奖、本机收包和预览大盘',
+  '  lightfold income-proof [--source live|preview] [--to 渠道]   对照展示、完播、发奖和对账缺口',
+  '  lightfold earn [scan|auto|coins|life|item|revive]  自动找奖励并跑跳过、异常、双回调。--apply 通过才绑定',
   '    [--before start|按钮文字|"X,Y@等待毫秒+X,Y"] [--after "X,Y+X,Y"] [--amount 数额] [--pick 编号] [--spend] [--record]',
   '    [--screen 390x844] [--timeout 毫秒] [--startup 毫秒] [--anchor top-right]  不需要编写规则。详见 docs/earn.md',
-  '  h5port field-suite --file explore.json --out field-suite   生成双端真机复测包',
-  '  h5port field-suite --file field-suite/suite.json --logs field-suite/logs   汇总真机日志',
-  '  h5port field-export --to wechat,toutiao --out field-out   导出真机诊断副本',
-  '  h5port field-read --to wechat --file field.log   核对日志与原构建，待人工复核',
-  '  h5port clearing init|check|import [clearing.json] --to wechat --source preview   广告日报/账单/到账核对',
-  '  h5port incentives scan | bind rule.json | test route.json [--record] | clear  局内激励，详见 docs/incentives.md',
-  '  h5port rewards-test                  复活、翻倍、道具的本地验证与幂等发奖演练',
-  '  h5port audit-income [文件|init] [--source preview|live] 对账和异常检查',
-  '  h5port onboard 目录 --source 成品 [--orientation landscape|portrait] [--lobby]',
+  '  lightfold field-suite --file explore.json --out field-suite   生成双端真机复测包',
+  '  lightfold field-suite --file field-suite/suite.json --logs field-suite/logs   汇总真机日志',
+  '  lightfold field-export --to wechat,toutiao --out field-out   导出真机诊断副本',
+  '  lightfold field-read --to wechat --file field.log   核对日志与原构建，待人工复核',
+  '  lightfold clearing init|check|import [clearing.json] --to wechat --source preview   广告日报/账单/到账核对',
+  '  lightfold incentives scan | bind rule.json | test route.json [--record] | clear  局内激励，详见 docs/incentives.md',
+  '  lightfold rewards-test                  复活、翻倍、道具的本地验证与幂等发奖演练',
+  '  lightfold audit-income [文件|init] [--source preview|live] 对账和异常检查',
+  '  lightfold onboard 目录 --source 成品 [--orientation landscape|portrait] [--lobby]',
   '    兼容导入、分析入口。--lobby 添加可跳过的活动入口和自愿装饰奖励',
-  '  h5port scan                                检查引擎、运行方式与外部依赖',
-  '  h5port paths show|apply                   发现并映射脚本中的绝对资源目录',
-  '  h5port attach <渠道> <小游戏目录或 ZIP>      导入各自的引擎导出工程',
-  '  h5port rehearse --to taptap,leyuan,game4399 隔离验证入口奖励，需 --lobby',
-  '  h5port listing init|check|pack [--out 目录] 准备多渠道首发资料与交接包',
-  '  h5port settle init|import|show [CSV]        分账与多笔到账对账，默认 preview',
-  '  h5port reviews init|import|show|sync [文件] 跟进版本、回执与平台只读状态',
-  '  h5port ops set|schedule --to 渠道1,渠道2   批量原子变更，使用 ops undo <编号> 恢复',
-  '  h5port demo [目录]                         建示例、模拟并发上传、打开本地服务',
-  '  h5port init [目录] [--source dist]         接入 HTML、发布 ZIP、构建目录，或创建示例',
-  '  h5port channels [--goal ads|h5|auto]       渠道、官方入口、能力及限制',
-  '  h5port enable <渠道1,渠道2>                     添加渠道默认配置，不覆盖现有项',
-  '  h5port recommend --goal ads|reach|auto|h5  根据游戏入口、独家配置和工具筛选',
-  '  h5port estimate --players 1000 --requests 2 --show-rate 80 --ecpm 25 --cost 30',
-  '  h5port doctor [--online] [--strict]        实编译，查上传与激励条件，online 只读 TapTap',
-  '  h5port build [--out 目录]                  汇总各渠道独立包、摘要和后续步骤',
-  '  h5port verify --journey route.json        一键核对 ZIP、交接、玩法、模拟回执与入口奖励',
-  '  h5port smoke [--journey route.json]       用 Chrome 跑实际 H5 包，验证点按、声音与存档',
-  '  h5port check [--official]                  检查包，显式启用官方工具检查',
-  '  h5port check --official --ide --to toutiao [--journey 路线.json]    抖音 IDE 编译、截图、运行验证，不上传',
-  '  h5port publish --ide --to toutiao [--execute]    抖音默认测试通道开发版，同通道已有版本会被替换',
-  '  h5port preview --ide --to toutiao [--show-in-ide] [--execute]    抖音真机扫码预览，执行时会上传预览包',
-  '  h5port debug --ide --to toutiao [--diagnostic] [--execute]    打开原包或离线诊断副本，接续官方真机调试',
-  '  h5port debug --ide --to toutiao --file 设备日志    只读提取并核对本次真机诊断日志',
-  '  h5port publish                             预览上传对象及执行条件',
-  '  h5port publish --sandbox [--fail wechat]   向本地隔离收包端传输，可模拟单端失败',
-  '  h5port publish --execute --to <列表>       实际上传，明确选择渠道，保留各自回执',
-  '  h5port history                             查看各批上传记录',
-  '  h5port reconcile <渠道> <key> <结果>       人工对账后标记 absent 或 uploaded',
-  '  h5port ops show|history [--to <列表>]      查看运营配置或历史',
-  '  h5port ops set <渠道> --announcement 文案 [--multiplier 2] [--ads on|off]',
-  '  h5port ops schedule <渠道> --from 带时区时间 --until 带时区时间 --announcement 文案 --multiplier 2',
-  '  h5port ops calendar [--to 列表]             查看活动排期和取消记录',
-  '  h5port ops cancel <渠道> <活动编号>         取消本地排期，静态包需重建',
-  '  h5port ops rollback <渠道> <修订号>        恢复指定配置，产生新修订号',
-  '  h5port native <渠道> <动作> [--dry-run]    读取原生能力，动作见 channels',
-  '  h5port sync wechat|toutiao ads|stats       同步平台日报，微信仅支持 ads',
-  '  h5port sync taptap stats                   合并平台按日活跃和新增设备',
-  '  h5port import <文件.json> [--replace]      按字段合并日报，--replace 则整行替换',
+  '  lightfold scan                                检查引擎、运行方式与外部依赖',
+  '  lightfold paths show|apply                   发现并映射脚本中的绝对资源目录',
+  '  lightfold attach <渠道> <小游戏目录或 ZIP>      导入各自的引擎导出工程',
+  '  lightfold rehearse --to taptap,leyuan,game4399 隔离验证入口奖励，需 --lobby',
+  '  lightfold listing init|check|pack [--out 目录] 准备多渠道首发资料与交接包',
+  '  lightfold settle init|import|show [CSV]        分账与多笔到账对账，默认 preview',
+  '  lightfold reviews init|import|show|sync [文件] 跟进版本、回执与平台只读状态',
+  '  lightfold ops set|schedule --to 渠道1,渠道2   批量原子变更，使用 ops undo <编号> 恢复',
+  '  lightfold demo [目录]                         建示例、模拟并发上传、打开本地服务',
+  '  lightfold init [目录] [--source dist]         接入 HTML、发布 ZIP、构建目录，或创建示例',
+  '  lightfold channels [--goal ads|h5|auto]       渠道、官方入口、能力及限制',
+  '  lightfold enable <渠道1,渠道2>                     添加渠道默认配置，不覆盖现有项',
+  '  lightfold recommend --goal ads|reach|auto|h5  根据游戏入口、独家配置和工具筛选',
+  '  lightfold estimate --players 1000 --requests 2 --show-rate 80 --ecpm 25 --cost 30',
+  '  lightfold doctor [--online] [--strict]        实编译，查上传与激励条件，online 只读 TapTap',
+  '  lightfold build [--out 目录]                  汇总各渠道独立包、摘要和后续步骤',
+  '  lightfold verify --journey route.json        一键核对 ZIP、交接、玩法、模拟回执与入口奖励',
+  '  lightfold smoke [--journey route.json]       用 Chrome 跑实际 H5 包，验证点按、声音与存档',
+  '  lightfold check [--official]                  检查包，显式启用官方工具检查',
+  '  lightfold check --official --ide --to toutiao [--journey 路线.json]    抖音 IDE 编译、截图、运行验证，不上传',
+  '  lightfold publish --ide --to toutiao [--execute]    抖音默认测试通道开发版，同通道已有版本会被替换',
+  '  lightfold preview --ide --to toutiao [--show-in-ide] [--execute]    抖音真机扫码预览，执行时会上传预览包',
+  '  lightfold debug --ide --to toutiao [--diagnostic] [--execute]    打开原包或离线诊断副本，接续官方真机调试',
+  '  lightfold debug --ide --to toutiao --file 设备日志    只读提取并核对本次真机诊断日志',
+  '  lightfold publish                             预览上传对象及执行条件',
+  '  lightfold publish --sandbox [--fail wechat]   向本地隔离收包端传输，可模拟单端失败',
+  '  lightfold publish --execute --to <列表>       实际上传，明确选择渠道，保留各自回执',
+  '  lightfold history                             查看各批上传记录',
+  '  lightfold reconcile <渠道> <key> <结果>       人工对账后标记 absent 或 uploaded',
+  '  lightfold ops show|history [--to <列表>]      查看运营配置或历史',
+  '  lightfold ops set <渠道> --announcement 文案 [--multiplier 2] [--ads on|off]',
+  '  lightfold ops schedule <渠道> --from 带时区时间 --until 带时区时间 --announcement 文案 --multiplier 2',
+  '  lightfold ops calendar [--to 列表]             查看活动排期和取消记录',
+  '  lightfold ops cancel <渠道> <活动编号>         取消本地排期，静态包需重建',
+  '  lightfold ops rollback <渠道> <修订号>        恢复指定配置，产生新修订号',
+  '  lightfold native <渠道> <动作> [--dry-run]    读取原生能力，动作见 channels',
+  '  lightfold sync wechat|toutiao ads|stats       同步平台日报，微信仅支持 ads',
+  '  lightfold sync taptap stats                   合并平台按日活跃和新增设备',
+  '  lightfold import <文件.json> [--replace]      按字段合并日报，--replace 则整行替换',
   '    [{"day":"2026-12-20","channel":"taptap","version":"unknown","impressions":1000,"revenueFen":500,"spendFen":260}]',
   '    金额为人民币分。可附 otherFen、settledFen、visits、users、installs。',
-  '  h5port report [--html 文件.html]           查看或导出大盘',
-  '  h5port money                               分渠道收入、投放、对账与异常诊断',
-  '  h5port portfolio <目录1> <目录2> ...       跨游戏核对经营数据',
-  '  h5port serve                               运营大盘和隔离的 H5 试玩',
-  '  h5port collect                             仅提供事件与配置接口',
-  '  h5port depot                               仅提供联运 ZIP 接收接口',
+  '  lightfold report [--html 文件.html]           查看或导出大盘',
+  '  lightfold money                               分渠道收入、投放、对账与异常诊断',
+  '  lightfold portfolio <目录1> <目录2> ...       跨游戏核对经营数据',
+  '  lightfold serve                               运营大盘和隔离的 H5 试玩',
+  '  lightfold collect                             仅提供事件与配置接口',
+  '  lightfold depot                               仅提供联运 ZIP 接收接口',
   '',
   '  --root 目录   --to 渠道1,渠道2    --json    --port 端口',
   '  --source live|preview|demo    --days 14   --end YYYY-MM-DD   --version x.y.z',
@@ -260,7 +260,7 @@ function print(obj) {
     typeof obj.error === 'string' &&
     (opts.en || ['init', 'connect', 'ads','data','duty'].includes(process.argv[2]) || (process.argv[2] === 'check' && opts.verify))
   ) {
-    console.error((opts.en ? 'H5Port  ' : '游港  ') + obj.error.replace(/[\x00-\x1f\x7f-\x9f]/g, ' '))
+    console.error('Lightfold  ' + obj.error.replace(/[\x00-\x1f\x7f-\x9f]/g, ' '))
     return
   }
   if (!opts.json && obj?.command === 'explore') {
@@ -380,7 +380,7 @@ function print(obj) {
   }
   if (typeof obj === 'string' && !opts.json) return console.log(obj)
   if (!opts.json && obj.url) {
-    console.log('游港  ' + obj.url + (obj.preview ? '\n本机试玩  ' + obj.preview : '') + '\n按 Ctrl+C 停止')
+    console.log('Lightfold  ' + obj.url + (obj.preview ? '\n本机试玩  ' + obj.preview : '') + '\n按 Ctrl+C 停止')
     return
   }
   if (!opts.json && Array.isArray(obj) && obj[0]?.monetization) {
@@ -513,28 +513,28 @@ async function main() {
   const parsed = parseArgs({ options, allowPositionals: true })
   opts = parsed.values
   if (opts.en) {
-    assert(['init', 'check'].includes(parsed.positionals[0]), 'Use --en with h5port init or h5port check --verify.')
+    assert(['init', 'check'].includes(parsed.positionals[0]), 'Use --en with lightfold init or lightfold check --verify.')
     assert(parsed.positionals[0] !== 'check' || opts.verify || opts.help,
-      'For trusted games, run h5port check --verify --en. To build without running game code, use h5port init ./game.zip --en.')
+      'For trusted games, run lightfold check --verify --en. To build without running game code, use lightfold init ./game.zip --en.')
     if (opts.json) delete opts.en
   }
   const example = opts.example === true
   if (example) {
     assert(parsed.positionals.length === 1 && parsed.positionals[0] === 'init' && opts.source === undefined,
-      opts.en ? 'Run h5port init --example --en without a game path.' : '本机示例请用 h5port init --example，不要同时传入其他游戏。')
+      opts.en ? 'Run lightfold init --example --en without a game path.' : '本机示例请用 lightfold init --example，不要同时传入其他游戏。')
     parsed.positionals.push(path.join(home, 'starter/harbor.html'))
     delete opts.example
   }
   const [cmd, x, y, z, ...more] = parsed.positionals
   if (opts.en && opts.help)
     return [
-      'h5port init ./game.zip --en  ·  Accepts a ZIP, standalone HTML or folder with index.html.',
-      'h5port init --example --en   ·  Try the local example in harbor-port.',
-      'h5port check --verify --en [--root PROJECT]  ·  Rebuild and check first frames.',
+      'lightfold init ./game.zip --en  ·  Accepts a ZIP, standalone HTML or folder with index.html.',
+      'lightfold init --example --en   ·  Try the local example in harbor-port.',
+      'lightfold check --verify --en [--root PROJECT]  ·  Rebuild and check first frames.',
       'Add --verify only for trusted games. It runs the game locally in Chrome.',
     ].join('\n')
   if (opts.en && cmd === 'init')
-    assert(x && opts.source === undefined, 'Provide a game path with h5port init ./game.zip --en or try h5port init --example --en.')
+    assert(x && opts.source === undefined, 'Provide a game path with lightfold init ./game.zip --en or try lightfold init --example --en.')
   if (opts.analytics) {
     assert(cmd === 'connect' && opts.analytics.length === 1, '仅可在 connect 中指定一次 --analytics on 或 off')
     opts.analytics = opts.analytics[0]
@@ -547,7 +547,7 @@ async function main() {
     return opts.json ? result : result.text
   }
   if (cmd === 'copyright' || (cmd === 'help' && x === 'copyright')) {
-    const usage = 'h5port copyright [--root 工程目录] [--out 新目录] [--json]'
+    const usage = 'lightfold copyright [--root 工程目录] [--out 新目录] [--json]'
     if (opts.help || cmd === 'help') return [
       usage,
       '只读提取 H5 代码，在项目下生成软著草稿。--out 相对项目根目录，不能覆盖现有目录。',
@@ -576,20 +576,20 @@ async function main() {
   if (cmd === 'ads' || (cmd === 'help' && x === 'ads')) {
     const { ads, adsHelp, adsText } = await import('../lib/ads.mjs')
     if (opts.help || cmd === 'help' || x === 'help') return adsHelp
-    assert(parsed.positionals.length <= 2, '请用 h5port ads --help 查看接入流程')
+    assert(parsed.positionals.length <= 2, '请用 lightfold ads --help 查看接入流程')
     const r = await ads(x, opts)
     if (!r.ok) process.exitCode = 2
     return opts.json ? r : adsText(r)
   }
   if (opts.help && cmd === 'init')
     return [
-      'h5port init <一个 ZIP、独立 HTML 或 H5 发布目录> [--verify] [--to 微信,抖音,TapTap,B站]',
-      'English  h5port init ./game.zip --en  ·  h5port init --example --en',
-      '无游戏包试用  h5port init --example --verify   使用内置 Canvas 页面，默认目录 harbor-port',
-      '示例  h5port init "./游戏 完整版.zip" --verify',
+      'lightfold init <一个 ZIP、独立 HTML 或 H5 发布目录> [--verify] [--to 微信,抖音,TapTap,B站]',
+      'English  lightfold init ./game.zip --en  ·  lightfold init --example --en',
+      '无游戏包试用  lightfold init --example --verify   使用内置 Canvas 页面，默认目录 harbor-port',
+      '示例  lightfold init "./游戏 完整版.zip" --verify',
       '指定名称、版本或方向  --name 游戏名  --version 1.0.0  --orientation landscape|portrait',
       '指定新目录  --out 路径    首屏等待  --startup 500..15000（毫秒）',
-      '只给可信游戏加 --verify。已有工程使用 h5port check --verify，不覆盖原包。',
+      '只给可信游戏加 --verify。已有工程使用 lightfold check --verify，不覆盖原包。',
     ].join('\n')
   if (
     (!cmd && (!process.argv[2] || opts.help)) ||
@@ -637,7 +637,7 @@ async function main() {
     return opts.json ? r : preflightText(r)
   }
   const binding = ['interactive', 'replace-binding', 'app-id', 'dev-id', 'toy-id', 'ad-unit', 'analytics']
-  assert(cmd === 'connect' || !binding.some((k) => Object.hasOwn(opts, k)), '绑定参数仅用于 h5port connect')
+  assert(cmd === 'connect' || !binding.some((k) => Object.hasOwn(opts, k)), '绑定参数仅用于 lightfold connect')
   const raw =
     cmd === 'init' &&
     x &&
@@ -674,8 +674,8 @@ async function main() {
       (raw ? parsed.positionals.length === 2 : parsed.positionals.length === 1) &&
         Object.keys(opts).every((k) => flags.includes(k)) &&
         ['root', 'out', 'to'].every((k) => opts[k] === undefined || opts[k].trim()),
-      opts.en ? 'Invalid local options. Run h5port ' + cmd + ' --en --help.' :
-        '参数不匹配，使用 h5port ' + cmd + ' --help 查看用法。接入流程不执行上传或官方工具。',
+      opts.en ? 'Invalid local options. Run lightfold ' + cmd + ' --en --help.' :
+        '参数不匹配，使用 lightfold ' + cmd + ' --help 查看用法。接入流程不执行上传或官方工具。',
     )
     const startup = opts.startup === undefined ? undefined : Number(opts.startup)
     assert(
@@ -787,19 +787,19 @@ async function main() {
     )
   if (opts.help && cmd === 'ship')
     return [
-      '用法  h5port ship [--root 项目目录] [--version 1.1.0] [--announcement 周末双倍 --multiplier 2] [--official] [--json]',
+      '用法  lightfold ship [--root 项目目录] [--version 1.1.0] [--announcement 周末双倍 --multiplier 2] [--official] [--json]',
       '仅限 create 工程。首发读取 h5port.json，升级需指定更高版本。每次交付保留独立版本目录。',
       '验收无广告六端和指定的一处自愿激励。升级额外恢复旧档。两种入口不同请在 flow.json 写 returning 覆盖项。',
       '产物见 releases/版本/index.html。只改发行资料用 listing check，无需重复 ship。--official 只做可用的预检。',
       '所有交付 ZIP 保持广告关闭。没有上传、真实投放或收入。',
     ].join('\n')
   if (opts.help && cmd === 'create')
-    return 'h5port create 目录 --engine canvas|phaser|pixi|three --name 游戏名\n新建项目，目录名同时是长期存档 ID。执行 h5port ai 获取 AI 指引。'
+    return 'lightfold create 目录 --engine canvas|phaser|pixi|three --name 游戏名\n新建项目，目录名同时是长期存档 ID。执行 lightfold ai 获取 AI 指引。'
   if (!cmd || cmd === 'help' || opts.help) return help
   if (cmd === 'ai') {
     assert(
       (!x || x === 'ops') && !y && Object.keys(opts).every((k) => ['json', 'out'].includes(k)),
-      '用法 h5port ai [ops] [--out 新技能目录]',
+      '用法 lightfold ai [ops] [--out 新技能目录]',
     )
     const content = fs.readFileSync(
       new URL(x === 'ops' ? '../studio/ops/SKILL.md' : '../studio/SKILL.md', import.meta.url),
@@ -814,7 +814,7 @@ async function main() {
   if (cmd === 'create') {
     assert(
       x && !y && Object.keys(opts).every((k) => ['json', 'engine', 'name'].includes(k)),
-      '用法 h5port create 新目录 --engine canvas|phaser|pixi|three [--name 游戏名]',
+      '用法 lightfold create 新目录 --engine canvas|phaser|pixi|three [--name 游戏名]',
     )
     return (await import('../lib/create.mjs')).create(x, opts)
   }
@@ -1034,7 +1034,7 @@ async function main() {
     }
     const { atomic } = await import('../lib/core.mjs')
     if (enabled.length) atomic(path.join(root, 'h5port.json'), JSON.stringify(p.cfg, null, 2) + '\n')
-    return { enabled, skipped, next: 'h5port doctor --to ' + list.join(',') }
+    return { enabled, skipped, next: 'lightfold doctor --to ' + list.join(',') }
   }
   const db = open(p)
   let keep = false
@@ -1357,7 +1357,7 @@ async function main() {
       keep = true
       return result
     }
-    throw Error('未知命令，使用 h5port --help 查看')
+    throw Error('未知命令，使用 lightfold --help 查看')
   } finally {
     if (!keep) db.close()
   }

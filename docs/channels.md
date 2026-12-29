@@ -44,5 +44,5 @@ npm install --prefix "$PWD" -D @poki/cli@0.3.0
 
 1. 普通浏览器游戏先接 HTML 目标。把广告代码从业务逻辑中移到统一奖励入口。构建器会按目标选择桥接实现，无法替开发者彻底清理原包已有的第三方脚本。
 2. 可移植 Canvas 仅需提供一个不依赖 DOM 或导入语句的自包含 JS 文件。顶层 canvas 指向 source 内文件名，定义 `function startGame(canvas, port, env)`。示例取 env.width、height、dpr、safe 和 touch(fn)，并提供 env.redraw 回调。此路径只复制玩法文件，不会自动收集外部素材。
-3. 大型游戏按引擎导出。用 `"wechat":{"appId":"wx…","adUnitId":"adunit-…","project":"build/wechatgame"}` 指定工程目录，游戏入口引用生成的 h5port.js。需要分包、素材或引擎运行库时优先选这条路。不能把凭证、私有配置或 source map 放进产物。
+3. 大型游戏按引擎导出。用 `"wechat":{"appId":"wx…","adUnitId":"adunit-…","project":"build/wechatgame"}` 指定工程目录，游戏入口引用生成的 `h5port.js`。Lightfold 为兼容已有工程保留这个桥接文件名。需要分包、素材或引擎运行库时优先选这条路。不能把凭证、私有配置或 source map 放进产物。
 4. 先通过实际宿主验证屏幕、音频、后台恢复、卡顿和错误路径。普通浏览器试玩只证明 Web 路径。平台资格、游戏内容审核、支付和广告资质应以后台结果为准。

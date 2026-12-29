@@ -3,10 +3,10 @@
 在有 `h5port.json` 的项目根目录运行。整个流程只读本地游戏、配置和运营状态，不联网、不查账号、不签署声明、不上传，也不提审。需要开发版或正式提审时，请另外核对平台流程和授权。
 
 ```sh
-h5port listing init
+lightfold listing init
 # 填好 listing.json，把供发行使用的图标、截图等放进 listing/
-h5port listing check --to taptap,bilibili --json
-h5port listing pack --to taptap,bilibili --out handoff/round-1 --json
+lightfold listing check --to taptap,bilibili --json
+lightfold listing pack --to taptap,bilibili --out handoff/round-1 --json
 ```
 
 省略 `--to` 时使用当前项目的全部渠道。`init` 创建空目录与模板，保留已有素材，拒绝覆盖已有模板。新增渠道可直接在 `channels` 中增加同名对象。
@@ -56,7 +56,7 @@ h5port listing pack --to taptap,bilibili --out handoff/round-1 --json
 
 同类候选按文件名自然排序，图标、封面和视频只取首个。自动发现时，目录中的渠道子目录按用途优先，例如 `listing/taptap/icon.png` 替换通用图标。可在 `assets` 逐项指定项目相对路径覆盖自动选择，截图用数组。渠道指定独立 `assetDir` 时从该目录重新发现，渠道显式指定的路径优先级最高。`check` 的 `assets[].source` 可查所选原文件。
 
-本地清单要求方形图标、至少一张与项目方向相符的游戏截图，并标出重复截图。这是游港的交接约定，具体尺寸、数量、语言和审核条件以接收方要求为准。小站新任务还核对竖版 PNG/JPEG 封面和项目的 `channels.douyin.cover`，快游戏核对项目的 `channels.quickgame.icon`。工具不会改写游戏配置。
+本地清单要求方形图标、至少一张与项目方向相符的游戏截图，并标出重复截图。这是 Lightfold 的交接约定，具体尺寸、数量、语言和审核条件以接收方要求为准。小站新任务还核对竖版 PNG/JPEG 封面和项目的 `channels.douyin.cover`，快游戏核对项目的 `channels.quickgame.icon`。工具不会改写游戏配置。
 
 图片读取 PNG、常见 JPEG、WebP 的结构和编码尺寸，视频读取 MP4 的视频轨尺寸。未完整解码、未检查音画内容或 JPEG 的 EXIF 旋转。请先在设备上检查方向和播放效果，移除定位等私密元数据。单图最多 20 MiB，视频 128 MiB，每渠道素材合计 240 MiB，截图最多 100 张。这些是本地处理上限。隐藏路径、上级目录、链接、常见密钥文件或疑似凭据会被拦截。自动识别有遗漏和误判风险，交接前仍须检查实际文件。
 

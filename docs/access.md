@@ -3,8 +3,8 @@
 在已有 H5 工程里启用目标渠道。抖音小游戏的渠道名是 `toutiao`，`douyin` 指抖音小站。
 
 ~~~sh
-h5port enable wechat,toutiao
-h5port access --to wechat,toutiao,taptap --json
+lightfold enable wechat,toutiao
+lightfold access --to wechat,toutiao,taptap --json
 ~~~
 
 省略 `--to` 时只检查项目已启用的这三个渠道。默认只核对本机配置和依赖是否可解析，不启动平台工具，不联系平台。缺少发行侧必需项或明确指定未支持的渠道时 `ok` 为 false。没有应用时仍可先验证本地转换、模拟试玩和回环收包。请保留应用编号为空，不借用其他游戏的身份。
@@ -13,9 +13,9 @@ h5port access --to wechat,toutiao,taptap --json
 
 ~~~sh
 npm install --prefix . --save-dev --save-exact miniprogram-ci@2.1.31 tt-minigame-ide-cli@2.1.2
-h5port check --official --to wechat,toutiao --json
-h5port access --to wechat,toutiao --online --json
-h5port access --to taptap --online --json
+lightfold check --official --to wechat,toutiao --json
+lightfold access --to wechat,toutiao --online --json
+lightfold access --to taptap --online --json
 ~~~
 
 `--online` 只用已有授权执行以下查询。不发起登录、申请权限、调用上传、创建广告或写入日报。即使带上此选项，access 也不会启动微信或抖音小游戏 SDK。为避免工具初始化上报和自动刷新令牌，小游戏发行身份保留 unverified，在线检查未能核实时 ok 为 false。
@@ -35,7 +35,7 @@ h5port access --to taptap --online --json
 
 ## 只读登记已有资料
 
-如有已脱敏的检查结果，保存为项目内 `.h5port/<游戏 id>/access-wechat.json` 或 `.h5port/<游戏 id>/access-toutiao.json`，然后再运行 `h5port access`。默认只读取本次选择的渠道。无需保存私钥、令牌、账号或后台返回的其他字段。
+如有已脱敏的检查结果，保存为项目内 `.h5port/<游戏 id>/access-wechat.json` 或 `.h5port/<游戏 id>/access-toutiao.json`，然后再运行 `lightfold access`。默认只读取本次选择的渠道。无需保存私钥、令牌、账号或后台返回的其他字段。
 
 | 字段 | 要求 |
 |---|---|
@@ -48,7 +48,7 @@ h5port access --to taptap --online --json
 
 ## 官方工具离线检查
 
-运行 `h5port check --official --to wechat,toutiao --json` 时先在临时目录准备本次实际构建，核对 `game.js`、`game.json` 和 `project.config.json`。SDK 使用上文指定的项目内依赖。
+运行 `lightfold check --official --to wechat,toutiao --json` 时先在临时目录准备本次实际构建，核对 `game.js`、`game.json` 和 `project.config.json`。SDK 使用上文指定的项目内依赖。
 
 - 微信 `level` 为 `offline-compile` 时，已通过 miniprogram-ci 的公开 WebProject 与 getCompiledResult 接口本地编译，项目类型设为 miniGame。会核对入口、脚本与资源是否进入编译结果，汇总文件数和未压缩字节数。macOS 依赖系统 sandbox-exec，Linux 依赖可用的 unshare 网络隔离。隔离不可用时仅做结构和工具检查，不在联网环境运行编译器。
 - 微信编译器在禁网时无法拉取最新文件白名单。2.1.31 在本机可能过滤 WebP 等资源，缺件提示只输出后缀和计数。编译成功不代表在线白名单、账号权限或真机兼容性已经验证。

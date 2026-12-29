@@ -2,10 +2,10 @@
 
 ## 先确定要比较的数字
 
-在已有 H5 项目执行 `h5port recommend --goal ads`。它会把网页、需要移植的渠道、人工交接和缺少配置的目标分开。优先级仅表示当前技术准备程度，不预测平台收入。用实际假设检验是否值得进行小流量试发。
+在已有 H5 项目执行 `lightfold recommend --goal ads`。它会把网页、需要移植的渠道、人工交接和缺少配置的目标分开。优先级仅表示当前技术准备程度，不预测平台收入。用实际假设检验是否值得进行小流量试发。
 
 ~~~bash
-h5port estimate --players 1000 --requests 2 --show-rate 80 --ecpm 25 --cost 30
+lightfold estimate --players 1000 --requests 2 --show-rate 80 --ecpm 25 --cost 30
 ~~~
 
 这里假设日活 1000，每人每天发出 2 次请求，其中 80% 成为计费展示，每千次计费展示回报 25 元，当天成本 30 元。算出收入 40 元，扣除输入成本后剩 10 元。若 eCPM 下降 30%，结果变为负 2 元。这个例子只展示算术关系，实际平台会有填充、分账和结算差异。
@@ -13,14 +13,14 @@ h5port estimate --players 1000 --requests 2 --show-rate 80 --ecpm 25 --cost 30
 ## 获取平台数据
 
 ~~~bash
-h5port native taptap stats --days 7
-h5port native taptap sign
-h5port native bilibili stats --days 14
-h5port native poki earnings --days 7 --dry-run
-h5port sync taptap stats --days 7
-h5port sync wechat ads --days 7
-h5port sync toutiao ads --days 7
-h5port sync toutiao stats --days 7
+lightfold native taptap stats --days 7
+lightfold native taptap sign
+lightfold native bilibili stats --days 14
+lightfold native poki earnings --days 7 --dry-run
+lightfold sync taptap stats --days 7
+lightfold sync wechat ads --days 7
+lightfold sync toutiao ads --days 7
+lightfold sync toutiao stats --days 7
 ~~~
 
 - native 为只读查询，结果返回给调用方。TapTap 提供设备和活动等指标，Toy 提供原生访问及互动。不同平台的设备、播放、访问和次留不可直接拼到同一列。Poki 的欧洲日界线、欧元和美元报表不直接合入人民币大盘。
@@ -39,10 +39,10 @@ h5port sync toutiao stats --days 7
 ~~~
 
 ~~~bash
-h5port import reports.json
-h5port money --end 2026-12-21 --days 1
-h5port report --end 2026-12-21 --days 1 --html daily.html
-h5port serve --source live
+lightfold import reports.json
+lightfold money --end 2026-12-21 --days 1
+lightfold report --end 2026-12-21 --days 1 --html daily.html
+lightfold serve --source live
 ~~~
 
 导入会在事务内完成。默认仅更新传入字段，同一份文件重复导入不会翻倍。`--replace` 整行替换，省略项会清空。页面的 CSV 导出包含派生和事件字段，仅作分析，不能直接作为 JSON 导入。
@@ -64,7 +64,7 @@ h5port serve --source live
 
 ## 采集和运营
 
-`h5port collect --port 4631` 只监听 127.0.0.1，提供 POST /events 与 GET /config/游戏ID/渠道。与操作台共用本地 SQLite。仅在具备网络许可与告知同意机制后，在 taptap、wechat、toutiao 或 web 的渠道块写入 `endpoint`，例如 https://metrics.example.com/port，末尾不带斜杠。由自有 HTTPS 网关代理到采集服务，剥掉 /port 前缀。微信、抖音还需配置相应域名。默认无外部采集。
+`lightfold collect --port 4631` 只监听 127.0.0.1，提供 POST /events 与 GET /config/游戏ID/渠道。与操作台共用本地 SQLite。仅在具备网络许可与告知同意机制后，在 taptap、wechat、toutiao 或 web 的渠道块写入 `endpoint`，例如 https://metrics.example.com/port，末尾不带斜杠。由自有 HTTPS 网关代理到采集服务，剥掉 /port 前缀。微信、抖音还需配置相应域名。默认无外部采集。
 
 SDK 在有 endpoint 时启动匿名会话，启动时获取配置，超时回落包内值。关闭着广告打包时无法通过线上配置强开。嵌入包内的排期在每次启动计算，联网端优先使用服务返回的生效配置。广告资格以平台为准。其他渠道使用静态配置和原生数据。需要延后同意时，请先在自有代码中实现隐私流程，暂不启用自动采集。
 
@@ -72,6 +72,6 @@ SDK 在有 endpoint 时启动匿名会话，启动时获取配置，超时回落
 
 ## 自有联运收包
 
-仅在自有服务或合作方实现此协议时使用。接收端和发送端需配置同一游戏 id 与环境变量 H5PORT_UPLOAD_TOKEN，长度至少 24 字符，由秘密管理系统提供。接收端执行 `h5port depot --port 4632`，对外使用 HTTPS 代理。发送端 web.receiver 填接收服务前缀，执行 `h5port publish --to web --execute`。
+仅在自有服务或合作方实现此协议时使用。接收端和发送端需配置同一游戏 id 与环境变量 H5PORT_UPLOAD_TOKEN，长度至少 24 字符，由秘密管理系统提供。接收端执行 `lightfold depot --port 4632`，对外使用 HTTPS 代理。发送端 web.receiver 填接收服务前缀，执行 `lightfold publish --to web --execute`。
 
 发送请求为 PUT /packages/游戏ID/版本/SHA256，Authorization 使用 Bearer 令牌，正文为 ZIP，响应 JSON 中 sha256 应与本地一致。收包服务只保留压缩包，不解压、不执行、不更新线上 CDN。生产接收方需要另行配置网络边界、配额、审计和上线审批。

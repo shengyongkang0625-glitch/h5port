@@ -3,7 +3,7 @@
 在项目根目录运行。使用与 [小游戏离线试玩](play-mini.md) 相同的本机 Chrome 和项目级 playwright-core 依赖。
 
 ~~~sh
-h5port devices --to wechat,toutiao --json
+lightfold devices --to wechat,toutiao --json
 ~~~
 
 每个渠道按项目的 `orientation` 运行三组独立的模拟配置。每组都从小游戏 ZIP 启动，等待 1200 毫秒，记录首屏，发送 hide，250 毫秒后发送 show，再等 650 毫秒采样。每个渠道、每种尺寸都可通过 `before` 和 `path` 打开首尾截图，路径相对于项目根目录。构建摘要见 `sha256`。
@@ -35,4 +35,4 @@ h5port devices --to wechat,toutiao --json
 
 ## 安全区和图形负载
 
-首次转换可使用 `h5port convert demo --source ./dist --orientation portrait --fit-safe`，已有项目可在 h5port.json 设置 `"fitSafe":true` 后重新构建。默认保持全屏。宿主上报有效安全区时，整个视口、触控命中和激励按钮一起内缩。模拟时可在路线中使用 `"safe":[44,0,34,0]`，顺序为上、右、下、左。点按使用设备坐标，检查输出中的 display。检查不到可见节点的游戏需要人工看图。GPU 字段统计浏览器模拟宿主的 WebGL 上下文、绘制、实例绘制、非空帧缓冲绑定、丢失和恢复事件。绑定次数不代表独立渲染阶段数。模拟帧数不能推断手机帧率。
+首次转换可使用 `lightfold convert demo --source ./dist --orientation portrait --fit-safe`，已有项目可在 h5port.json 设置 `"fitSafe":true` 后重新构建。默认保持全屏。宿主上报有效安全区时，整个视口、触控命中和激励按钮一起内缩。模拟时可在路线中使用 `"safe":[44,0,34,0]`，顺序为上、右、下、左。点按使用设备坐标，检查输出中的 display。检查不到可见节点的游戏需要人工看图。GPU 字段统计浏览器模拟宿主的 WebGL 上下文、绘制、实例绘制、非空帧缓冲绑定、丢失和恢复事件。绑定次数不代表独立渲染阶段数。模拟帧数不能推断手机帧率。

@@ -3,19 +3,19 @@
 在 CLI 安装包旁运行。需 Node 22.13+。从单个 HTML、已有网页发布目录或 ZIP 创建新项目，无需准备小游戏工程。优先尝试本地资源的 Canvas 2D 游戏。生成完整工程和 ZIP，默认不带大厅。
 
 ~~~sh
-npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts
-h5port convert my-game --source ./game.zip --orientation portrait
+npm install -g ./lightfold-0.23.0-rc.2.tgz --ignore-scripts
+lightfold convert my-game --source ./game.zip --orientation portrait
 cd my-game
-h5port play-mini --to wechat,toutiao --json
-h5port access --to wechat,toutiao
-h5port publish --sandbox --to wechat,toutiao
+lightfold play-mini --to wechat,toutiao --json
+lightfold access --to wechat,toutiao
+lightfold publish --sandbox --to wechat,toutiao
 ~~~
 
-用 landscape 指定横屏。分别导入 mini-out/wechat 和 mini-out/toutiao 目录到对应的官方开发者工具。没有编号时在 h5port.json 留空，生成的工程使用 touristappid 占位，仅用于本地。抖音小游戏是 toutiao，抖音小站是 douyin。已有 onboard 工程可直接在项目下执行 h5port convert --out mini-v2。该命令拒绝手工移植入口与已有小游戏工程，只读 H5 输入。生成物目录不覆盖。修改配置后重新执行 convert --out 新目录。play-mini 每次从当前源与配置重建 ZIP，核对 sha256 保证与导出一致。
+用 landscape 指定横屏。分别导入 mini-out/wechat 和 mini-out/toutiao 目录到对应的官方开发者工具。没有编号时在 h5port.json 留空，生成的工程使用 touristappid 占位，仅用于本地。抖音小游戏是 toutiao，抖音小站是 douyin。已有 onboard 工程可直接在项目下执行 lightfold convert --out mini-v2。该命令拒绝手工移植入口与已有小游戏工程，只读 H5 输入。生成物目录不覆盖。修改配置后重新执行 convert --out 新目录。play-mini 每次从当前源与配置重建 ZIP，核对 sha256 保证与导出一致。
 
 ## 在手机模拟尺寸里操作
 
-[play-mini 本地实测说明](play-mini.md)介绍如何根据截图记录点按、拖动、长按、切后台和结束条件。只启动是 launched，进一步写 route.json 并执行 h5port play-mini --to wechat,toutiao --journey route.json --json。已观察到的文字、节点、触控与异常在 items 中，截图路径相对项目。测试只在本机 Chrome 模拟宿主，不连接线上平台。浏览器和真实小游戏运行环境有差异。
+[play-mini 本地实测说明](play-mini.md)介绍如何根据截图记录点按、拖动、长按、切后台和结束条件。只启动是 launched，进一步写 route.json 并执行 lightfold play-mini --to wechat,toutiao --journey route.json --json。已观察到的文字、节点、触控与异常在 items 中，截图路径相对项目。测试只在本机 Chrome 模拟宿主，不连接线上平台。浏览器和真实小游戏运行环境有差异。
 
 带 HUD 和按钮的原游戏可沿用 h5port.json 顶层 bindings，如 {"startClick":"#start","finishVisible":".result.show"}。使用自身的 CSS 选择器。Canvas 内部状态需业务主动埋点，提供 H5Port.track('game_start')、H5Port.track('game_finish')、H5Port.rewarded()。不要把进入、点击或结束当成获胜。
 
@@ -26,10 +26,10 @@ h5port publish --sandbox --to wechat,toutiao
 运行以下命令即可完成本地模拟。rehearse-mini 隔离创建一个带入口奖励的临时副本，模拟跳过、失败、完播与重复点按，使用本机模拟广告位，退出时移除临时工程。它不会改变实际发行包、广告开关或平台设置。--record 可省略，用于写入本机预览大盘。
 
 ~~~sh
-h5port rehearse-mini --to wechat,toutiao --record
-h5port report --source preview --html preview.html
-h5port listing init
-h5port verify --to wechat,toutiao --journey route.json --json
+lightfold rehearse-mini --to wechat,toutiao --record
+lightfold report --source preview --html preview.html
+lightfold listing init
+lightfold verify --to wechat,toutiao --journey route.json --json
 ~~~
 
 verify 核对构建包、交接包、本机模拟回执和实际试玩包的 SHA-256。带入口的工程会另验隔离副本的奖励。发行资料是否齐全单独看 materialsComplete。上传权限与真机另核验。

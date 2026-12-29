@@ -11,10 +11,10 @@ test('README 发行表列出全部渠道、每个原生动作和当前安装版�
   for (const c of Object.values(channels))
     for (const name of c.native) assert.ok(text.includes(name), name)
   const version = JSON.parse(fs.readFileSync(path.join(home,'package.json'))).version
-  assert.ok(text.includes('npm install -g ./h5port-' + version + '.tgz'))
-  assert.ok(text.includes('h5port init --example --verify'))
+  assert.ok(text.includes('npm install -g ./lightfold-' + version + '.tgz'))
+  assert.ok(text.includes('lightfold init --example --verify'))
   for (const file of ['README.en.md', 'docs/quick-start.md'])
-    assert.ok(fs.readFileSync(path.join(home,file),'utf8').includes('h5port-' + version + '.tgz'))
+    assert.ok(fs.readFileSync(path.join(home,file),'utf8').includes('lightfold-' + version + '.tgz'))
 })
 
 test('README 中的内部锚点和相对文档链接可达', () => {

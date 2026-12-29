@@ -1,10 +1,10 @@
-# 游港 · 接入激励视频
+# Lightfold · 接入激励视频
 
 ## 核对当前版本
 
 `blocked` 表示渠道明确未通过，`unchecked` 表示账号或位置还无法核对。例如令牌到期时请先确认登录状态，不能据此判断作品没有资格。
 
-已接入 SDK 的游戏先运行 `h5port ads audit --online`。可选 `--to TapTap,抖音`、`--days 14`、`--end YYYY-MM-DD` 和 `--json`。默认统计北京时间最近 14 天，含今天。命令在内存里重建包，不试玩、不上传、不写验奖凭据。
+已接入 SDK 的游戏先运行 `lightfold ads audit --online`。可选 `--to TapTap,抖音`、`--days 14`、`--end YYYY-MM-DD` 和 `--json`。默认统计北京时间最近 14 天，含今天。命令在内存里重建包，不试玩、不上传、不写验奖凭据。
 
 1. 以当前绑定作品为准，对比当前包的 SHA-256、版本与最近本机开发版上传回执。遇到未决上传或手动标记时保留待核对状态。TapTap 联网核对版本列表首页中的 ID、字节数及发布标记。抖音 IDE 的同包计数单列。
 2. 仅从本机 live 账本读取对应渠道和版本，按会话、请求、设备和入库顺序查找请求、展示、完播、发奖四步。跳过或报错后发奖、设备错配、乱序和缺失都会提示。跨天请求要覆盖首尾两天。没有采集时返回空漏斗。可通过 [data import](data.md) 导入带版本、匿名会话和请求标识的正式事件。
@@ -16,9 +16,9 @@
 准备 Node.js 22.13 以上版本、本机 Chrome 和自己信任的 H5 发布包。查询抖音官方日报需用 Node.js 24。安装命令中的路径换成实际安装包位置。
 
 ~~~sh
-npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts
-h5port init ./game.zip
-h5port ads verify --root game-port
+npm install -g ./lightfold-0.23.0-rc.2.tgz --ignore-scripts
+lightfold init ./game.zip
+lightfold ads verify --root game-port
 ~~~
 
 输入也可以是 HTML 或发布目录。以下示例在生成的 `game-port` 内运行。全程无需修改配置文件。先看实测凭据，再用 `--apply` 保存通过的渠道。没有证据时按诊断复查或保留免费玩法。不会给现有游戏添加大厅或创建广告位。
@@ -29,7 +29,7 @@ h5port ads verify --root game-port
 
 - 先验跳过、播放错误，再模拟完播通知重复送达。只有完播应发一次。对照组重点检查不能购买、道具未增加或仍在结算。游戏内积分、余额和道具数量都不是人民币。
 - 打开输出的 `delivery/版本-rewards-批次/verification.html` 看领取前、领取后和使用后的画面。相邻的 `verification.json` 列出单渠道结果、扣减、复活帧数等证据，截图路径以工程根目录为起点。截图可能包含游戏内信息，分享前请检查。
-- 加 `--apply` 只把通过验证的权益规则绑定到本地工程，默认不开广告。重复执行会重新验证，模拟事件在本机 preview 区累计。退出码 2 代表部分或全部待验渠道未通过。可单独运行 `h5port ads verify --to 微信,抖音 --apply`。未验证的渠道不会沿用别的平台的验奖结果。
+- 加 `--apply` 只把通过验证的权益规则绑定到本地工程，默认不开广告。重复执行会重新验证，模拟事件在本机 preview 区累计。退出码 2 代表部分或全部待验渠道未通过。可单独运行 `lightfold ads verify --to 微信,抖音 --apply`。未验证的渠道不会沿用别的平台的验奖结果。
 - 对于无法识别真实权益的游戏，保留免费流程。请查看验奖证据，勿将无法证明的权益改成看完广告就给积分。仅支持低价值、本机权益，每次启动最多成功一次。服务端资产、真实支付或跨设备钱包需要独立可信的服务端校验和幂等发放。
 
 | 渠道 | 可验证的玩法 | 真实投放仍需 |
@@ -42,35 +42,35 @@ h5port ads verify --root game-port
 ## 2　有资格和广告位后再开启本机构建
 
 ~~~sh
-h5port ads
-h5port connect --discover
-h5port connect --to 抖音 --app-id 你的抖音AppID --ad-unit 你的激励视频广告位ID
-h5port connect --setup --to 抖音
-h5port ads status --online --to 抖音
+lightfold ads
+lightfold connect --discover
+lightfold connect --to 抖音 --app-id 你的抖音AppID --ad-unit 你的激励视频广告位ID
+lightfold connect --setup --to 抖音
+lightfold ads status --online --to 抖音
 ~~~
 
-`connect` 只保存公开标识。微信可改用 `--to 微信`，TapTap 使用 `--to TapTap --dev-id 开发者ID --app-id 游戏ID`。抖音的 `--setup` 在用户目录准备固定版本 dymg 0.10.0。开发者工具登录和报表授权分开，用 `h5port hub dy-auth status` 核对。未授权时由本人主动运行 `h5port hub dy-auth login` 并核对官方页面。查询不会续期。微信沿用已有包外报表凭据，详见安装包的 docs/accounts.md。不要把密钥、Cookie 或令牌放进游戏、命令行或聊天。
+`connect` 只保存公开标识。微信可改用 `--to 微信`，TapTap 使用 `--to TapTap --dev-id 开发者ID --app-id 游戏ID`。抖音的 `--setup` 在用户目录准备固定版本 dymg 0.10.0。开发者工具登录和报表授权分开，用 `lightfold hub dy-auth status` 核对。未授权时由本人主动运行 `lightfold hub dy-auth login` 并核对官方页面。查询不会续期。微信沿用已有包外报表凭据，详见安装包的 docs/accounts.md。不要把密钥、Cookie 或令牌放进游戏、命令行或聊天。
 
 下列 on 命令只适用于已确认广告位、奖励文案和免费路径的项目。它会先只读核对目标及广告条件，再打开本机后续构建的激励功能。微信只核对位置归属，请自行在平台确认对应类型和状态。线上的投放、实际填充和真机回调需另外验证。
 
 ~~~sh
-h5port ads on --to 抖音 --online
-h5port publish --official --ide --to 抖音
+lightfold ads on --to 抖音 --online
+lightfold publish --official --ide --to 抖音
 ~~~
 
-只给可信游戏加 `--ide`。要在后续构建关闭激励，用 `h5port ads off --to 抖音`。开关不影响已上传的任何版本。更换脚本、资源或版本需重新验奖，改绑作品或广告位要重新核对。同一原包的玩法通过不代表账号、位置、官方编译或上线同时通过。
+只给可信游戏加 `--ide`。要在后续构建关闭激励，用 `lightfold ads off --to 抖音`。开关不影响已上传的任何版本。更换脚本、资源或版本需重新验奖，改绑作品或广告位要重新核对。同一原包的玩法通过不代表账号、位置、官方编译或上线同时通过。
 
 ## 3　区分模拟、日报与到账
 
 ~~~sh
-h5port ads income
-h5port ads income --online --to 抖音 --days 14 --html 抖音收入.html
+lightfold ads income
+lightfold ads income --online --to 抖音 --days 14 --html 抖音收入.html
 ~~~
 
 默认查询北京时间截至昨天的 14 个完整日，独立列出今天的模拟事件。可传 `--days` 或 `--from` 并用 `--end YYYY-MM-DD` 截止。收益页需使用新文件名。本机命令在有已核验的同一作品官方快照且没有该区间日报时，可读取缓存，显示采集时间，不合入账本。
 
 `--online` 仅对已绑定的抖音、微信读取最近已结束的日报，最长 90 天，合入本机经营账本。全版本与分版本冲突、数字冲突或目标不匹配时不覆盖该渠道。返回 2 时看各渠道说明，历史日报不能作为本次查询成功的证明。无数据为未知，平台明确返回的零才是零。eCPM 使用收入元除以计费展示再乘 1000，零展示不计算。到账只依据已录入的实际结算流水。
 
-TapTap 支持广告条件只读核验。可用 `h5port data --online --to TapTap` 查询官方经营、内购和 REP 数据。激励视频分成须单独核对。已持有渠道日报时，使用现有 `h5port import 日报.json` 导入本机账本。输入为 JSON 数组，每行包含 `channel`、`day`、`version`、`impressions`、`revenueFen`。未按版本拆分用 `unknown`。日期写成 YYYY-MM-DD，收入以人民币分计。只导入自己的真实记录，勿将预览事件或估算数据填入正式账本。
+TapTap 支持广告条件只读核验。可用 `lightfold data --online --to TapTap` 查询官方经营、内购和 REP 数据。激励视频分成须单独核对。已持有渠道日报时，使用现有 `lightfold import 日报.json` 导入本机账本。输入为 JSON 数组，每行包含 `channel`、`day`、`version`、`impressions`、`revenueFen`。未按版本拆分用 `unknown`。日期写成 YYYY-MM-DD，收入以人民币分计。只导入自己的真实记录，勿将预览事件或估算数据填入正式账本。
 
-这些命令不会自动部署事件采集服务。填写广告位不能替代玩家事件采集。没有线上事件或结算流水时，游港无法独立证明某位玩家实际完播、服务端发货或银行到账。
+这些命令不会自动部署事件采集服务。填写广告位不能替代玩家事件采集。没有线上事件或结算流水时，Lightfold 无法独立证明某位玩家实际完播、服务端发货或银行到账。

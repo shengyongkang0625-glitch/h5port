@@ -3,7 +3,7 @@
 在包含 h5port.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome。CLI 已包含 playwright-core，无需在游戏目录安装。只测试你信任的游戏。
 
 ~~~sh
-h5port play-mini --to wechat,toutiao --json
+lightfold play-mini --to wechat,toutiao --json
 ~~~
 
 每次重新构建所选渠道，在独立的 Chromium 上下文里从实际 ZIP 读入 game.js，按相对路径解析 CommonJS 模块及包内资源。微信用 wx，抖音小游戏用 tt。模拟宿主提供画布、触控、前后台切换、临时存储、基础音频和本地激励回调。入口模块的 window、document、localStorage 等浏览器变量被遮蔽。第一个普通画布是主画布。每次运行重新清空存储。
@@ -25,7 +25,7 @@ h5port play-mini --to wechat,toutiao --json
 ~~~
 
 ~~~sh
-h5port play-mini --to wechat,toutiao --journey route.json --json
+lightfold play-mini --to wechat,toutiao --journey route.json --json
 ~~~
 
 - 轻触用 `{"tap":[x,y]}`，长按用 `{"hold":[x,y],"duration":800}`，拖动用 `{"drag":[[x1,y1],[x2,y2]],"duration":600}`。wait 是动作后的等待毫秒数，duration 是动作持续毫秒数，单步最长各 10 秒。每条路线至多 120 步。startup 是进入后、首次截图前的等待时间，默认 1200 毫秒，最多 20 秒。
@@ -37,7 +37,7 @@ h5port play-mini --to wechat,toutiao --journey route.json --json
 
 此工具不登录、不请求平台服务、不上传。浏览器内资源通过本机拦截提供，拦截外部请求和 WebSocket。宿主 request 仅返回失败。Chromium 的 DOM 原型、图像编解码、音频解锁、WebGL 和资源限制与真机有差异。模块变量遮蔽用于排查浏览器依赖，不能作为隔离不受信任代码的安全边界。官方开发者工具、真机触控与安全区、包体限制、真实授权和计费须另外验收。
 
-在命令末尾加 `--record` 会把每次启动、游戏实际上报的开局、结束、入口和激励回调记入本机 preview。每次独立上下文分配新的模拟设备和会话，重复运行会累积。使用 `h5port report --source preview --html preview.html` 打开本机导出的大盘。游戏没有上报时不会根据触控次数猜测开局或结算。
+在命令末尾加 `--record` 会把每次启动、游戏实际上报的开局、结束、入口和激励回调记入本机 preview。每次独立上下文分配新的模拟设备和会话，重复运行会累积。使用 `lightfold report --source preview --html preview.html` 打开本机导出的大盘。游戏没有上报时不会根据触控次数猜测开局或结算。
 
 ## WebGL 与手机尺寸
 
@@ -56,6 +56,6 @@ pair 中可再加入 "turns":[{"host":"hostButton","peer":"otherButton","wait":2
 
 ## 检查真机常见的 2D 绘制差异
 
-给同一条路线加上顶层字段 `"canvasProfile":"limited-2d"`，用 `h5port play-mini --to toutiao --journey route.json --json` 对比标准模式和受限模式的末帧。受限模式模拟没有 `roundRect`、`multiply` 和 `screen` 绘制实际采用普通覆盖的情况。它只作用于本机测试窗口，无法代替手机验收。路线里的文字和比分即使通过，仍需查看截图。
+给同一条路线加上顶层字段 `"canvasProfile":"limited-2d"`，用 `lightfold play-mini --to toutiao --journey route.json --json` 对比标准模式和受限模式的末帧。受限模式模拟没有 `roundRect`、`multiply` 和 `screen` 绘制实际采用普通覆盖的情况。它只作用于本机测试窗口，无法代替手机验收。路线里的文字和比分即使通过，仍需查看截图。
 
-游港绘制的圆形控件使用圆弧或二次曲线。对使用上述混合模式的自动转换抖音小游戏，运行时会在独立小画布上检查渐变像素。原生支持时保留原效果。仅当某种模式不可用或无法核实时，降低对应叠加层的透明度以保留底图。此时光影和色调可能与浏览器不同。
+Lightfold 绘制的圆形控件使用圆弧或二次曲线。对使用上述混合模式的自动转换抖音小游戏，运行时会在独立小画布上检查渐变像素。原生支持时保留原效果。仅当某种模式不可用或无法核实时，降低对应叠加层的透明度以保留底图。此时光影和色调可能与浏览器不同。

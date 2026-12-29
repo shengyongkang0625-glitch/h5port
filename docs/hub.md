@@ -1,4 +1,4 @@
-# 游港多游戏工作台
+# Lightfold 多游戏工作台
 
 适用场景是管理多款游戏在多个渠道的版本、待办、用户表现、活动和账款。每款游戏独立存储配置和数据。管理端只能访问启动命令指定的项目。无需为了接入工作台重写已有游戏。
 
@@ -8,7 +8,7 @@
 
 ## 每日值班
 
-先在本机运行 `h5port hub morning ./games --source live --json`。默认北京时间昨天，一天对一天，不联网。priorities 按发行、运营、商业化分别列出至多三项，优先显示高风险，每款游戏同一渠道在每个岗位只占一项。查全部问题看 findings，查责任和截止日看 followups。账款跟进用 balance 及 asOf，按截止日累计跨版本到账。任务进度、未结案状态、核验结果与版本是工作区最新记录，回看历史数据不会把这些状态回滚到当日。
+先在本机运行 `lightfold hub morning ./games --source live --json`。默认北京时间昨天，一天对一天，不联网。priorities 按发行、运营、商业化分别列出至多三项，优先显示高风险，每款游戏同一渠道在每个岗位只占一项。查全部问题看 findings，查责任和截止日看 followups。账款跟进用 balance 及 asOf，按截止日累计跨版本到账。任务进度、未结案状态、核验结果与版本是工作区最新记录，回看历史数据不会把这些状态回滚到当日。
 
 1. 到「渠道连接」查看核验时间、缺失条件和待处理驳回。正式记录可主动发起只读核验。平台回读、人工登记、内部交接和本机收包分别保存。
 2. 核对日期和版本，在「渠道连接」预览合入。确认只写入本机正式日报。合入前后都可重跑晨报，异常样本先检查重复、数据覆盖和版本冲突。
@@ -18,7 +18,7 @@
 ### 接入只读查询
 
 ~~~sh
-h5port hub refresh ./games --to taptap,bilibili,wechat,toutiao,douyin --days 7 --json
+lightfold hub refresh ./games --to taptap,bilibili,wechat,toutiao,douyin --days 7 --json
 ~~~
 
 指定实际已接入的渠道。默认读最近 7 个完整日，支持 `--end YYYY-MM-DD`，最多 90 天和 32 款游戏。仅正式分区。部分失败、未配置或需人工核对会返回非零退出码，保留逐项结果。上次成功读数可供查阅，不能用作本次失败的替代值。此命令在项目 SQLite 中保存核验记录，不自动登录、上传、提交或修改平台设置。
@@ -46,8 +46,8 @@ h5port hub refresh ./games --to taptap,bilibili,wechat,toutiao,douyin --days 7 -
 ### 本机团队
 
 ~~~sh
-h5port hub team-init --out ../members.local.json
-h5port hub ./games --team ../members.local.json
+lightfold hub team-init --out ../members.local.json
+lightfold hub ./games --team ../members.local.json
 ~~~
 
 首次生成五个独立访问码。启动前在工程外的成员文件中替换姓名，按需把 games 的 `["*"]` 收窄为游戏 ID 数组，删除闲置成员。每人只持自己的访问码。重启服务后配置生效。成员模式支持退出，单次会话最长 8 小时。切换来源、游戏或成员前先核对当前范围。
@@ -71,16 +71,16 @@ h5port hub ./games --team ../members.local.json
 
 ## 打开工程
 
-安装 Node 22.13 以上版本和 h5port-0.23.0-rc.1.tgz。进入一个包含多个游戏工程的目录运行 `h5port hub`，打开打印的地址。也可指向一款或多款游戏。
+安装 Node 22.13 以上版本和 lightfold-0.23.0-rc.2.tgz。进入一个包含多个游戏工程的目录运行 `lightfold hub`，打开打印的地址。也可指向一款或多款游戏。
 
 ~~~sh
-h5port hub ./games --port 4633
-h5port hub ./game-a ./game-b --source preview --days 14
-h5port hub report ./games --source live --html report.html
+lightfold hub ./games --port 4633
+lightfold hub ./game-a ./game-b --source preview --days 14
+lightfold hub report ./games --source live --html report.html
 ~~~
 
 - 如果指定目录有 h5port.json 则加载这个项目。否则只读下一层含 h5port.json 的目录。游戏 ID 必须唯一。不扫描任意磁盘路径。项目有增删时重启服务。加载项目时会初始化本机 SQLite，保持目录可写。
-- 纯 H5 可先用 `h5port onboard ./games/first --source ./dist` 创建渠道工程。已有引擎包与小游戏的接入见 [适配指南](convert.md)。任何来源的工程只要有受支持的 h5port.json，都可接入工作台。
+- 纯 H5 可先用 `lightfold onboard ./games/first --source ./dist` 创建渠道工程。已有引擎包与小游戏的接入见 [适配指南](convert.md)。任何来源的工程只要有受支持的 h5port.json，都可接入工作台。
 - 数据默认选择 live。preview 用于隔离演练，demo 是演示。没有日报或流水时显示「—」。快照只导出当前数据分区，包含游戏名、渠道、运营配置、批次、工作台操作记录和经营数据。请按内部资料管理。HTML 快照可在不同游戏及渠道间筛选，切换日期或执行操作需启动服务。
 - 工作台默认绑定 127.0.0.1:4633，停止时按 Ctrl+C。管理页面为单机工具，没有远程用户登录、多人权限及跨机器调度，切勿把管理端暴露到公网。仅加载可信项目。持久化位于每款游戏的 .h5port 目录，移动工程时一起备份。
 
@@ -88,15 +88,15 @@ h5port hub report ./games --source live --html report.html
 
 1. 选游戏和目标渠道，生成计划。检查渠道绑定、工具、提审素材和阻断项。实际版本号由游戏的 h5port.json 决定。一个渠道失败不会阻断其他渠道生成检查结果。
 2. 选择「构建并模拟收包」。只向 127.0.0.1 的接收器发送包。按 SHA-256 复核该文件、下载副本和回执。若本地存在相同摘要的回执可能直接复用。点击下载可取得本地 ZIP。历史交付快照对应以前生成的包，若工作区变动，请重新生成当前计划。
-3. 工作台显示与同一摘要相符的历史官方预检记录。可对单个工程执行 `h5port check --official --root ./games/first` 做当前可用的预检。已绑定 TapTap 的项目可在检查详情读取平台版本和广告服务状态。列表只是平台返回的最近一页，不推断哪个本地包已经上线。
-4. 仅在本机运行全组合检查可用 `h5port hub plan ./games` 或 `h5port hub sandbox ./games --to wechat,toutiao`。计划遇到渠道阻断或目标缺失时返回非零并保留所有项目结果，模拟收包只验证包和收包记录。两者都不会上传至渠道或代替审核。
+3. 工作台显示与同一摘要相符的历史官方预检记录。可对单个工程执行 `lightfold check --official --root ./games/first` 做当前可用的预检。已绑定 TapTap 的项目可在检查详情读取平台版本和广告服务状态。列表只是平台返回的最近一页，不推断哪个本地包已经上线。
+4. 仅在本机运行全组合检查可用 `lightfold hub plan ./games` 或 `lightfold hub sandbox ./games --to wechat,toutiao`。计划遇到渠道阻断或目标缺失时返回非零并保留所有项目结果，模拟收包只验证包和收包记录。两者都不会上传至渠道或代替审核。
 
 ## 观测数据
 
 按游戏、渠道、时间、版本筛选。开局、结算、广告事件来自游戏采集。平台的活跃日值按日累计，不能代替周期去重用户。次日回访使用首次出现的匿名设备在下一天的回访事件，跨游戏及渠道独立，未成熟的日期不参与计算。客户端事件无法证明平台计费。
 
-- 在正式记录页面点击只读同步，选择已授权的 TapTap 设备日报、微信小游戏广告、抖音小游戏行为或广告。仅读取已结束的日期。查询结果先展示差异，确认后合入本地账本。账号和接口需已接好。可用 `h5port access --root ./games/first --to wechat,toutiao` 核对。
-- 多项目的事件入口由单独的 `h5port hub collect ./games --port 4634` 提供。已接入对应 SDK 的 web、taptap、wechat、toutiao 渠道可按既有协议请求 GET /config/游戏ID/渠道ID 及 POST /events，事件体按 game 路由，同一渠道同一事件 ID 去重。参考 [采集说明](../README.md)。与工作台端口隔离，仅在回环地址监听。输入为未认证的客户端数据，不能用作资金结算或可信发奖依据。部署前需接可信网关、HTTPS、访问控制、限流、隐私授权及监控。
+- 在正式记录页面点击只读同步，选择已授权的 TapTap 设备日报、微信小游戏广告、抖音小游戏行为或广告。仅读取已结束的日期。查询结果先展示差异，确认后合入本地账本。账号和接口需已接好。可用 `lightfold access --root ./games/first --to wechat,toutiao` 核对。
+- 多项目的事件入口由单独的 `lightfold hub collect ./games --port 4634` 提供。已接入对应 SDK 的 web、taptap、wechat、toutiao 渠道可按既有协议请求 GET /config/游戏ID/渠道ID 及 POST /events，事件体按 game 路由，同一渠道同一事件 ID 去重。参考 [采集说明](../README.md)。与工作台端口隔离，仅在回环地址监听。输入为未认证的客户端数据，不能用作资金结算或可信发奖依据。部署前需接可信网关、HTTPS、访问控制、限流、隐私授权及监控。
 - 观察页按需刷新，导出明细为带来源、日期、游戏、渠道及版本筛选范围的 CSV，金额字段单位为分。正式分区仍可能包含手动输入的信息，不证明平台验证或真实到账。
 
 ## 运营活动
@@ -121,8 +121,8 @@ h5port hub report ./games --source live --html report.html
 ## 交给 AI 分析
 
 ~~~sh
-h5port hub brief ./games --source live --days 7 --end 2026-12-27 --json
-h5port ai ops --out .agents/skills/yougang-ops
+lightfold hub brief ./games --source live --days 7 --end 2026-12-27 --json
+lightfold ai ops --out .agents/skills/lightfold-ops
 ~~~
 
 替换路径和日期。第一条命令输出汇总、规则发现、风险等级、证据和下一步核对建议。第二条安装给编程助手读取的独立分析指引。也可直接从运营助手导出选中范围的复核材料，按数据权限交给获准使用的模型。分析指引默认只读，不自动修改定价、投放配置、账本或活动。

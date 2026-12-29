@@ -23,7 +23,7 @@ function fixture(t) {
     fs.rmSync(dir, { recursive: true, force: true })
   })
   const ops = (...args) => {
-    const r = spawnSync(process.execPath, [path.join(home, 'bin/h5port.mjs'), 'ops', ...args, '--json'], {
+    const r = spawnSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), 'ops', ...args, '--json'], {
       cwd: p.root, encoding: 'utf8', timeout: 15000,
     })
     assert.equal(r.status, 1, r.stderr + r.stdout)

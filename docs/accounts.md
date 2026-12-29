@@ -1,4 +1,4 @@
-# 游港 0.15 · 只读账号与数据核验
+# Lightfold · 只读账号与数据核验
 
 适用于已在经营的游戏。先了解哪些项目能查询、哪个游戏的报表有缺口，再决定是否把数据记入本地正式账本。下面的账号查询命令不注册、不登录、不签发凭据、不上传、不送审、不改动在线设置。
 
@@ -6,11 +6,11 @@
 
 ## 连接一款或多款游戏
 
-准备 Node.js 22.13+ 和游港 CLI。需要抖音官方 dymg 时请使用 Node.js 24。用自己的项目目录替换 `./games`，可以传多份工程或工程的上级目录。每个工程有 `h5port.json`，游戏 ID 各不相同。没有工程时，可以用 `h5port init ./my-game` 在本机先建立示例工程，按真实游戏改好 id 和 name。仅查报表用不到游戏源码或上传密钥。
+准备 Node.js 22.13+ 和 Lightfold CLI。需要抖音官方 dymg 时请使用 Node.js 24。用自己的项目目录替换 `./games`，可以传多份工程或工程的上级目录。每个工程有 `h5port.json`，游戏 ID 各不相同。没有工程时，可以用 `lightfold init ./my-game` 在本机先建立示例工程，按真实游戏改好 id 和 name。仅查报表用不到游戏源码或上传密钥。
 
 ~~~sh
-h5port hub accounts ./games --to wechat,toutiao,bilibili
-h5port hub accounts ./games --to wechat,toutiao,bilibili --out "$HOME/yougang-reports.json"
+lightfold hub accounts ./games --to wechat,toutiao,bilibili
+lightfold hub accounts ./games --to wechat,toutiao,bilibili --out "$HOME/lightfold-reports.json"
 ~~~
 
 默认离线检查，包含上一次缓存的时间和状态。第二条命令只在本机新建清单，拒绝覆盖。选项里只保留工程已启用的渠道。模板可以包含项目已绑定的应用编号，令牌始终留空。
@@ -21,9 +21,9 @@ h5port hub accounts ./games --to wechat,toutiao,bilibili --out "$HOME/yougang-re
 4. 在同一终端指定文件并运行。三家可以只选一家。工作台从同一环境启动，点「渠道连接」即可查看核验依据。
 
 ~~~sh
-export H5PORT_REPORT_KEYS="$HOME/yougang-reports.json"
-h5port hub accounts ./games --to wechat,toutiao,bilibili --pull --days 7 --json
-h5port hub ./games --source live
+export H5PORT_REPORT_KEYS="$HOME/lightfold-reports.json"
+lightfold hub accounts ./games --to wechat,toutiao,bilibili --pull --days 7 --json
+lightfold hub ./games --source live
 ~~~
 
 选择了 `--pull` 才会主动查平台，必须显式给 `--to`。默认查询截至北京时间昨日的 7 个完整日，可以传 `--end YYYY-MM-DD` 和 1 至 90 天。查询结果和审计记录保存在项目本机库，不改正式日报。已有 `H5PORT_REPORT_KEYS` 配置仍可按 channel 和 appId 配对。单款微信的旧环境变量 H5PORT_WX_APP_ID 和 H5PORT_WX_TOKEN 在未指定清单时有效，可另设 H5PORT_WX_EXPIRES_AT。
@@ -39,32 +39,32 @@ h5port hub ./games --source live
 |TapTap taptap|项目填写 devId、appId，taptap-cli 已授权|广告服务回显应用标识|版本、广告条件、设备、留存、转化、时长、商店、收藏、启动按钮及三类活动。读到广告条件无法证明已经产生广告收入|
 |抖音小站 douyin、233 乐园 leyuan|各自的任务或作品编号及已有官方授权|分别查询任务状态、首批作品中匹配的 H5 版本|不由此推断用户行为或收入。其他渠道继续使用人工回执和报表|
 
-[微信广告数据接口](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.html) 的广告位清单示例包含 appid。字段缺失时游港宁可保留待核状态。[抖音流量主广告接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/traffic-master-advertising-data) 的成功示例未提供归属证明。[B 站 Toy 官方工具](https://github.com/bilibili/toy) 的登录态由官方工具管理，macOS 下账号查询禁止子进程写文件，其他系统可能由工具自行清理失效会话。
+[微信广告数据接口](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.html) 的广告位清单示例包含 appid。字段缺失时 Lightfold 宁可保留待核状态。[抖音流量主广告接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/traffic-master-advertising-data) 的成功示例未提供归属证明。[B 站 Toy 官方工具](https://github.com/bilibili/toy) 的登录态由官方工具管理，macOS 下账号查询禁止子进程写文件，其他系统可能由工具自行清理失效会话。
 
 ### 抖音官方账号模式
 
-网页扫码登录、应用管理权限和数据 CLI 授权分别核验。[身份获取说明](https://developer.open-douyin.com/docs/resource/zh-CN/developer/join/user-identity)列出了入驻和协作方式。[官方数据 CLI](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/user-ops/game-management/aipluginpackageforaifullchaincollaboration) 按已有的游戏权限查询。请先阅读[平台使用须知](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/agreement-and-norms/ai-service/ai-service)，仅开通当前用途需要的游戏列表、用户行为和广告收入查询。首次授权由账号持有人在官方工具中完成。游港不会从浏览器提取登录信息，也不会自行启动授权或更新凭据。
+网页扫码登录、应用管理权限和数据 CLI 授权分别核验。[身份获取说明](https://developer.open-douyin.com/docs/resource/zh-CN/developer/join/user-identity)列出了入驻和协作方式。[官方数据 CLI](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/user-ops/game-management/aipluginpackageforaifullchaincollaboration) 按已有的游戏权限查询。请先阅读[平台使用须知](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/agreement-and-norms/ai-service/ai-service)，仅开通当前用途需要的游戏列表、用户行为和广告收入查询。首次授权由账号持有人在官方工具中完成。Lightfold 不会从浏览器提取登录信息，也不会自行启动授权或更新凭据。
 
 使用 Node.js 24。下面的命令将工具单独安装在本机，已有固定版本时只需指定路径和版本。
 
 ~~~sh
-npm install --prefix "$HOME/yougang-tools" --ignore-scripts @douyin-minigame/cli@0.10.0
-export H5PORT_DYMG_CLI="$HOME/yougang-tools/node_modules/@douyin-minigame/cli/dist/cli.js"
+npm install --prefix "$HOME/lightfold-tools" --ignore-scripts @douyin-minigame/cli@0.10.0
+export H5PORT_DYMG_CLI="$HOME/lightfold-tools/node_modules/@douyin-minigame/cli/dist/cli.js"
 export H5PORT_DYMG_VERSION=0.10.0
 ~~~
 
-**查看及更新登录。** 运行 `h5port hub dy-auth status` 检查 dymg 会话。如未登录或过期，执行 `h5port hub dy-auth login`，在抖音页面核对游戏列表、用户行为和广告收入的查询范围，再运行 `h5port hub dy-auth resume`。发起和完成授权会由官方客户端维护本机登录态，游港不返回授权链接、验证码或令牌。已登录时不会重新发起。普通报表核验不发起登录，不自动刷新授权。取消后停止，需要时再显式发起。
+**查看及更新登录。** 运行 `lightfold hub dy-auth status` 检查 dymg 会话。如未登录或过期，执行 `lightfold hub dy-auth login`，在抖音页面核对游戏列表、用户行为和广告收入的查询范围，再运行 `lightfold hub dy-auth resume`。发起和完成授权会由官方客户端维护本机登录态，Lightfold 不返回授权链接、验证码或令牌。已登录时不会重新发起。普通报表核验不发起登录，不自动刷新授权。取消后停止，需要时再显式发起。
 
 **无需工程。** 同一终端用以下命令查最近 14 个完整日。只有一个授权游戏时自动选中。多款时终端显示名称和代号，先选一款，再将代号放在 `dy-local` 后重跑，并换用新的文件名。每次都重新核对授权列表，不接受任意 AppID，统计窗口须落在截至北京时间昨天的 89 天内。没有游戏时不会生成占位项目，临时查询工程与工作缓存会在结束时清理。
 
 ~~~sh
-h5port hub dy-local --pull --days 14 --html ./抖音经营.html
+lightfold hub dy-local --pull --days 14 --html ./抖音经营.html
 ~~~
 
-**已有游港工程。** 将 `channels.toutiao.reportTool` 设为 `dymg`，`appId` 填写绑定的小游戏编号。也可使用外部清单指定工具和编号，两处配置需一致，清单中的 token 留空。以下方式对比本机账本，保留工程内的核验缓存。若只有广告 OpenAPI 授权，可将工具设为 `openapi`，此时仅预览广告，归属仍需独立核对。
+**已有 Lightfold 工程。** 将 `channels.toutiao.reportTool` 设为 `dymg`，`appId` 填写绑定的小游戏编号。也可使用外部清单指定工具和编号，两处配置需一致，清单中的 token 留空。以下方式对比本机账本，保留工程内的核验缓存。若只有广告 OpenAPI 授权，可将工具设为 `openapi`，此时仅预览广告，归属仍需独立核对。
 
 ~~~sh
-h5port hub accounts ./games --to toutiao --pull --days 14 --html ./抖音对账.html
+lightfold hub accounts ./games --to toutiao --pull --days 14 --html ./抖音对账.html
 ~~~
 
 快照仅包含所选平台的本批查询，支持在原查询窗口内缩小日期范围和按游戏查看。日活不跨天相加当作去重人数。打开次数取 openTime。收入按日从分成后税前元换成分，汇总行不重复计入，展示为零时不算 eCPM。默认未限定宿主。缺报显示「—」，与平台明确返回的零分开。若一项报表权限不足，另一项仍可独立显示。返回的应用不符时两项全部拦截。未登录、未发布、未获权限和数据不完整会返回退出码 2，HTML 仍可核对原因。请妥善保管本机活动数据，按用途及时清理文件。
@@ -88,7 +88,7 @@ h5port hub accounts ./games --to toutiao --pull --days 14 --html ./抖音对账.
 ~~~
 
 ~~~sh
-h5port hub intake ./games --source preview --file ./exports.json --json
+lightfold hub intake ./games --source preview --file ./exports.json --json
 ~~~
 
 命令默认只预览。文件中的来源必须与指定分区相符。coverage 会标明 local-file 和缺失日期。缺日、重复、错绑和金额异常都要先处理。文件可以核对结构和数值，无法独立证明文件来源或当前账号权限。只有明确决定合入时才使用单独的本地写入参数，见[工作台手册](hub.md)。

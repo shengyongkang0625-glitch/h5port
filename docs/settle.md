@@ -1,13 +1,13 @@
 # 广告账单和到账核对
 
-拿到平台广告账单和银行流水后，用 `h5port settle` 核对每张账单应收多少、分几次到账、还差多少。命令只读写本机 CSV 和当前游戏的 SQLite，不连接渠道或银行，不发起付款。
+拿到平台广告账单和银行流水后，用 `lightfold settle` 核对每张账单应收多少、分几次到账、还差多少。命令只读写本机 CSV 和当前游戏的 SQLite，不连接渠道或银行，不发起付款。
 
 ## 先在项目里试一遍
 
 ~~~bash
-h5port settle init settlement.csv
-h5port settle import settlement.csv
-h5port settle show --source preview --json
+lightfold settle init settlement.csv
+lightfold settle import settlement.csv
+lightfold settle show --source preview --json
 ~~~
 
 三个命令默认使用 `preview`。省略前两条命令的文件名会使用项目根目录的 `settlement.csv`。可以用 `--to` 选一个项目已配置且支持广告的渠道，默认按配置顺序选第一个。生成样例时可用 `--end YYYY-MM-DD` 固定最后一笔到账日。已有文件不会被覆盖。
@@ -40,10 +40,10 @@ source,game,channel,type,id,billId,day,start,end,currency,amountFen,feeFen
 单号以英文字母或数字开头，最多 96 个字符，还可使用 `.`、`_`、`/` 和 `-`。保留前导零。演练样例的 `sample-` 前缀不能用于业务单号。每批最多 20000 条、8 MiB。
 
 ~~~bash
-h5port settle import bills.csv --source live
-h5port settle import payments.csv --source live
-h5port settle show --source live --end 2026-12-31 --json
-h5port settle show --source live --to wechat --end 2026-12-31 --days 31
+lightfold settle import bills.csv --source live
+lightfold settle import payments.csv --source live
+lightfold settle show --source live --end 2026-12-31 --json
+lightfold settle show --source live --to wechat --end 2026-12-31 --days 31
 ~~~
 
 - 导入前核对项目、来源和渠道。指定 `--to` 后文件里所有行都必须在所选渠道内。账单和流水可以放在同一个文件里，顺序不限。分开导入时先导账单。

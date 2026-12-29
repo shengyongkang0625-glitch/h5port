@@ -4,14 +4,14 @@
 
 ## 五分钟演练
 
-在新的游港项目内运行，默认清单名是 `clearing.json`。一次选一个已启用广告能力的渠道，示例选微信。演练文件使用虚构的数据和单号。
+在新的 Lightfold 项目内运行，默认清单名是 `clearing.json`。一次选一个已启用广告能力的渠道，示例选微信。演练文件使用虚构的数据和单号。
 
 ~~~bash
-h5port clearing init --to wechat --source preview --json
-h5port clearing check --to wechat --source preview --json
-h5port clearing import --to wechat --source preview --json
-h5port clearing import --to wechat --source preview --json
-h5port settle show --to wechat --source preview --json
+lightfold clearing init --to wechat --source preview --json
+lightfold clearing check --to wechat --source preview --json
+lightfold clearing import --to wechat --source preview --json
+lightfold clearing import --to wechat --source preview --json
+lightfold settle show --to wechat --source preview --json
 ~~~
 
 - `init` 生成清单、日报 CSV、账单 CSV、到账 TSV，不覆盖现有文件。演练窗口截至北京时间昨天，可加 `--end YYYY-MM-DD` 固定日期。
@@ -56,9 +56,9 @@ h5port settle show --to wechat --source preview --json
 - 建议为每张表提供可选的 `rows` 和 `totalFen`，分别填原表明细行数和金额合计分。账单金额按扣费前计算。两项均从原凭证独立核实，以发现漏行、误用元分或重复计入小计。
 
 ~~~bash
-h5port clearing check finance/october.json --to wechat --source live --json
-h5port clearing import finance/october.json --to wechat --source live --json
-h5port audit-income --to wechat --source live --days 31 --end 2026-10-31 --json
+lightfold clearing check finance/october.json --to wechat --source live --json
+lightfold clearing import finance/october.json --to wechat --source live --json
+lightfold audit-income --to wechat --source live --days 31 --end 2026-10-31 --json
 ~~~
 
 ## 判读结果

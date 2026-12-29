@@ -11,7 +11,7 @@ const out = path.resolve(process.argv[2])
 assert(!fs.existsSync(out), 'Choose a new output directory')
 const git = (...args) => execFileSync('git', args, { cwd: home, encoding: 'utf8' })
 git('diff', '--quiet', '--')
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'h5port-dist-'))
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-dist-'))
 const stage = path.join(tmp, 'source')
 try {
   fs.mkdirSync(stage)
@@ -19,7 +19,7 @@ try {
   const pkgPath = path.join(stage, 'package.json')
   const pkg = json(pkgPath)
   const version = pkg.version
-  assert(pkg.name === 'h5port' && pkg.private === true && /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version), 'Unexpected source manifest')
+  assert(pkg.name === 'lightfold' && pkg.private === true && /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version), 'Unexpected source manifest')
   const entries = git('ls-files', '-z').split('\0').filter(Boolean)
     .filter(f => f === 'package.json' || pkg.files.some(d => f === d || f.startsWith(d + '/')))
   const read = f => fs.readFileSync(path.join(stage, f))
@@ -50,7 +50,7 @@ try {
       trial.set(f, read(f))
   }
   trial.set('START-HERE.md', read('scripts/trial.md').toString().replaceAll('{version}', version))
-  const report = JSON.parse(execFileSync(process.execPath, [path.join(home, 'bin/h5port.mjs'), 'init', '--example', '--verify', '--json'], { cwd: tmp, timeout: 120000 }))
+  const report = JSON.parse(execFileSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), 'init', '--example', '--verify', '--json'], { cwd: tmp, timeout: 120000 }))
   assert(report.ok && report.summary.rendered === 4 && report.summary.built === 4, 'Sample did not render on four targets')
   const preview = path.join(tmp, report.root, path.dirname(report.manifest))
   for (const f of ['compare.html', 'compare.en.html', 'compatibility.txt', ...['taptap','wechat','toutiao','bilibili'].flatMap(c => [c + '.png', c + '.zip'])]) {
@@ -58,8 +58,8 @@ try {
     if (/\.(?:html|txt)$/.test(f)) assert(!data.includes(tmp) && !data.includes(home) && !data.includes('file://'), 'Local path in ' + f)
     trial.set('preview/' + f, data)
   }
-  const kit = 'H5Port-' + version + '-trial.zip'
-  const zip = archive(trial, 'H5Port-' + version + '/')
+  const kit = 'Lightfold-' + version + '-trial.zip'
+  const zip = archive(trial, 'Lightfold-' + version + '/')
   fs.mkdirSync(out, { recursive: false })
   for (const [f, data] of [[tgz, bytes], ['SHA256SUMS.txt', checksum], [kit, zip], [kit + '.sha256', hash(zip) + '  ' + kit + '\n']])
     fs.writeFileSync(path.join(out, f), data, { flag: 'wx' })

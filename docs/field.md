@@ -7,7 +7,7 @@
 在 `explore` 生成的项目目录中运行。所有输入和输出路径均相对于项目目录。
 
 ```sh
-h5port field-suite --file explore.json --out field-suite
+lightfold field-suite --file explore.json --out field-suite
 ```
 
 命令核对微信和抖音的发行 ZIP、探索记录与当前重建摘要，再分别导出诊断副本。新目录中的 `suite.json` 为双端待验清单，`CHECKLIST.txt` 列出每端操作、目标和日志位置。优先采用实际回放路线，其次采用选中的探索路线。随机棋盘等动态操作按手机上的实际画面判断。`journey.json` 可供本机模拟固定步骤，不包含需现场判断的操作。缺少可用路线时仅提供一次画面中心点按。生成成功只代表资料就绪。
@@ -15,7 +15,7 @@ h5port field-suite --file explore.json --out field-suite
 按下方步骤分别采集，在 `field-suite/logs` 里保存 `wechat.log` 和 `toutiao.log`。每个文件只能包含一个渠道的一次运行。汇总时使用同一项目和原有两份 ZIP。
 
 ```sh
-h5port field-suite --file field-suite/suite.json --logs field-suite/logs
+lightfold field-suite --file field-suite/suite.json --logs field-suite/logs
 ```
 
 汇总按日志内容识别渠道，逐行执行与 `field-read` 相同的校验。缺少日志为 `missing`，同一渠道多份为 `duplicate`。无关文件、子目录、符号链接、空日志、超限或无法识别的文件计入 `unrelated`，不会回显内容。仅当两端都达到 `review` 且目录里没有其他文件时返回成功，其余验收结果退出码为 2。成功后仍须人工确认。汇总不修改清单或日志。
@@ -25,7 +25,7 @@ h5port field-suite --file field-suite/suite.json --logs field-suite/logs
 ## 在项目目录导出
 
 ```sh
-h5port field-export --to wechat,toutiao --out field-out
+lightfold field-export --to wechat,toutiao --out field-out
 ```
 
 导出目录必须是新目录。每端各有一份工程目录和同名 ZIP，另有 `manifest.json`。其中 `sourceSha256` 对应当前普通构建的 ZIP，`sha256` 对应诊断 ZIP，`recipe` 覆盖写入该摘要前的副本内容。游戏脚本和普通发行包保持原样。没有绑定 AppID 的工程只适合本地检查。需要在设备上调试时，先在项目中配置本应用获授权的 AppID，再重新导出。**勿发布诊断副本。**
@@ -40,8 +40,8 @@ h5port field-export --to wechat,toutiao --out field-out
 4. 在同一项目和相同工具版本下逐端回读。
 
 ```sh
-h5port field-read --to wechat --file wechat.log
-h5port field-read --to toutiao --file toutiao.log
+lightfold field-read --to wechat --file wechat.log
+lightfold field-read --to toutiao --file toutiao.log
 ```
 
 诊断行仅包含格式版本、渠道、构建摘要、平台分类、模拟标记、阶段及帧和绘制计数。不记录设备标识、型号、用户信息、触点位置、画面或存档。不要提交整份调试控制台日志。

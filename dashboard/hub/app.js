@@ -665,7 +665,7 @@ function render() {
         : ''
   }
   $('crumb').textContent =
-    '游港　/　' +
+    'Lightfold　/　' +
     (data.games.find((g) => g.id === game)?.name || '全部游戏') +
     '　/　' +
     (channel ? data.catalog[channel] : '全部渠道')
@@ -777,7 +777,7 @@ function render() {
       ? '<div class="notice">此范围暂无事件或日报。请检查来源和日期，或导入该游戏的渠道数据。</div>'
       : '') +
     (!local && tab !== 0
-      ? '<div class="hint">当前是只读快照。要下载渠道包、预览变更或对账，请在项目目录运行 <code>h5port hub</code> 启动本地工作台。</div>'
+      ? '<div class="hint">当前是只读快照。要下载渠道包、预览变更或对账，请在项目目录运行 <code>lightfold hub</code> 启动本地工作台。</div>'
       : '')
   if ($('chart'))
     $('chart').onchange = (e) => {
@@ -870,7 +870,7 @@ function csv() {
     .join('\r\n')
   download(
     new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }),
-    'yougang-' + data.source + '-' + data.end + '.csv',
+    'lightfold-' + data.source + '-' + data.end + '.csv',
   )
 }
 function modal(name, html) {

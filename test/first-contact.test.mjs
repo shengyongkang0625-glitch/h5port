@@ -12,9 +12,9 @@ import {dataCommand, dataText} from '../lib/data.mjs'
 import {PNG} from 'pngjs'
 
 function trial(t) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'h5port-new-'))
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-new-'))
   t.after(() => fs.rmSync(cwd, {recursive:true, force:true}))
-  const cli = (...args) => spawnSync(process.execPath,[path.join(home,'bin/h5port.mjs'),...args,'--json'], {
+  const cli = (...args) => spawnSync(process.execPath,[path.join(home,'bin/lightfold.mjs'),...args,'--json'], {
     encoding:'utf8',timeout:60000,cwd
   })
   return {cwd,cli}
@@ -32,7 +32,8 @@ test('首次接入样例默认不运行，静态中英文报告、摘要和真�
   for(const file of [r.comparison,r.comparisonEnglish]){
     const html=fs.readFileSync(path.join(root,file),'utf8')
     assert.doesNotMatch(html,/<script|<img|<iframe|<不可分享>|https?:/i)
-    assert.match(html,/h5port check --verify/)
+    assert.match(html,/<title>[^<]*Lightfold<\/title>/)
+    assert.match(html,/lightfold check --verify/)
     assert.match(html,/&lt;不可分享&gt;/)
     for(const row of r.items){
       assert.equal(fs.statSync(path.join(root,row.package)).size,row.bytes)

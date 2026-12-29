@@ -1,18 +1,18 @@
-# 游港 0.20 · 日常运营和自动经营值班
+# Lightfold · 日常运营和自动经营值班
 
-适合已用游港接入的一个或多个游戏。使用 Node.js 22.13 以上版本，抖音 dymg 使用 Node.js 24。已有安装可直接使用下文命令。新装可运行 `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`。
+适合已用 Lightfold 接入的一个或多个游戏。使用 Node.js 22.13 以上版本，抖音 dymg 使用 Node.js 24。已有安装可直接使用下文命令。新装可运行 `npm install -g ./lightfold-0.23.0-rc.2.tgz --ignore-scripts`。
 
 ## 每天做判断
 
 ~~~sh
-h5port data tools
-h5port duty ./games --online --out ./日报
-h5port duty week ./games --out ./日报
+lightfold data tools
+lightfold duty ./games --online --out ./日报
+lightfold duty week ./games --out ./日报
 ~~~
 
-把 ./games 换成存量工程的上级目录、单个工程，或列出多个工程目录。每个游戏 ID 只能有一份。还没有工程时用 `h5port init 游戏.zip`，在生成的目录里用 `h5port connect --interactive` 绑定公开作品 ID。日常不用编辑配置。没有报表授权时可去掉 `--online`，读取本机资料。
+把 ./games 换成存量工程的上级目录、单个工程，或列出多个工程目录。每个游戏 ID 只能有一份。还没有工程时用 `lightfold init 游戏.zip`，在生成的目录里用 `lightfold connect --interactive` 绑定公开作品 ID。日常不用编辑配置。没有报表授权时可去掉 `--online`，读取本机资料。
 
-每日默认统计北京时间昨天，按今天检查交接是否过期。明确指定 `--end YYYY-MM-DD` 时，以这个完整统计日模拟当日值班。次日再执行会沿用同一事项。日报按游戏、渠道和岗位合并问题，每岗预览前三组，`--all` 列出全部。所有阈值是本地筛查规则。建议需要人判断，游港不会替你改投放、做活动、上传、提审或发布。
+每日默认统计北京时间昨天，按今天检查交接是否过期。明确指定 `--end YYYY-MM-DD` 时，以这个完整统计日模拟当日值班。次日再执行会沿用同一事项。日报按游戏、渠道和岗位合并问题，每岗预览前三组，`--all` 列出全部。所有阈值是本地筛查规则。建议需要人判断，Lightfold 不会替你改投放、做活动、上传、提审或发布。
 
 - **发行** 优先查在营风险、下线、驳回和过审待上线。审核从本轮提交起算，持续两个自然日升级。本地回执来自登记记录。更高版本在营可替代旧版驳回提醒，较早版本在营不能证明回滚。
 - **运营** 先区分渠道查询失败、缺报和明确零值。看活跃、访问、新增是否同步变化，对照可比渠道，复核版本切换与活动触达。至少 3 个有值日才启用前 7 天中位数。下降至少 20% 时记录首次基准。活跃增长须基准与增量均至少 30、增幅至少 25%。回升期保留跌前参照，补齐和恢复移到进展区。
@@ -21,16 +21,16 @@ h5port duty week ./games --out ./日报
 ## 安排值班和处理跟进
 
 ~~~sh
-h5port duty watch ./games --online --at 09:00 --out ./日报
+lightfold duty watch ./games --online --at 09:00 --out ./日报
 ~~~
 
 在前台每天检查一次，按北京时间执行，Ctrl+C 停止。电脑休眠后同日唤醒仍可执行，跨日不补造。若使用已有调度器，可增加 `--once` 每次检查后退出。按同一目录、范围和时刻去重。修改工程绑定后要重新运行。已做过当日检查但有缺项时，先处理授权或缺失文件，再直接运行 duty 复查。工具未安装、授权失效不会自动登录。仅对已识别的短暂网络故障重试一次。
 
 ~~~sh
-h5port duty ./games --role 发行 --all
-h5port duty assign 0123456789 ./games --owner 小林 --due 2026-12-31
-h5port duty close 0123456789 ./games --note "已核实新回执，真机可进入"
-h5port duty week ./games --role 运营 --all
+lightfold duty ./games --role 发行 --all
+lightfold duty assign 0123456789 ./games --owner 小林 --due 2026-12-31
+lightfold duty close 0123456789 ./games --note "已核实新回执，真机可进入"
+lightfold duty week ./games --role 运营 --all
 ~~~
 
 编号请换成日报里的十位编号，省略 #。负责人只登记到本机，未填写截止日时默认为值班日次日。改派可重复使用 assign。结案须填写实际处理结果。若风险证据还在，日报继续展示。正式来源 live 与演练 preview 相互隔离，跟进和复查要沿用同一来源与统计日期。岗位是阅读筛选，权限由本机账户管理。请限制本机报告与工程的访问权限。
@@ -40,7 +40,7 @@ h5port duty week ./games --role 运营 --all
 | 渠道 | 有绑定及授权时读取的内容 |
 | --- | --- |
 | [TapTap](https://developer.taptap.cn/v3/cli/skills/taptap-dashboard-stats/) | taptap-cli 读取 H5 包列表、广告条件、设备、商店详情、内购和留存。广告准入不证明有激励分成 |
-| [抖音小游戏](https://www.npmjs.com/package/@douyin-minigame/cli) | 默认复用 dymg，读取行为及广告分成。已有专用报表配置时沿用。授权检查用 h5port hub dy-auth status |
+| [抖音小游戏](https://www.npmjs.com/package/@douyin-minigame/cli) | 默认复用 dymg，读取行为及广告分成。已有专用报表配置时沿用。授权检查用 lightfold hub dy-auth status |
 | [B 站 Toy](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | 用 toy 核实账号和作品，读取 PV 与 UV。Toy Doctor 只做包检查 |
 | [微信小游戏](https://developers.weixin.qq.com/minigame/dev/api-backend/data-analysis/api_analysis.getgameanalysisdata.html) | 继续用官方统计与流量主接口，依赖工程外既有服务端凭据 |
 | 抖音小站、233 乐园 | 有相应绑定时用官方工具核对任务状态或作品版本，无法据此判断收入 |
@@ -50,10 +50,10 @@ h5port duty week ./games --role 运营 --all
 ## 有自有日报、回执和流水时
 
 ~~~sh
-h5port duty ./games --source live --inbox ./收件 --out ./日报
+lightfold duty ./games --source live --inbox ./收件 --out ./日报
 ~~~
 
-收件目录由你信任的报表系统提供。按到达日分别放在收件目录下的 YYYY-MM-DD 子目录内。游港只读取本次统计日的子目录，可接收多份文件和多款游戏，自动写入指定来源的本地账本。日报可携带早期缺失的行。不要提前放入未来数据。不能与渠道过滤同时使用。
+收件目录由你信任的报表系统提供。按到达日分别放在收件目录下的 YYYY-MM-DD 子目录内。Lightfold 只读取本次统计日的子目录，可接收多份文件和多款游戏，自动写入指定来源的本地账本。日报可携带早期缺失的行。不要提前放入未来数据。不能与渠道过滤同时使用。
 
 - 标准日报 JSON 使用数组。每行需 game、source、channel、day、version，另加 users、visits、newDevices、spendFen 等实际指标。revenueFen 与 impressions 成对提供。金额用人民币整数分，未上报的列省略。分版本与全版本 unknown 不混用。
 - 发行回执 JSON 每行需 game、source、channel、version、at、ref、status。at 为带时区的 ISO 时间，ref 为脱敏回执号，驳回要提供 note。状态依次按实际情况填 submitted、reviewing、approved、live、offline 或 rejected、revised。
@@ -64,7 +64,7 @@ h5port duty ./games --source live --inbox ./收件 --out ./日报
 
 用工程外的独立私有目录接收 HTML、文本、完整 JSON 和变化清单。每个工作区使用不同目录，同日同范围重跑会替换导出。HTML 可离线按日期、岗位切换。周报保留各日最后修订，断档会标明。重复查看保留当日进展 changes，仅 alerts 表示这次新触发的变化。所有信息仅在本机，不发送消息。
 
-退出码 0 表示命令执行完成，1 表示输入或执行错误，2 表示覆盖或核验有缺项。加 `--strict` 时，高优先事项、逾期或无日报同样返回 2。离线看历史统计需明确给日期。详情可用 `h5port duty --help`。
+退出码 0 表示命令执行完成，1 表示输入或执行错误，2 表示覆盖或核验有缺项。加 `--strict` 时，高优先事项、逾期或无日报同样返回 2。离线看历史统计需明确给日期。详情可用 `lightfold duty --help`。
 
 
 ## 兼容已有工作台与 hub 命令
@@ -74,10 +74,10 @@ h5port duty ./games --source live --inbox ./收件 --out ./日报
 先选择工作区和数据来源。`preview` 仅限演练，`live` 是运营方的正式记录，可能包括手工数据。所有日期按北京时间。
 
 ~~~sh
-h5port hub morning ./games --source live --json
-h5port hub duty ./games --source live --out ../reports
-h5port hub week ./games --source live --json
-h5port hub ./games --source live --days 7
+lightfold hub morning ./games --source live --json
+lightfold hub duty ./games --source live --out ../reports
+lightfold hub week ./games --source live --json
+lightfold hub ./games --source live --days 7
 ~~~
 
 - morning 默认汇总昨天，同时按当日状态和最近七天生成三个岗位的优先事项。每个岗位展示至多三个组合，also 保留同一组合的并发问题。--days 只调整原有汇总窗口，值班仍按天计算。followups 与 connections 代表工作区现状，余额回溯到截止日。
@@ -88,8 +88,8 @@ h5port hub ./games --source live --days 7
 ## 每天自动执行
 
 ~~~sh
-h5port hub watch ./games --source live --at 09:00 --out ../shift-reports
-h5port hub watch ./games --source live --at 09:00 --out ../tap-reports --pull --to taptap
+lightfold hub watch ./games --source live --at 09:00 --out ../shift-reports
+lightfold hub watch ./games --source live --at 09:00 --out ../tap-reports --pull --to taptap
 ~~~
 
 选择其中一条运行。watch 前台常驻，30 秒检查一次北京时间。当天启动已过目标时刻会立即执行。按工作区、绑定、渠道范围、时间、来源和输出目录记录当天执行标记，同一配置重复启动会跳过已完成的值班。电脑休眠或程序关闭跨过了一整天时不会补造当天记录。Ctrl+C 停止。未安装开机启动项。需要托管时，可由已有调度器每日执行一次 duty 命令。
@@ -101,10 +101,10 @@ h5port hub watch ./games --source live --at 09:00 --out ../tap-reports --pull --
 ## 查询、核验与导入
 
 ~~~sh
-h5port hub market ./games --json
-h5port hub refresh ./games --to taptap,bilibili,wechat,toutiao,douyin,leyuan --days 14 --json
-h5port hub intake ./games --source preview --file ./日报.json --json
-h5port hub intake ./games --source preview --file ./日报.json --apply --json
+lightfold hub market ./games --json
+lightfold hub refresh ./games --to taptap,bilibili,wechat,toutiao,douyin,leyuan --days 14 --json
+lightfold hub intake ./games --source preview --file ./日报.json --json
+lightfold hub intake ./games --source preview --file ./日报.json --apply --json
 ~~~
 
 - market 通过 [B 站 Toy CLI](https://github.com/bilibili/toy) 查询公开广场最新一期及分类，仅汇总数量并与绑定 toyId 比对。它不证明自有作品收益或排名。私有浏览和访客统计仍需授权。

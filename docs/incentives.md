@@ -7,8 +7,8 @@
 进入 convert 创建的项目。先运行下面两条，检查启动截图、可点击节点、候选变量与方法。可查看自己原始网页包内的代码确认字段和条件。scan 是候选列表，不保证含义，压缩变量和复杂对象可能要自行确认。
 
 ~~~sh
-h5port play-mini --to wechat --json
-h5port incentives scan --json
+lightfold play-mini --to wechat --json
+lightfold incentives scan --json
 ~~~
 
 把业务规则保存为项目里的 rule.json。例如游戏里有 wallet.coins，原生存档与刷新函数分别为 saveGame、renderHud。
@@ -37,9 +37,9 @@ h5port incentives scan --json
 ~~~
 
 ~~~sh
-h5port incentives bind rule.json
-h5port incentives test route.json --to wechat,toutiao --record --json
-h5port report --source preview --html preview.html
+lightfold incentives bind rule.json
+lightfold incentives test route.json --to wechat,toutiao --record --json
+lightfold report --source preview --html preview.html
 ~~~
 
 test 创建临时广告副本，分别运行跳过、异常、完播。跳过和异常只走到领完奖励回调，检查字段没被加值，完播还会执行后续游戏动作和末帧断言。核对 history 中的 before、after、expected，final 是后续操作结束后的状态。保存截图与广告回执，--record 只计入 preview。存档另可用 save 校验 JSON 字段。不要在普通 verify 里使用 claim 测试无广告位的项目，单独准备普通玩法路线。需要解除规则时执行 incentives clear。

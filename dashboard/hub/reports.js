@@ -685,7 +685,7 @@ const hubReports = (() => {
       )
     download(
       new Blob(parts, { type: 'text/csv;charset=utf-8' }),
-      'yougang-' + kind + '-' + data.source + '-' + data.end + '.csv',
+      'lightfold-' + kind + '-' + data.source + '-' + data.end + '.csv',
     )
   }
   const measures = [

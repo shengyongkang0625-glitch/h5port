@@ -1,22 +1,22 @@
 # 广告收入与到账巡检
 
-在已有游港项目执行 `audit-income`。核对一个渠道在指定日期内是否收齐广告日报、是否有计费展示和分成收入、账期是否覆盖这些日期，以及该账单扣费后到账是否相符。每个渠道独立核对。这里的 `reconcile` 旧命令仍用于处理上传回执。
+在已有 Lightfold 项目执行 `audit-income`。核对一个渠道在指定日期内是否收齐广告日报、是否有计费展示和分成收入、账期是否覆盖这些日期，以及该账单扣费后到账是否相符。每个渠道独立核对。这里的 `reconcile` 旧命令仍用于处理上传回执。
 
 ## 从普通 H5 工程演练
 
 ~~~bash
-h5port enable wechat,toutiao
-h5port audit-income init --to wechat,toutiao --source preview
-h5port settle import ad-cash.preview.csv --source preview
-h5port audit-income ad-daily.preview.json --to wechat,toutiao --source preview --json
+lightfold enable wechat,toutiao
+lightfold audit-income init --to wechat,toutiao --source preview
+lightfold settle import ad-cash.preview.csv --source preview
+lightfold audit-income ad-daily.preview.json --to wechat,toutiao --source preview --json
 ~~~
 
 首次核账预期退出码为 2。两端各一张演练账单、七天日报。每端收入 105 元，扣 1 元费用后应收 104 元，模拟到账 100 元。每端独立报出 4 元差额。以下命令补入第二笔流水，再做一次核对。
 
 ~~~bash
-h5port settle import ad-extra.preview.csv --source preview
-h5port audit-income --to wechat,toutiao --source preview --json
-h5port audit-income --to wechat,toutiao --source live --json
+lightfold settle import ad-extra.preview.csv --source preview
+lightfold audit-income --to wechat,toutiao --source preview --json
+lightfold audit-income --to wechat,toutiao --source live --json
 ~~~
 
 补款后演练结果为 matched。在空项目中，最后的业务检查仍然报缺数据。示例不上传、不调用广告、不生成真实收益。重复执行请使用同一日期窗口。init 不会覆盖已有文件，如隔天复测，可传生成时输出的 --end。
@@ -26,9 +26,9 @@ h5port audit-income --to wechat,toutiao --source live --json
 在项目目录将平台账单和收款凭据按 [单据格式](settle.md) 核实后导入。命令默认检查业务数据 live，以北京时间昨天为截止日，向前七天。未加 --online 不访问平台。
 
 ~~~bash
-h5port settle import cash.csv --source live
-h5port audit-income daily.json --to wechat,toutiao --source live --days 31 --end 2026-10-31 --json
-h5port audit-income --to wechat,toutiao --days 31 --end 2026-10-31 --json
+lightfold settle import cash.csv --source live
+lightfold audit-income daily.json --to wechat,toutiao --source live --days 31 --end 2026-10-31 --json
+lightfold audit-income --to wechat,toutiao --days 31 --end 2026-10-31 --json
 ~~~
 
 第一条登记账单及银行到账流水。第二条将已有广告日报存入当前游戏的本机业务库并核对。第三条可放进已有定时任务，输出机器可读结果。每天更新日报后，省略 --end 可滚动检查最近窗口。若在出账前检查，本期账单缺失会保留为待核对。历史未结项目请在出账和补款后再次按原账期核对。
@@ -66,7 +66,7 @@ h5port audit-income --to wechat,toutiao --days 31 --end 2026-10-31 --json
 ## 可选在线核对
 
 ~~~bash
-h5port audit-income --to wechat --online --days 7 --json
+lightfold audit-income --to wechat --online --days 7 --json
 ~~~
 
 仅微信使用已有 H5PORT_WX_TOKEN 读取广告报表，另须在环境中声明该凭据所属 H5PORT_WX_APP_ID，与当前项目配置的 appId 匹配。声明仅用于防误选，不代替官方权限验证。请通过自己的凭据管理工具传入，勿放进游戏包、日志或命令行。无登录、换取凭据、上传或支付操作。完整且符合校验的日报才会合入本地 live 库。各渠道独立写入，缺日、无权限或响应异常的渠道保留旧值并返回告警。

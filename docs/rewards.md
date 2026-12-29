@@ -1,6 +1,6 @@
 # 游戏内激励发奖
 
-玩家点击「看完视频，复活一次」后，游港会请求广告。完播时游戏收到一张客户端回执。游戏核对当前局次和发奖条件，成功落账后返回 `true`，游港才记录同一个 `attempt` 的 `reward_grant`。跳过或广告不可用时保留原来的重开和继续入口。
+玩家点击「看完视频，复活一次」后，Lightfold 会请求广告。完播时游戏收到一张客户端回执。游戏核对当前局次和发奖条件，成功落账后返回 `true`，Lightfold 才记录同一个 `attempt` 的 `reward_grant`。跳过或广告不可用时保留原来的重开和继续入口。
 
 ## 给原始 H5 加一个按钮
 
@@ -50,14 +50,14 @@ button.onclick = async () => {
 
 ## 本地验证服务端账本
 
-在游港包根目录执行以下命令即可离线测试。演练使用独立的 SQLite 内存库，模拟三类资格、独立完播记录、游戏拒绝、异常回滚、取消、过期与重放。不会修改项目或向平台请求广告。
+在 Lightfold 包根目录执行以下命令即可离线测试。演练使用独立的 SQLite 内存库，模拟三类资格、独立完播记录、游戏拒绝、异常回滚、取消、过期与重放。不会修改项目或向平台请求广告。
 
 ~~~sh
 node --input-type=module <<'JS'
 import { rehearseRewards } from './lib/rewards.mjs'
 console.log(rehearseRewards())
 JS
-h5port rewards-test
+lightfold rewards-test
 ~~~
 
 [参考实现](../lib/rewards.mjs)把成功写入的一条记录视为一份奖励权益。它没有接入真实广告平台、玩家账户、网络路由或背包系统。

@@ -18,7 +18,7 @@ function env(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const file = (...xs) => path.join(root, ...xs)
   function run(status, ...args) {
-    const r = spawnSync(process.execPath, [path.join(home, 'bin/h5port.mjs'), ...args, '--json'], {
+    const r = spawnSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), ...args, '--json'], {
       cwd: root,
       encoding: 'utf8',
       timeout: 30000,

@@ -4,7 +4,7 @@
 
 Open `compatibility.txt` next to the report, review it, and use the channel where you received the trial. No automatic submission. If installation fails, skip the file and provide the Node.js and npm versions.
 
-- 系统和工具版本 / OS, Node.js, npm and H5Port versions
+- 系统和工具版本 / OS, Node.js, npm and Lightfold versions
 - 引擎与输入类型 / Engine and input type (HTML, ZIP or directory)
 - 首次出现问题的命令 / First command that failed, with paths and IDs replaced
 - 预期与实际结果 / Expected and actual behavior, including the target and action

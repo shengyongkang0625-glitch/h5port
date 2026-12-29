@@ -7,10 +7,10 @@ import test from 'node:test'
 import { archive, home } from '../lib/core.mjs'
 
 function trial(t) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'h5port-en-'))
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-en-'))
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
   const run = (status, ...args) => {
-    const res = spawnSync(process.execPath, [path.join(home, 'bin/h5port.mjs'), ...args], {
+    const res = spawnSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), ...args], {
       cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, NODE_NO_WARNINGS: '1' },
     })
     assert.equal(res.status, status, res.stderr + res.stdout)
@@ -47,7 +47,7 @@ test('English file guidance preserves other diagnostics and keeps JSON and defau
   assert.equal(json.stderr, '')
   const report = JSON.parse(json.stdout)
   assert.deepEqual(report, JSON.parse(fs.readFileSync(path.join(cwd, report.root, report.manifest))))
-  assert.match(run(0, 'init', '--example', '--out', 'default').stdout, /游港.*Beacon Bay/)
+  assert.match(run(0, 'init', '--example', '--out', 'default').stdout, /Lightfold.*Beacon Bay/)
 })
 
 test('English verification builds the ZIP and checks first frames', { skip: process.env.H5PORT_TEST_CHROME !== '1' }, (t) => {

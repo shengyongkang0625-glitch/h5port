@@ -695,8 +695,8 @@ function operations() {
         ),
     ) +
     panel('更改配置', [
-      '例如 <code>h5port ops set taptap --announcement "周末双倍积分" --multiplier 2</code>',
-      '用 <code>h5port ops history</code> 核对修订号，用 <code>h5port ops rollback taptap 0</code> 恢复默认。',
+      '例如 <code>lightfold ops set taptap --announcement "周末双倍积分" --multiplier 2</code>',
+      '用 <code>lightfold ops history</code> 核对修订号，用 <code>lightfold ops rollback taptap 0</code> 恢复默认。',
       '未配置远程服务时，公告和倍率需随新包分发。试玩是浏览器模拟，不能证明平台端运行或广告获批。',
     ])
   )

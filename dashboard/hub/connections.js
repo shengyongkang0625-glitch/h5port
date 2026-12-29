@@ -193,14 +193,14 @@ function accountGuide(id) {
       '</p>' +
       (id === 'taptap'
         ? ''
-        : '<h3>准备本机清单</h3><p>在包含 games 目录的终端执行下列命令。清单放在全部工程外，只在本机填写，不要发送给他人。</p><pre class="accountCmd">h5port hub accounts ./games --to ' +
+        : '<h3>准备本机清单</h3><p>在包含 games 目录的终端执行下列命令。清单放在全部工程外，只在本机填写，不要发送给他人。</p><pre class="accountCmd">lightfold hub accounts ./games --to ' +
           id +
-          ' --out "$HOME/yougang-' +
+          ' --out "$HOME/lightfold-' +
           id +
-          '.json"\nexport H5PORT_REPORT_KEYS="$HOME/yougang-' +
+          '.json"\nexport H5PORT_REPORT_KEYS="$HOME/lightfold-' +
           id +
           '.json"</pre><p>若你已有清单，直接指定其路径。在同一终端重启工作台，环境变量生效后可继续使用。多渠道共用一份清单。配置详见 docs/accounts.md。</p>') +
-      '<h3>核验目标和日报</h3><pre class="accountCmd">h5port hub accounts ./games --to ' +
+      '<h3>核验目标和日报</h3><pre class="accountCmd">lightfold hub accounts ./games --to ' +
       id +
       ' --pull --days ' + (id === 'toutiao' ? '14' : '7') +
       '</pre><p>选择正式记录，在渠道台账查看结果。缺失日期和零值分别显示，读取不会自动记账。</p>' +
@@ -627,12 +627,12 @@ function renderDySnapshot() {
   const items = lines().filter((x) => x.id === 'toutiao')
   const waiting = !items.length
   const heading = '抖音小游戏经营大盘'
-  document.title = heading + ' · 游港'
+  document.title = heading + ' · Lightfold'
   document.body.classList.add('dySnapshot')
   $('title').textContent = heading
   $('state').textContent = preview ? '离线模拟' : '只读快照'
   $('reload').hidden = true
-  $('crumb').textContent = '游港　/　抖音小游戏　/　' + (preview ? '模拟演示' : waiting ? '待接入' : '经营日报')
+  $('crumb').textContent = 'Lightfold　/　抖音小游戏　/　' + (preview ? '模拟演示' : waiting ? '待接入' : '经营日报')
   $('game').innerHTML =
     option('', '全部游戏', !game) + data.games.map((g) => option(g.id, g.name, game === g.id)).join('')
   const periods = [...new Set([1, 4, 7, 14, 30, 90, STATE.data.days, data.days])]

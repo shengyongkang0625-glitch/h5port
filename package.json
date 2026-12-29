@@ -1,13 +1,13 @@
 {
-  "name": "h5port",
-  "version": "0.23.0-rc.1",
-  "description": "H5Port 游港 · Package HTML5 games for TapTap, WeChat, Douyin and Bilibili, compare first frames and check release readiness.",
+  "name": "lightfold",
+  "version": "0.23.0-rc.2",
+  "description": "Lightfold · Package HTML5 games for TapTap, WeChat, Douyin and Bilibili, compare first frames and check release readiness.",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
   "bin": {
-    "h5port": "bin/h5port.mjs"
+    "lightfold": "bin/lightfold.mjs"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
@@ -35,11 +35,11 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shengyongkang0625-glitch/h5port.git"
+    "url": "git+https://github.com/shengyongkang0625-glitch/lightfold.git"
   },
-  "homepage": "https://github.com/shengyongkang0625-glitch/h5port#readme",
+  "homepage": "https://github.com/shengyongkang0625-glitch/lightfold#readme",
   "bugs": {
-    "url": "https://github.com/shengyongkang0625-glitch/h5port/issues"
+    "url": "https://github.com/shengyongkang0625-glitch/lightfold/issues"
   },
   "keywords": [
     "html5",

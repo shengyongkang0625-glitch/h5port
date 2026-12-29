@@ -37,7 +37,7 @@ const shots = { claimBefore: 'step.png', claimAfter: 'step.png', shot: 'step.png
 
 test('零通过给出小游戏进局排查方法，没有截图时不引导看图', (t) => {
   const r = render(t, ['taptap', 'wechat', 'toutiao'].map(failed))
-  assert.match(r.next, /^h5port earn scan --to wechat,toutiao /)
+  assert.match(r.next, /^lightfold earn scan --to wechat,toutiao /)
   assert.equal(r.imageCount, 0)
   for (const output of [r.text, r.html]) {
     assert.match(output, /未能确认原控件消费/)

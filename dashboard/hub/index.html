@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游港 · 统一发行工作台</title><style>/* STYLE */</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#bbf5cf"/><path d="M9 23l10-15v15zm13 0V12l9 11zM8 26h24l-6 6H14z" fill="#10483f"/></svg><strong>游港</strong><span>统一发行工作台</span></div><div class="right"><span id="state"></span><button id="reload">刷新数据</button></div></header>
+<div class="layout"><aside><div class="label">工作区</div><nav id="nav"></nav><div class="label">游戏 <span id="count"></span></div><div id="library"></div><div class="asidefoot">H5Port　0.15.4<br>当前环境仅供本机使用<br>不会上传、送审或投放</div></aside>
+<main><div class="row"><div><div id="crumb"></div><h1 id="title"></h1></div><div class="right" id="actions"></div></div>
+<div class="filters"><label>游戏<select id="game"></select></label><label>渠道<select id="channel"></select></label><label>来源<select id="source"><option value="live">正式记录</option><option value="preview">本机演练</option><option value="demo">演示数据</option></select></label><label class="time">周期<select id="days"><option value="1">1 天</option><option value="4">4 天</option><option value="7">7 天</option><option value="14">14 天</option><option value="30">30 天</option><option value="90">90 天</option></select></label><label class="time">截至<input type="date" id="end"></label><label class="time">版本<select id="version"></select></label></div>
+<div id="scope"></div><div id="errors"></div><div id="content"></div><footer>统计日期按北京时间计算。未记录的指标显示为「—」。本地回执只证明本机收包，未核验平台上线状态。</footer></main></div>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="dismiss" aria-label="关闭">×</button></div><div id="form"></div><div id="warn" role="alert"></div></dialog>
+<div id="toast" role="status" hidden></div><script>const STATE=/* STATE */;
+/* APP */</script></body></html>

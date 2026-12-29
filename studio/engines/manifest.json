@@ -1,0 +1,17 @@
+{
+  "phaser": {
+    "version": "3.90.0",
+    "source": "https://registry.npmjs.org/phaser/-/phaser-3.90.0.tgz",
+    "sha256": "e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7"
+  },
+  "pixi": {
+    "version": "7.4.3",
+    "source": "https://registry.npmjs.org/pixi.js/-/pixi.js-7.4.3.tgz",
+    "sha256": "712a3e1943b062a907d86c5bb56b67c7b32a3f03b3654768b00b7016d30a24c6"
+  },
+  "three": {
+    "version": "0.160.1",
+    "source": "https://registry.npmjs.org/three/-/three-0.160.1.tgz",
+    "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+  }
+}

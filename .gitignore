@@ -1,0 +1,16 @@
+.h5port/
+node_modules/
+*.tgz
+.env*
+*.key
+*.pem
+.DS_Store
+软著草稿/
+**/代码提取清单.json
+**/代码-*.md
+**/操作手册.md
+**/申请表信息.md
+*.sqlite*
+*.db
+*.log
+**/reports-private/

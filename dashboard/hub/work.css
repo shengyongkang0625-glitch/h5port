@@ -1,0 +1,507 @@
+.chips,
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+.wrap {
+  display: block;
+  white-space: normal;
+  min-width: 145px;
+  max-width: 440px;
+  overflow-wrap: anywhere;
+}
+details {
+  margin: 12px 0 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 550;
+}
+.target {
+  margin: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.target .choices {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+.target .choices input {
+  margin-right: 6px;
+}
+dialog:has(.scroll),
+dialog:has(#portfolio) {
+  width: min(900px, 95vw);
+}
+#portfolio .actions,
+#form > .actions {
+  position: sticky;
+  bottom: -24px;
+  padding: 14px 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+#form h3 {
+  font-size: 15px;
+}
+#form:has(.scroll) .section {
+  margin-top: 22px;
+}
+#question {
+  width: min(270px, 90%);
+}
+@media (max-width: 740px) {
+  .target .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .target .choices label {
+    font-size: 12px;
+  }
+  #actions {
+    flex-wrap: wrap;
+  }
+  #nav {
+    overflow: auto;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 900px) {
+  #nav button {
+    flex: none;
+  }
+}
+@media (max-width: 640px) {
+  #nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  #nav button {
+    padding: 7px 2px;
+    justify-content: center;
+    font-size: 13px;
+  }
+  #nav svg {
+    display: none;
+  }
+}
+.morning {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.morning button {
+  background: white;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-content: start;
+  text-align: left;
+  padding: 12px 16px;
+}
+.morning button:hover {
+  background: var(--mint);
+}
+.morning button small {
+  color: var(--sub);
+  font-weight: 500;
+}
+.morning button strong {
+  font-size: 17px;
+  color: var(--green);
+}
+#actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .morning {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .morning button {
+    padding: 9px;
+  }
+  .morning button strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 640px) {
+  #nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .morning button {
+    white-space: normal;
+  }
+  .morning button small {
+    font-size: 11px;
+  }
+}
+.dutyTimeline,
+.dutyCards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.dutyTimeline button {
+  text-align: left;
+  padding: 10px;
+  background: var(--wash);
+  border: 1px solid transparent;
+}
+.dutyTimeline button:not(:disabled):hover {
+  border-color: var(--green);
+}
+.dutyTimeline strong,
+.dutyTimeline small {
+  display: block;
+}
+.dutyTimeline strong {
+  font-size: 19px;
+  margin: 2px 0;
+}
+.dutyTimeline .chosen {
+  background: #114f42;
+  color: white;
+}
+.dutyTimeline .chosen small {
+  color: #d4f2e2;
+}
+.dutyCards {
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+}
+.dutyCards > div {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+  overflow-wrap: anywhere;
+}
+.dutyCards article .cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.dutyCards article b {
+  font-size: 13px;
+  color: var(--sub);
+}
+.dutyCards article strong {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.dutyCards article p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.dutyCards .next {
+  background: #f1f7f4;
+  padding: 10px;
+  border-radius: 7px;
+}
+.dutyCards details article {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 805px) {
+  .dutyTimeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .dutyTimeline button {
+    padding: 7px 5px;
+  }
+  .dutyTimeline small {
+    font-size: 11px;
+  }
+  .dutyTimeline strong {
+    font-size: 16px;
+  }
+}
+.accountCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.accountCards article {
+  padding: 18px 18px 15px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.accountCards article > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.accountCards article > div:last-child {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 13px;
+}
+.accountCards b {
+  font-size: 16px;
+}
+.accountCards small {
+  display: block;
+  margin: 4px 0;
+  color: var(--sub);
+}
+.accountCards p {
+  color: var(--sub);
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+.accountCards strong {
+  font-size: 25px;
+  color: var(--ink);
+}
+.accountCmd {
+  padding: 13px 16px;
+  background: var(--wash);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+.wxDaily {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  color: #154f43;
+  background: #edf7f2;
+  margin: 12px 0 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.wxDaily strong {
+  font-size: 21px;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.dySnapshot .layout {
+  display: block;
+}
+.dySnapshot aside,
+.dySnapshot footer {
+  display: none;
+}
+.dySnapshot main {
+  max-width: 1240px;
+}
+.dyPreview {
+  display: block;
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  background: #fff0d9;
+  border-left: 4px solid #c67419;
+  border-radius: 6px;
+  color: var(--amber);
+  font-size: 16px;
+}
+.dyAccess {
+  display: grid;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.dyAccess p:last-child {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--wash);
+}
+.dyDaily > div {
+  min-width: 0;
+}
+.dyDaily small {
+  display: block;
+}
+.dyAcceptance {
+  color: #21486c;
+  background: #f4f8fc;
+  border: 1px solid #d9e5f1;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.dyAcceptance p,
+.dyAcceptance small,
+.dyAcceptance dt,
+.dyEventDetail {
+  font-size: 12px;
+  color: #506a82;
+}
+.dyAcceptance p {
+  margin-top: 4px;
+}
+.dyEventSources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 470px), 1fr));
+  gap: 12px 26px;
+  padding-block: 12px;
+  margin-block: 10px;
+  border-block: 1px solid #d9e5f1;
+}
+.dyAcceptance dl {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.dyAcceptance dd {
+  margin: 0;
+  font-weight: 650;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.dyEventDetail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.dyEventDetail .badge {
+  white-space: normal;
+}
+.dyEventDetail b {
+  font-size: 13px;
+  color: #21486c;
+}
+@media (max-width: 565px) {
+  .dyAcceptance {
+    padding: 12px;
+  }
+  .dyAcceptance dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dyEventSources > div + div {
+    padding-top: 12px;
+    border-top: 1px dashed #c8d9e9;
+  }
+}
+@media (min-width: 761px) {
+  .dyDaily:has(> div:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.wxDaily.gameTrend,
+.wxDaily.withAds {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 761px) {
+  .wxDaily.gameTrend.withAds > b {
+    grid-row: span 2;
+  }
+}
+.wxPlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.wxBars {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.wxBars figcaption,
+.wxBars > small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.wxBars > div {
+  display: flex;
+  height: 80px;
+  border-block: 1px dashed var(--border);
+  margin: 10px 0 5px;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+.wxBars > div span {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.wxBars > div span:hover {
+  background: var(--wash);
+}
+.wxBars > div b {
+  display: block;
+  width: min(75%, 36px);
+  background: var(--green);
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+.wxBars.revenueFen > div b,
+.wxBars.registrations > div b,
+.wxBars.newUsers > div b {
+  background: var(--blue);
+}
+.wxBars > div b.wxZero {
+  background: transparent;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  width: 6px;
+}
+.wxBars i {
+  font-style: normal;
+  color: var(--sub);
+}
+.wxDays {
+  margin-bottom: 12px;
+}
+.wxDays .scroll {
+  max-height: 385px;
+}
+.wxDays th,
+.wxDays td {
+  text-align: right;
+  padding: 9px;
+}
+.wxDays th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.wxDays tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--wash);
+  text-align: left;
+}
+.wxDays th:first-child {
+  z-index: 2;
+}
+@media (max-width: 760px) {
+  .wxDaily,
+  .wxDaily.gameTrend,
+  .wxDaily.withAds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wxDaily > b {
+    grid-column: 1 / -1;
+  }
+  .dyDaily > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}

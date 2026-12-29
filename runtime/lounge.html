@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>游戏入口</title><style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 35%,#263974,#10142d 72%);min-height:100vh;min-height:100dvh;display:grid;place-items:center;color:#f3f6ff;margin:0;padding:22px;font:15px/1.6 system-ui,sans-serif}main{width:min(100%,350px);text-align:center}small{color:#aebfe7}h1{font-size:clamp(23px,4.8vw,32px);line-height:1.23;overflow-wrap:anywhere;margin:18px 0 12px}p{color:#c6d6ff;overflow-wrap:anywhere}button,a{display:block;width:100%;font:inherit;cursor:pointer;text-decoration:none;padding:14px;border-radius:14px;margin:13px 0;font-weight:680}a{background:#9ff1da;color:#101f32}button{border:1px solid #7992da;background:#172245;color:#f4f7ff}button:disabled{opacity:.58}svg{width:100px;filter:drop-shadow(0 8px 28px #83aeff88)}[hidden]{display:none!important}#note{font-size:13px;min-height:21px;margin:4px 0}#balance{font-size:13px;color:#ffdf99}#notice:empty{display:none}#test{background:#ffd98c;color:#422c16;border-radius:6px;padding:3px 10px}a[aria-disabled=true]{pointer-events:none;opacity:.45}
+@media(max-height:550px){body{padding:10px 20px;font-size:14px;line-height:1.35}svg{width:42px}main{width:min(100%,540px)}h1{margin:4px 0 8px;font-size:22px}a,button{padding:10px 14px;width:min(100%,360px);margin:8px auto;min-height:44px}#notice{margin:6px 0}#note:empty{display:none}small{font-size:12px}#test{display:inline-block}}@media(max-height:360px){svg{display:none}h1{font-size:18px}}
+</style></head><body><main>
+<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#223970" stroke="#5672bd" stroke-width="2"/><path id="star" fill="#92d3ff" d="M50 10Q57 44 90 50Q56 56 50 90Q45 57 10 50Q43 44 50 10"/></svg>
+<div id="balance" hidden></div><h1></h1><p id="notice"></p>
+<a href="./hp-play.html" id="enter">进入游戏</a>
+<small id="test" hidden>本地模拟 · 无收益</small>
+<button id="reward" hidden></button><p id="note" role="status"></p>
+<small id="detail" hidden>入口徽章仅作装饰，保存在本机。每日可领一次，随时可直接进入游戏。</small>
+</main><script src="./hp-lounge.js"></script></body></html>

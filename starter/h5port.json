@@ -1,0 +1,58 @@
+{
+  "id": "star-trail",
+  "name": "星轨接力",
+  "version": "1.0.0",
+  "source": "web",
+  "orientation": "portrait",
+  "canvas": "play.js",
+  "channels": {
+    "taptap": {
+      "devId": "",
+      "appId": ""
+    },
+    "bilibili": {
+      "slug": "star-trail",
+      "toyId": ""
+    },
+    "douyin": {
+      "cover": "",
+      "taskId": ""
+    },
+    "wechat": {
+      "appId": "",
+      "adUnitId": ""
+    },
+    "leyuan": {
+      "reviewedSha256": ""
+    },
+    "toutiao": {
+      "appId": "",
+      "adUnitId": ""
+    },
+    "alipay": {
+      "appId": ""
+    },
+    "kuaishou": {
+      "appId": "",
+      "adUnitId": ""
+    },
+    "quickgame": {
+      "packageName": "com.example.startrail.minigame",
+      "versionCode": 1,
+      "adUnits": {}
+    },
+    "web": {
+      "receiver": ""
+    },
+    "crazygames": {},
+    "game4399": {},
+    "qq": {
+      "appId": "",
+      "adUnitId": ""
+    },
+    "poki": {
+      "gameId": "",
+      "teamId": ""
+    }
+  }
+}

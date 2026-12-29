@@ -8,13 +8,13 @@ Node.js 24 推荐，最低 22.13。首次安装需要 npm 依赖下载权限或�
 
 Use Node.js 24 (minimum 22.13) with npm. Keep optional dependencies enabled. First install needs registry access or a populated cache. Use desktop Chrome for `--verify`. The Douyin reporting tool requires Node 24.
 
-**Git 已获授权 · Git with repository access**
+**Git 公开安装 · Install with Git, no sign-in required**
 
 ~~~sh
 npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
 ~~~
 
-**只有 GitHub CLI 已授权 · Signed in through gh only**
+**使用 GitHub CLI 下载 · Download with gh**
 
 在空目录执行。Use an empty directory. If the file already exists, verify the downloaded file or use a fresh folder.
 
@@ -46,7 +46,7 @@ npx --yes --ignore-scripts --package="$PWD/h5port-0.23.0-rc.1.tgz" h5port init "
 
 | 现象 · Symptom | 操作 · Next step |
 | --- | --- |
-| GitHub 404 / authentication failed | 核实受邀账号和 Git 权限，或向邀请人索取试用 ZIP。Check the invited account and Git access or use the trial ZIP. Avoid putting tokens in commands. |
+| GitHub 404 / authentication failed | 核对版本和链接，也可从 Release 下载试用 ZIP。Check the tag or use the ZIP from Releases. This repository is public. Do not paste tokens in commands. |
 | `EACCES` / `h5port: command not found` | 使用上面的 npx 方式，无需 sudo。Try npx above. For global installs check `npm prefix -g` and your PATH (prefix/bin on macOS or Linux, prefix on Windows). |
 | `EBADENGINE` / `node:sqlite` | 检查 `node -v` 和 `npm -v`。Use Node 24 in the same shell. A SQLite experimental warning on Node 22 can appear when database features run. |
 | Missing Chrome | 去掉 `--verify` 先出包。After installing Chrome, run `h5port check --root "./game-port" --verify --en` with the project path printed by init. |

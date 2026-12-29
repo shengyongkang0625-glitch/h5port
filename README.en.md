@@ -6,13 +6,13 @@
 
 ## Install in one line
 
-**[0.23.0-rc.1 · Invitation preview](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**. Use Node.js 24 (minimum 22.13) and npm. If Git already has read access to this repository, run the following command.
+**[0.23.0-rc.1 · Public preview](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**. Use Node.js 24 (minimum 22.13) and npm. Install the pinned version with Git. No GitHub sign-in is required.
 
 ~~~sh
 npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
 ~~~
 
-**Received `H5Port-0.23.0-rc.1-trial.zip` instead?** Extract it, open the folder containing `START-HERE.md`, [check the digest](docs/install.md) and run `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`. This path needs no GitHub account. There is no public npm release yet. Avoid installing by package name.
+**No Git?** [Download the trial ZIP](https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/H5Port-0.23.0-rc.1-trial.zip), extract it, open the folder containing `START-HERE.md`, [check the digest](docs/install.md) and run `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`. Earlier archives mention invitations. See the [current public preview terms](NOTICE.md).
 
 ## Check your own build
 

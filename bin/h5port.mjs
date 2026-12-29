@@ -4,7 +4,7 @@ import path from 'node:path'
 import { scan, attach } from '../lib/portable.mjs'
 import { tx } from '../lib/store.mjs'
 import { parseArgs } from 'node:util'
-import { assert, channels, init, json, project } from '../lib/core.mjs'
+import { assert, channels, home, init, json, project } from '../lib/core.mjs'
 import { defaults } from '../lib/catalog.mjs'
 import {
   open,
@@ -30,6 +30,7 @@ const releaseVersion = JSON.parse(
 const quickHelp = [
   '游港 H5Port  ' + releaseVersion + '   ·   从一份 H5 准备多平台发行包',
   '',
+  '本机试用   h5port init --example --verify    内置独立 Canvas 页面，无需账号，验证首屏需本机 Chrome',
   '首次接入   h5port init ./game.zip',
   '          也可传单个 HTML 或含 index.html 的发布目录。默认 TapTap、微信小游戏、抖音小游戏、B 站 Toy。',
   '          可信游戏加 --verify 可用无头 Chrome 检查四端首屏。可选 --out 新工程目录、--name 游戏名、--version 1.0.0、',
@@ -224,6 +225,7 @@ for (const k of [
   'interactive',
   'replace-binding',
   'verify',
+  'example',
   'pull',
   'apply',
   'issue-stable',
@@ -508,6 +510,13 @@ async function main() {
     return releaseVersion
   const parsed = parseArgs({ options, allowPositionals: true })
   opts = parsed.values
+  const example = opts.example === true
+  if (example) {
+    assert(parsed.positionals.length === 1 && parsed.positionals[0] === 'init' && opts.source === undefined,
+      '本机示例请用 h5port init --example，不要同时传入其他游戏。')
+    parsed.positionals.push(path.join(home, 'starter/harbor.html'))
+    delete opts.example
+  }
   const [cmd, x, y, z, ...more] = parsed.positionals
   if (opts.analytics) {
     assert(cmd === 'connect' && opts.analytics.length === 1, '仅可在 connect 中指定一次 --analytics on 或 off')
@@ -558,6 +567,7 @@ async function main() {
   if (opts.help && cmd === 'init')
     return [
       'h5port init <一个 ZIP、独立 HTML 或 H5 发布目录> [--verify] [--to 微信,抖音,TapTap,B站]',
+      '无游戏包试用  h5port init --example --verify   使用内置 Canvas 页面，默认目录 harbor-port',
       '示例  h5port init "./游戏 完整版.zip" --verify',
       '指定名称、版本或方向  --name 游戏名  --version 1.0.0  --orientation landscape|portrait',
       '指定新目录  --out 路径    首屏等待  --startup 500..15000（毫秒）',
@@ -660,6 +670,7 @@ async function main() {
       return opts.json ? result : connectText(result)
     }
     const { p, imported } = raw ? easy.intake(x, opts) : { p: easy.easyProject(opts) }
+    if (example) fs.copyFileSync(path.join(home, 'starter/tap.json'), path.join(p.root, 'tap.json'), fs.constants.COPYFILE_EXCL)
     const r = await easy.prepareLocal(p, { verify: opts.verify, imported, startup })
     if (!r.ok) process.exitCode = 2
     return opts.json ? r : easy.summaryText(r)
@@ -1066,6 +1077,10 @@ async function main() {
             ? await mod.listing(p, db, x, opts)
             : await mod[cmd](p, db, x, y, opts)
       if(cmd==='settle'&&x==='show')return mod.visibleSettlement(res)
+      if (cmd === 'listing' && !opts.json && res.items) {
+        if (!res.ok) process.exitCode = 2
+        return mod.listingText(res)
+      }
       if (!res.ok && res.ok !== undefined) process.exitCode = 2
       return res
     }

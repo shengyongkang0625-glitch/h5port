@@ -3,10 +3,9 @@
 在 CLI 安装包旁运行。需 Node 22.13+。从单个 HTML、已有网页发布目录或 ZIP 创建新项目，无需准备小游戏工程。优先尝试本地资源的 Canvas 2D 游戏。生成完整工程和 ZIP，默认不带大厅。
 
 ~~~sh
-npm install -g ./h5port-0.21.0-rc.3.tgz
+npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
 h5port convert my-game --source ./game.zip --orientation portrait
 cd my-game
-npm install --prefix . --no-save --ignore-scripts playwright-core
 h5port play-mini --to wechat,toutiao --json
 h5port access --to wechat,toutiao
 h5port publish --sandbox --to wechat,toutiao

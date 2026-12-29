@@ -16,13 +16,12 @@
 准备 Node.js 22.13 以上版本、本机 Chrome 和自己信任的 H5 发布包。查询抖音官方日报需用 Node.js 24。安装命令中的路径换成实际安装包位置。
 
 ~~~sh
-npm install -g ./h5port-0.21.0-rc.3.tgz
+npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
 h5port init ./game.zip
-h5port ads verify --root game-port --apply
-h5port ads income --root game-port --html 收益.html
+h5port ads verify --root game-port
 ~~~
 
-输入也可以是 HTML 或发布目录。以下示例在生成的 `game-port` 内运行。全程无需修改配置文件。第一次只想观察效果时，去掉 `--apply`。不会给现有游戏添加大厅或创建广告位。
+输入也可以是 HTML 或发布目录。以下示例在生成的 `game-port` 内运行。全程无需修改配置文件。先看实测凭据，再用 `--apply` 保存通过的渠道。没有证据时按诊断复查或保留免费玩法。不会给现有游戏添加大厅或创建广告位。
 
 ## 1　先确认玩家真的拿到了奖励
 

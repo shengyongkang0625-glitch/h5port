@@ -1,8 +1,18 @@
 # 游港 H5Port
 
-**从同一份 H5 游戏准备多个渠道的发行包，用一个 CLI 核对开发版、广告奖励、经营报表和每天要处理的事项。** 可以从一个 ZIP 开始，无需先搭建小游戏宿主，也可以接入已有的引擎导出工程。
+[English](README.en.md) · [首次接入](docs/quick-start.md) · [渠道能力](#channels) · [广告与奖励](#ads) · [数据](#data) · [日常运营](#ops) · [全部命令](#commands)
 
-[下载安装包](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.21.0-rc.3) · [第一次接入](docs/quick-start.md) · [渠道对照](#channels) · [商业化](#ads) · [数据](#data) · [日常运营](#ops) · [全部命令](#commands)
+**拿一份 HTML、ZIP 或 H5 发布目录，先看 TapTap、微信小游戏、抖音小游戏和 B 站 Toy 各端能否打包、首屏哪里有差异。** 在本地完成第一轮，无需账号或手改配置。有授权后再做官方预检、查广告条件、核对收入和管理多款游戏。
+
+~~~sh
+h5port init ./game.zip --verify
+~~~
+
+![内置 Canvas 样例在网页和小游戏模拟宿主的四端首屏实测，未上传](docs/assets/first-frames.png)
+
+上图由 `h5port init --example --verify` 生成。四张图分别来自对应 ZIP，使用本机 Chrome 和模拟宿主。样例不含广告或经营数据。**首屏能显示，仍要实测关键操作、真机与发行权限。**
+
+## 从哪里开始
 
 | 你手上有 | 先运行 | 得到什么 |
 | --- | --- | --- |
@@ -12,22 +22,55 @@
 | 授权后的作品 | `h5port data --online --html 经营.html` | 两期趋势、缺报、分成与对账问题 |
 | 多个游戏目录 | `h5port duty ./games --online` | 发行、运营、商业化各自的待办与依据 |
 
-**当前验证范围**　同一份 H5 已通过 TapTap 和抖音小游戏的官方预检，两个开发版均取得真实上传回执。已核对两个平台 14 个完整日的部分经营指标。新包的双端真机、正式上线、真实广告完播发奖和非零收入到账仍待验证。其他渠道支持程度见下表。
+### 已经验证到哪一步
+
+| 样本 | 实测结果 | 仍待验证 |
+| --- | --- | --- |
+| 3 款原始游戏，两份 HTML 和一份引擎 ZIP | 两轮独立试用均得到 12 份包和 12 张本机首屏。复测包含发球、拖动和交付订单 | 首屏和局部操作不能证明完整玩法或真机兼容 |
+| 同一批未绑定的原包 | TapTap、微信离线编译、B 站静态检查合计通过 9 项。抖音因缺少对应 AppID 跳过 3 项 | 这批新建工程尚无已核实的发行权限 |
+| 另一个已绑定的发行工程 | TapTap 官方预检、抖音 IDE 编译与启动通过。以往的开发版上传回执只适用于对应包 | 新构建未上传。报表授权和开发工具登录分别核对 |
+| 第四份商店 H5 | 微信和抖音本机模拟中，余额从 120 变为 146，购买消耗 146，物品增加 1 件。TapTap 未通过 | 前三款均未识别出安全权益。真实广告完播、实际发奖、非零收入和到账都未验证 |
+
+这些是有限样本的代理试用，使用已有 Chrome 与官方工具。用自己的游戏实测后再决定发行范围。
 
 ## 安装并导入第一个游戏
 
-推荐 Node.js 24，最低 22.13。抖音官方报表工具需要 Node.js 24。此版本通过私有 GitHub Release 分发，未发布到 npm 公共注册表。下载同一版本的安装包和 `SHA256SUMS.txt`，在下载目录执行以下命令。
+本地候选版 **0.22.0-rc.2**。本版随源码或试用包提供。上一个[私有 GitHub Release](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.21.0-rc.3) 是 0.21，缺少 `--example` 等新功能。请核对 `h5port --version`，尚未发布到公共 npm。推荐 **Node.js 24**，最低 22.13。抖音报表需要 Node.js 24。
+
+**已有试用包**　把安装包和同批 `SHA256SUMS.txt` 放在同一目录，执行以下命令。Windows 可用 `Get-FileHash .\h5port-0.22.0-rc.2.tgz` 比对 SHA-256。
 
 ~~~sh
 shasum -a 256 -c SHA256SUMS.txt
-npm install -g ./h5port-0.21.0-rc.3.tgz
+npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
 h5port --version
-h5port init ./game.zip --out game-port
+~~~
+
+**已有本版仓库源码**　也可在仓库根目录用 `npm pack --ignore-scripts` 生成同版本 tgz，再按文件名安装。只在源码里试用可执行 `npm ci --ignore-scripts`，用 `node bin/h5port.mjs` 代替下文的 `h5port`。保留平台相关可选依赖，无需放开全局安装脚本。第一次安装需要网络或完整 npm 缓存。
+
+**没有游戏也能试**　安装桌面 Chrome 后，运行下面这一行。它将[单文件 Canvas 页面](starter/harbor.html)送入和普通游戏相同的流程，在 `harbor-port` 下生成结果。原页面可点击灯塔切换灯光，报告展示静态首屏。
+
+~~~sh
+h5port init --example --verify
+~~~
+
+要验证点击，在同一目录运行下面两条命令。样例自带测试路线。点击后画面文字应从 `TAP TO DIM` 变为 `TAP TO LIGHT`。其他游戏请按[各自的玩法](docs/play-mini.md)验证。
+
+~~~sh
+h5port smoke --root harbor-port --to taptap,bilibili --journey tap.json --json
+h5port play-mini --root harbor-port --to wechat,toutiao --journey tap.json --json
+~~~
+
+**换成自己的游戏**　HTML 引用了旁边的文件时请传整个目录。运行可信游戏才加 `--verify`。去掉它就只做静态打包和出包报告。保持原包不变，不覆盖已有工程。
+
+~~~sh
+h5port init ./game.zip --out game-port --verify
 cd game-port
 h5port connect
 ~~~
 
-将 `game.zip` 换成自己的独立 HTML、ZIP 或含 `index.html` 的发布目录。如果 HTML 还引用了旁边的资源，请传整个目录。原包保持不变。打开命令输出的 `compare.html` 定位失败的渠道。已经有工程时进入工程目录，或使用 `--root 工程目录`。
+- 要看结果，打开终端打印的 `compare.html` 或 `compare.en.html`。与首个已渲染网页比较 16 × 16 色块，有至少 52 块平均 RGB 分量的绝对差之和大于 90 时提示复查。动画和加载时机会影响判断，小按钮错位可能漏检。
+- 要重试，进入工程运行 `h5port check --verify`。每次输出到新的 `delivery` 子目录，已出包的渠道会保留。退出码 2 表示有缺项，需查看分渠道结果。
+- 要反馈，只复制复核后的 `compatibility.txt` 和必要复现步骤。摘要按固定字段生成，不带项目名、截图、原始报错或账号信息。详细报告和源码请留在本地。[如何描述兼容性问题](docs/feedback.md)
 
 ### 连接账号与官方预检
 
@@ -138,9 +181,9 @@ h5port income-proof --source live
 ~~~
 
 - [经营大盘](docs/data.md)按北京时间截至昨天比较两个等长窗口。上例覆盖 14 个完整日。按渠道查看活跃、新增、留存、访问、内购、广告和支出等可用指标。未返回、明确为零、上次缓存分别显示。去掉 `--online` 可离线复查，导出需使用新文件名。
-- **埋点**　`data check` 检查可信游戏的实际 SDK 事件，只记录到 preview。抖音已在后台登记事件后，用 `connect --to 抖音 --analytics on` 打开后续构建的上报，`dy-events --to toutiao` 核对事件定义、IDE 计数与人工确认。自有 HTTPS 网关用 `data endpoint` 绑定，重新出包后生效。[collect](docs/operations.md) 只提供本机事件和配置接口，公网部署、隐私授权与防刷由运营方负责。
+- **埋点**　`data check` 检查可信游戏的实际 SDK 事件。用 `data --source preview --days 1` 复查今天的记录，启动不代表已采到开局和结束。抖音已在后台登记事件后，用 `connect --to 抖音 --analytics on` 打开后续构建的上报，`dy-events --to toutiao` 核对事件定义、IDE 计数与人工确认。自有 HTTPS 网关用 `data endpoint` 绑定，重新出包后生效。[collect](docs/operations.md) 只提供本机事件和配置接口，公网部署、隐私授权与防刷由运营方负责。
 - **收益**　`ads income --online` 只查已授权微信和抖音的广告日报。TapTap 内购、REP 和激励分成分开处理。用 `data import 数据.json --source live` 导入正式日报、匿名事件与账单，`data import 到账.csv --source live` 核对多次实收。金额用人民币整数分。平台日报、账单和银行流水不可相加。详见[结算](docs/settle.md)、[逐日对账](docs/reconcile.md)和[清分检查](docs/clearing.md)。
-- **来源**　`live` 是正式账本及授权读数，`preview` 是本机试玩，`data sample` 单独演练。历史日报不能直接归因于更新包。没有收款流水就不能认定到账。平台授权入口见[微信](docs/wechat.md)和[抖音、微信及 B 站](docs/accounts.md)。
+- **来源**　`data --online` 的 `queryCoverage` 单列已尝试、完整查询和跳过渠道。`live` 是正式账本及授权读数，`preview` 是本机试玩，`data sample` 单独演练。历史日报不能直接归因于更新包。没有收款流水就不能认定到账。平台授权入口见[微信](docs/wechat.md)和[抖音、微信及 B 站](docs/accounts.md)。
 
 <a id="ops"></a>
 ## 多游戏运营与日常值班
@@ -185,5 +228,7 @@ h5port duty week ./games --out ./日报
 完整参数见 `h5port help all`、`h5port ads --help`、`h5port data --help`、`h5port duty --help`。接入脚本时加 `--json`。核验类命令返回 2 时请检查各渠道缺项，部分读数可能已成功。
 
 从仓库运行请执行 `npm ci`、`node bin/h5port.mjs --help`、`npm test`。只对信任的游戏进行试玩和编译。不要把凭据、经营报表、测试码、软著草稿或用户游戏提交到工具仓库。
+
+0.22.0-rc.2 新增中英文报告、跨端色块差异提示和可复现的本机样例。修复部分小游戏控件越界、遮挡和引擎库误报，补充无验奖证据、未绑定游戏的下一步。
 
 0.21.0-rc.3 新增本版激励证据核查，修复受管工程通过批量操作和回退绕过广告检查的问题，细分未发布时的日报建议。软著草稿移植了 [SoftwareCopyright-Skill 固定版本](https://github.com/Fokkyp/SoftwareCopyright-Skill/tree/16e27021623c8cbfc0a54180c1fa90e3dca7e960) 的分页逻辑，见[对应许可](lib/vendor/software-copyright-materials.LICENSE)。随附引擎的来源与许可见 [studio/engines](studio/engines)，另见 [Acorn 许可](lib/vendor/acorn.LICENSE)。

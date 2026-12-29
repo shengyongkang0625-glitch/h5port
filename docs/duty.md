@@ -1,6 +1,6 @@
 # 游港 0.20 · 日常运营和自动经营值班
 
-适合已用游港接入的一个或多个游戏。使用 Node.js 22.13 以上版本，抖音 dymg 使用 Node.js 24。已有安装可直接使用下文命令。新装可运行 `npm install -g ./h5port-0.21.0-rc.3.tgz`。
+适合已用游港接入的一个或多个游戏。使用 Node.js 22.13 以上版本，抖音 dymg 使用 Node.js 24。已有安装可直接使用下文命令。新装可运行 `npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts`。
 
 ## 每天做判断
 

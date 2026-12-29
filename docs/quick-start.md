@@ -3,8 +3,10 @@
 准备一份能独立运行的 H5 发布包。无需源码、渠道账号或预制小游戏工程。安装 Node.js 22.13 或以上版本。在安装包所在的目录执行一次安装。
 
 ```sh
-npm install -g ./h5port-0.21.0-rc.3.tgz
+npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
 ```
+
+没有自己的包也能试。`h5port init --example --verify` 会将内置的[独立 Canvas 文件](../starter/harbor.html)按相同流程打包，在 `harbor-port` 下生成报告。`--verify` 使用本机 Chrome，省略它可以只出包。两种模式都有静态中文和英文报告。
 
 ## 1　先看四端能否出包和显示画面
 
@@ -18,7 +20,7 @@ h5port init ./game.zip --verify
 
 - 打开终端显示的 **首屏对照** 文件 `compare.html`。同一页对比 TapTap、微信小游戏、抖音小游戏和 B 站 Toy。网页用本机 Chrome，小游戏用本机模拟宿主。画面有内容也可能还在加载，请看图核对文字、按钮、比例和遮挡。
 - 发行包、截图、`report.json` 都在新工程 `game-port/delivery/版本号-批次/`。每次复查单独保存。某一端不支持时，其他端的成功包仍可取用。接入不打开开发者工具，也不上传、提审或发布。
-- 原始文件保持不变。游港从副本生成工程，推断游戏名和横竖屏，将能明确匹配的旧站资源目录映射到包内。默认不添加大厅、不开广告、不模拟收入。
+- 原始文件保持不变。游港从副本生成工程，推断游戏名和横竖屏，方向未确认时请核对，将能明确匹配的旧站资源目录映射到包内。默认不添加大厅、不开广告、不模拟收入。
 - 只需打包或暂时不信任来源时，去掉 `--verify`，游港不会打开游戏。没有 Chrome 也能打包。需要截图时再对可信游戏运行 `h5port check --root game-port --verify`。
 
 如果只想准备微信和抖音，或者需要修正自动识别的方向，可在首次接入时指定。已有目录不会被覆盖。
@@ -67,27 +69,35 @@ h5port publish --official
 
 查看终端给出的 `delivery/版本号-preflight-批次/release.txt`。同目录的 `release.json` 和渠道 ZIP 记录包摘要、目标、缺项和下一步。**退出码 2 表示仍有渠道未就绪**，已通过的渠道单独保留。按提示补齐后，可只复检对应渠道。
 
-运行 `h5port publish` 复看计划，核对是否匹配本机预检记录。计划不会上传。更换包、目标或版本后要重新预检。新建工程可在初次接入加 `--version 1.0.3` 指定版本号。0.17 新工程会在真实上传前核对记录，记录不能代替平台授权。旧工程的原发行流程保持兼容。
+运行 `h5port publish` 复看计划，核对是否匹配本机预检记录。计划不会上传。更换包、目标或版本后要重新预检。新建工程可在初次接入加 `--version 1.0.3` 指定版本号。新工程会在真实上传前核对记录，记录不能代替平台授权。旧工程的原发行流程保持兼容。
 
-## 0.19　数据观测与经营大盘
+## 4　数据观测与经营大盘
 
-工程外可加 `--root game-port`。先运行 `h5port data tools` 看本机能直接调用哪些官方工具。
-
-~~~sh
-h5port data check --root game-port
-h5port data --online --root game-port --html 经营.html
-~~~
-
-第一条只对可信游戏执行，检查实际收到的本机 SDK 事件。第二条适用于已绑定授权作品，按北京时间完整日查本周与上期。已有快照时去掉 `--online` 离线复看。不具备授权时，用 `h5port data sample --root game-port --html 演练.html` 体验独立对账和补款。操作与口径详见[数据接入指南](data.md)。
-
-## 0.18　先验游戏奖励，再核对广告条件
+以下命令都在第 2 步的工程目录内执行。先运行 `h5port data tools` 看本机能直接调用哪些官方工具。
 
 ~~~sh
-h5port ads verify --root game-port --apply
-h5port ads income --root game-port --html 收益.html
+h5port data check
+h5port data --online --html 经营.html
 ~~~
 
-仅对可信游戏执行。查看输出的验奖前后截图，核对原游戏消费或复活效果。通过后保存本机规则，广告默认关闭。`h5port ads --help` 可查看账号、位置、开关和报表命令。详见随包的 docs/monetization.md。
+第一条只对可信游戏执行，检查实际收到的本机 SDK 事件。第二条适用于已绑定授权作品，按北京时间完整日查本周与上期。已有快照时去掉 `--online` 离线复看。不具备授权时，用 `h5port data sample --html 演练.html` 体验独立对账和补款。操作与口径详见[数据接入指南](data.md)。
+
+## 5　先验游戏奖励，再核对广告条件
+
+~~~sh
+h5port ads verify
+~~~
+
+仅对可信游戏执行。只有出现证据时才核对消费或复活前后的截图。无证据先查看诊断，保留免费玩法。确认通过后再加 `--apply` 保存本机规则，广告仍关闭。`h5port ads --help` 可查看账号、位置、开关和报表命令。详见随包的 docs/monetization.md。
+
+## 6　复看当天数据与日常待办
+
+~~~sh
+h5port data --source preview --days 1 --html 本机.html
+h5port duty . --out ../日报
+~~~
+
+`preview` 默认包含今天的测试事件。正式报表和独立演练默认截止昨天。没有绑定也没有正式报表时，值班页会列出本机接入步骤。日报保存在工程目录外。跨作品可传工程的上级目录，已授权后加 `--online`。周报只汇总实际归档。
 
 ## 遇到问题时
 

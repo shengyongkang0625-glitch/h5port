@@ -1,6 +1,6 @@
 {
   "name": "h5port",
-  "version": "0.21.0-rc.3",
+  "version": "0.22.0-rc.2",
   "description": "游港 · H5 游戏多渠道打包、上传预览、运营与观测",
   "type": "module",
   "engines": {

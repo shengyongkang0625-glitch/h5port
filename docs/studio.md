@@ -4,7 +4,7 @@
 
 ## 第一次开发
 
-全局安装 tgz 或在独立工具目录执行 `npm init -y` 和 `npm install /绝对路径/h5port-0.21.0-rc.3.tgz`，使用该目录下的 node_modules/.bin/h5port。首次安装 npm 依赖需要网络或完整缓存。运行时需要 Node 22.13+ 和桌面 Chrome。
+全局安装 tgz 或在独立工具目录执行 `npm init -y` 和 `npm install /绝对路径/h5port-0.22.0-rc.2.tgz`，使用该目录下的 node_modules/.bin/h5port。首次安装 npm 依赖需要网络或完整缓存。运行时需要 Node 22.13+ 和桌面 Chrome。
 
 ~~~sh
 h5port create star-boat --engine phaser --name 星船

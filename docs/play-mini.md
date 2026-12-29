@@ -1,15 +1,14 @@
 # 从小游戏 ZIP 离线试玩
 
-在包含 h5port.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome 和项目级 playwright-core 1.48 或更新版本。只测试你信任的游戏。
+在包含 h5port.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome。CLI 已包含 playwright-core，无需在游戏目录安装。只测试你信任的游戏。
 
 ~~~sh
-npm install --prefix . --ignore-scripts --no-save playwright-core
 h5port play-mini --to wechat,toutiao --json
 ~~~
 
 每次重新构建所选渠道，在独立的 Chromium 上下文里从实际 ZIP 读入 game.js，按相对路径解析 CommonJS 模块及包内资源。微信用 wx，抖音小游戏用 tt。模拟宿主提供画布、触控、前后台切换、临时存储、基础音频和本地激励回调。入口模块的 window、document、localStorage 等浏览器变量被遮蔽。第一个普通画布是主画布。每次运行重新清空存储。
 
-先看 items 里的 before 截图、initial.labels 绘制文字及 initial.nodes 可观测节点，按实际页面填写 route.json。节点只在适配器可提供时出现。截图坐标使用左上角原点，像素比为 1。横屏游戏请互换宽高并按新截图调整坐标。以下是点按后出现「第 1 关」文字的示例。
+先看 items 里的 before 截图、initial.labels 绘制文字及 initial.nodes 可观测节点，需要复现具体动作时，在工程目录内保存 route.json，不能使用 ../ 读取上级文件。页面变动只说明像素发生变化。网页 DOM 弹窗用 `smoke` 的 `expect.text` 或 `expect.selector`，小游戏可用 `expect.finalText` 断言操作结束后的可见文字。请同时核对截图，文字可能被其他图层挡住。节点只在适配器可提供时出现。截图坐标使用左上角原点，像素比为 1。横屏游戏请互换宽高并按新截图调整坐标。以下是点按后出现「第 1 关」文字的示例。
 
 ~~~json
 {

@@ -312,7 +312,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     return String(selector)
       .split(',')
       .some((sel) => {
-        const tokens = sel.trim().split(/\s+/)
+        const tokens = sel.trim().replace(/\s*\+\s*(?![^\[]*\])/g, ' + ').split(/\s+/)
         let n = node
         const test = (el, s) => {
           const without = s.replace(/:not\(([^)]+)\)/g, '')
@@ -322,6 +322,13 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
         if (!test(n, tokens.pop())) return false
         while (tokens.length) {
           const t = tokens.pop()
+          if (t === '+') {
+            const siblings = n.up?.kids
+            if (!siblings || !tokens.length) return false
+            n = siblings[siblings.indexOf(n) - 1]
+            if (!n || !test(n, tokens.pop())) return false
+            continue
+          }
           n = n.up
           while (n && !test(n, t)) n = n.up
           if (!n) return false
@@ -838,6 +845,9 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     s = String(s)
     if (s.startsWith('calc(')) {
       const value = s.slice(5, -1).replace(/env\(safe-area-inset-[a-z]+\)/g, '0')
+      // Keep scalar CSS multiplication numeric without evaluating source text.
+      const scaled = /^\s*([+-]?(?:\d*\.)?\d+)\s*\*\s*([+-]?[.\d]+(?:px|%|em|rem|vw|vh)?)\s*$/.exec(value)
+      if (scaled) return Number(scaled[1]) * num(scaled[2], base, def, em)
       if (/^[.\d%a-z\s+-]+$/i.test(value))
         return value.split(/\s+(?=[+-])/).reduce((sum, term) => sum + num(term.replace(/\s/g, ''), base), 0)
     }
@@ -934,7 +944,8 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     for (const [key, style] of Object.entries(styles)) {
       const literal = /^(['"])([^\\]*)\1$/.exec(style.content)
       if (!literal || style.display === 'none' || style.maskImage || style.WebkitMaskImage) continue
-      if (!literal[2] && style.position !== 'absolute') continue
+      if (!literal[2] && style.position !== 'absolute' &&
+          !(style.display === 'block' && style.width && style.height)) continue
       result[key] = { tag: '#text', anonymous: true, parts: [literal[2]], kids: [], up: n, attrs: {}, style }
     }
     return result
@@ -1079,10 +1090,14 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     for (const key in s)
       if (typeof s[key] === 'string' && s[key].includes('var(')) s[key] = resolve(s[key], scope)
     if (s.color === 'inherit') s.color = up.color
+    if (s.borderRadius === 'inherit') s.borderRadius = up.borderRadius
     if (s.display === 'grid' && s.placeItems === 'center' && !s.gridTemplateColumns) {
       s.alignItems = 'center'
       s.justifyContent = 'center'
     }
+    // Only pass supported numeric color adjustments to a capable 2D context.
+    const filter = /^(?:(?:saturate|brightness)\([.\d]+%?\)\s*)+$/.test(s.filter || '') ? s.filter : ''
+    s.colorFilter = [up.colorFilter, filter].filter(Boolean).join(' ')
     s.alpha = (up.alpha ?? 1) * (s.opacity == null ? 1 : Number(s.opacity))
     n.computed = s
     if (
@@ -1234,14 +1249,16 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     const iconButton = n.tag === 'button' && n.kids.some((k) => k.tag === 'svg')
     const glyph =
       iconButton && typeof iconPath === 'function' && n.kids.find((k) => k.tag === 'svg' && k.attrs.viewBox)
-    const icon = glyph && build(glyph, s, inner, h < 0 ? ah : h)
+    // A vertical icon + caption has two flex items, not an inline text run.
+    const stacked = glyph && flex && !row && n.kids.some((k) => k.tag !== 'svg')
+    const icon = !stacked && glyph && build(glyph, s, inner, h < 0 ? ah : h)
     const iconWidth = icon ? icon.outerW : 0
     const simple =
       !content &&
       (svg ||
         input ||
         n.kids.length === 0 ||
-        iconButton ||
+        (iconButton && !stacked) ||
         (!flex &&
           n.kids.every(
             (k) =>
@@ -1271,7 +1288,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
         else high = mid - 1
       }
       lines.push((n.value ? chars.slice(chars.length - low) : chars.slice(0, low)).join(''))
-    } else if (iconButton && !icon && !label(n)) {
+    } else if (iconButton && !stacked && !icon && !label(n)) {
       const hint = n.attrs['aria-label'] || n.attrs.title || ''
       if (hint) {
         lines.push(hint.trim().split(/\s+/)[0])
@@ -1492,7 +1509,10 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       )
     // A static wrapper with positioned-only children does not establish a containing block.
     if (
-      config.kind === 'three' &&
+      (config.kind === 'three' ||
+        (!s.transform && !s.width && !s.height && !s.padding && !s.border && !s.background &&
+          !s.backgroundColor && !s.minWidth && !s.minHeight && n.tag !== 'button' &&
+          children.some((c) => !c.n.anonymous))) &&
       !absolute &&
       children.length &&
       !flow.length &&
@@ -1527,6 +1547,16 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     }
     if (tracks && /^(auto|scroll)$/.test(s.overflowY || s.overflow) && s.maxHeight && s.maxHeight !== 'none')
       h = Math.min(h, num(s.maxHeight, ah, h))
+    // Generated insets on a shrink-to-fit control depend on the final box,
+    // not the available space offered by the containing viewport.
+    for (const child of children) {
+      if (!child.absolute || !child.n.anonymous) continue
+      const q = child.s
+      if (!q.width && q.left != null && q.right != null)
+        child.w = Math.max(0, w - num(q.left, w) - num(q.right, w))
+      if (!q.height && q.top != null && q.bottom != null)
+        child.h = Math.max(0, h - num(q.top, h) - num(q.bottom, h))
+    }
     return {
       n,
       s,
@@ -1589,7 +1619,17 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     n.box = { x, y, width: w, height: h }
     front.push(el)
     const ownerIndex = front.length - 1
-    if (s.isolation === 'isolate') isolated = front.length
+    const stacking = s.isolation === 'isolate' || (s.transform && s.transform !== 'none') ||
+      (s.position && s.position !== 'static' && s.zIndex != null && s.zIndex !== 'auto')
+    if (stacking) isolated = front.length
+    // Negative layers within a new stacking context paint above its background
+    // and below its inline content. Keep a single interactive node.
+    if (stacking && (el.lines.length || el.icon) &&
+        children.some((c) => c.n.anonymous && Number(c.s.zIndex) < 0)) {
+      front[ownerIndex] = { ...el, n: { box: n.box, anonymous: true }, lines: [], icon: null }
+      front.push({ ...el, s: { ...s, background: null, backgroundColor: null, gradientFrom: null,
+        shadows: null, borderSize: 0, edges: null } })
+    }
     const flow = children.filter((c) => !c.absolute)
     const aw = w - p[1] - p[3],
       ah = h - p[0] - p[2]
@@ -2024,6 +2064,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       if (!cropped) ctx.save()
       if (entry.transforms) for (const matrix of entry.transforms) ctx.transform(...matrix)
       if (s.alpha !== 1) ctx.globalAlpha = s.alpha
+      if (s.colorFilter && 'filter' in ctx) ctx.filter = s.colorFilter
       paintShadows(s, x, y, w, h, false)
       let bg = s.backgroundColor || s.background
       if (dom && s.gradientFrom && s.gradientTo && ctx.createLinearGradient) {

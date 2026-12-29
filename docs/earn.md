@@ -1,16 +1,15 @@
 # 自动接入局内广告
 
-先安装随包 CLI，在当前目录运行以下命令。第一条要求输入原始网页文件、网页游戏目录或 ZIP。不要输入小游戏宿主工程。需要 Node 22.13+、本机 Chrome 和 playwright-core。本机模拟器阻断外连。只运行可信的网页。
+先安装随包 CLI，在当前目录运行以下命令。第一条要求输入原始网页文件、网页游戏目录或 ZIP。不要输入小游戏宿主工程。需要 Node 22.13+、本机 Chrome。CLI 已包含 playwright-core。本机模拟器阻断外连。只运行可信的网页。
 
 ~~~sh
 h5port convert game --source ./dist --orientation portrait
 cd game
-npm install --prefix . --no-save --ignore-scripts playwright-core@1.66.1
 h5port earn scan
 h5port earn auto --record --apply
 ~~~
 
-scan 返回本机渲染的截图、可见文字、按钮坐标与候选权益。默认竖屏 390×844，横屏 844×390。可传 --screen 375x812。只看画面与选项即可，不需要读原网页代码或写奖励规则。优先从界面确认角色、价格和道具意义。在菜单可用 `--before start` 识别开始按钮，或 `--before "商店"` 指定一个画面上独有的按钮文字。支持常见英文开始文案和部分整屏点击提示。没有唯一匹配时，根据截图指定坐标。将进入游戏的操作加到 --before 后重新扫描，验证时带上相同参数。--startup 设首屏等待毫秒数。
+scan 按每个所选小游戏分别运行。选双端时逐项看 `items` 中的 `channel` 和 `view.screenshot`（相对执行命令的位置），顶层 `view` 仅保留首端视图兼容旧脚本。`view.shot` 仍相对工程目录。scan 返回本机渲染的截图、可见文字、按钮坐标与候选权益。默认竖屏 390×844，横屏 844×390。可传 --screen 375x812。只看画面与选项即可，不需要读原网页代码或写奖励规则。优先从界面确认角色、价格和道具意义。在菜单可用 `--before start` 识别开始按钮，或 `--before "商店"` 指定一个画面上独有的按钮文字。支持常见英文开始文案和部分整屏点击提示。没有唯一匹配时，根据截图指定坐标。将进入游戏的操作加到 --before 后重新扫描，验证时带上相同参数。--startup 设首屏等待毫秒数。
 
 ~~~sh
 h5port earn scan --before start

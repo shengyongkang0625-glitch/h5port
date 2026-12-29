@@ -57,7 +57,7 @@ node --input-type=module <<'JS'
 import { rehearseRewards } from './lib/rewards.mjs'
 console.log(rehearseRewards())
 JS
-node --test test/rewards.test.mjs
+h5port rewards-test
 ~~~
 
 [参考实现](../lib/rewards.mjs)把成功写入的一条记录视为一份奖励权益。它没有接入真实广告平台、玩家账户、网络路由或背包系统。

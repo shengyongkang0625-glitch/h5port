@@ -3,7 +3,7 @@
 已有工程可以直接运行。新项目用 Node.js 22.13 以上版本，抖音报表工具需要 Node.js 24。本机上报检查需 Chrome。只对自己信任的原包做检查。
 
 ~~~sh
-npm install -g ./h5port-0.21.0-rc.2.tgz
+npm install -g ./h5port-0.21.0-rc.3.tgz
 h5port init ./game.zip
 cd game-port
 h5port data tools

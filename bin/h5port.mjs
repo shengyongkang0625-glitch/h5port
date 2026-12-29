@@ -47,6 +47,7 @@ const quickHelp = [
   '          可信游戏加 --ide 让已绑定的抖音小游戏在官方 IDE 编译并运行。无账号也能预检其他端。',
   '          示例  h5port publish --official --ide --to TapTap,微信,抖音,B站',
   '广告接入   h5port ads verify --apply      可信游戏自动探索奖励并模拟验证，成功才绑定，广告保持关闭',
+  '奖励核查   h5port ads audit --online     区分本版开发包、官方模拟器与客户端发奖事件，不开广告',
   '广告条件   h5port ads status --online    核对已有位置与权限。抖音报表工具用 connect --setup --to 抖音',
   '多游戏值班 h5port duty ./games --online   读取已绑定渠道，按岗位交接。自动执行用 duty watch，七日复盘用 duty week',
   '经营大盘   h5port data --online --html 经营.html  核验已绑定渠道。离线复看用 data，查官方工具用 data tools',
@@ -1227,7 +1228,7 @@ async function main() {
       }
       if (x === 'rollback') {
         assert(/^\d+$/.test(z), '指定历史修订号')
-        return operate(db, y, {}, +z)
+        return operate(db, y, {}, +z, p.cfg)
       }
       const patch = {}
       if (opts.announcement !== undefined) patch.announcement = opts.announcement
@@ -1237,9 +1238,7 @@ async function main() {
         patch.ads = opts.ads === 'on'
       }
       assert(x === 'set' && Object.keys(patch).length, '请指定运营字段')
-      if (p.cfg.adSafety && patch.ads === true && ['wechat', 'toutiao', 'taptap'].includes(y))
-        throw Error('请改用 h5port ads on --online --to ' + y + ' 核对奖励、作品和广告位')
-      const saved = operate(db, y, patch)
+      const saved = operate(db, y, patch, undefined, p.cfg)
       if (saved.ads) {
         const report = diagnose(p, db, y)
         saved.monetization = report.monetization

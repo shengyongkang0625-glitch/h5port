@@ -52,6 +52,13 @@ h5port check --verify --en
 
 Use the whole directory if the HTML references local assets. The input stays intact. Each run has its own folder under `delivery/`. Exit code 2 indicates missing checks or partial results. Keep the successful ZIPs. The report compares color changes with the first rendered web target. For equal-sized frames, it also highlights a region to inspect for local changes. Motion can trigger warnings. A small misplaced button can go undetected. Check gameplay on a device before release.
 
+### Reading the first report
+
+- **Four captures with warnings.** Compare the player, buttons and progress indicators against the original at the same touch viewport. Moving enemies and particles can differ across capture times.
+- **External resources.** Check `externalHosts` in the local `report.json` beside the HTML report. These are static clues. They do not establish that the game made a network request.
+- **Engine limitations.** Read `items[].warnings` in that file. For example, the LayaAir 1.x mini game adapter covers an experimental 2D subset. A visible first frame says little about shaders, dynamic classes or 3D. Keep the full report private.
+- **Missing `toy`.** The Bilibili Toy CLI may be missing from PATH. Run `h5port data tools` to inspect it. Local builds and first frames work without it.
+
 ## From local builds to operations
 
 | Goal | Command inside the project | What to look for |

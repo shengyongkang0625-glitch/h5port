@@ -13,7 +13,9 @@ test('固定版本安装入口、权限保护和试用包版本一致', () => {
   assert.ok(pkg.files.includes('NOTICE.md') && pkg.files.includes('README.en.md'))
   for (const f of ['README.md', 'README.en.md', 'docs/install.md']) {
     const text = read(f)
-    assert.ok(text.includes('npm install -g --ignore-scripts "' + pkg.repository.url + '#v' + pkg.version + '"'), f)
+    const link = pkg.homepage.split('#')[0] + '/releases/download/v' + pkg.version + '/h5port-' + pkg.version + '.tgz'
+    const first = text.match(/^npm install -g .+$/m)?.[0]
+    assert.equal(first, 'npm install -g --ignore-scripts --allow-remote=root ' + link, f)
     assert.ok(text.includes('/releases/tag/v' + pkg.version), f)
     assert.ok(text.includes('npm install -g ./h5port-' + pkg.version + '.tgz --ignore-scripts'), f)
   }

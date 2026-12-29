@@ -6,13 +6,13 @@
 
 ### 一行安装
 
-**[0.23.0-rc.1 · 公开试用](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**　使用 Node.js 24（最低 22.13）和 npm。无需登录 GitHub。复制这一行即可安装固定版本。
+**[0.23.0-rc.1 · 公开试用](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**　使用 Node.js 24（最低 22.13）和 npm。从 GitHub Release 直接安装，无需 Git 或 GitHub 账号。
 
 ~~~sh
-npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/h5port-0.23.0-rc.1.tgz
 ~~~
 
-**不用 Git**　[下载试用 ZIP](https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/H5Port-0.23.0-rc.1-trial.zip)，解压后进入含 `START-HERE.md` 的目录，[核对校验和](docs/install.md)，执行 `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`。早期归档中的邀请说明已过期。公开试用范围以[当前说明](NOTICE.md)为准。
+**手动校验或先看样例**　[下载试用 ZIP](https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/H5Port-0.23.0-rc.1-trial.zip)，解压后进入含 `START-HERE.md` 的目录，[核对校验和](docs/install.md)，执行 `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`。早期归档中的邀请说明已过期。公开试用范围以[当前说明](NOTICE.md)为准。
 
 ### 接入自己的游戏
 

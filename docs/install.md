@@ -8,11 +8,15 @@ Node.js 24 推荐，最低 22.13。首次安装需要 npm 依赖下载权限或�
 
 Use Node.js 24 (minimum 22.13) with npm. Keep optional dependencies enabled. First install needs registry access or a populated cache. Use desktop Chrome for `--verify`. The Douyin reporting tool requires Node 24.
 
-**Git 公开安装 · Install with Git, no sign-in required**
+**从 GitHub Release 一行安装 · Install from GitHub Releases without signing in**
 
 ~~~sh
-npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/h5port-0.23.0-rc.1.tgz
 ~~~
+
+命令从固定版本的 GitHub 附件下载，使用 npm 安装依赖。`--allow-remote=root` 只对本次命令传入的直接下载地址生效。无需全局修改 npm 配置。游港尚未上架 npm 公共源，请勿按裸包名安装。
+
+The command fetches a versioned GitHub asset and uses npm for dependencies. `--allow-remote=root` permits the direct download for this invocation. Keep your global npm settings unchanged. H5Port has not been published to the public npm registry.
 
 **使用 GitHub CLI 下载 · Download with gh**
 
@@ -46,6 +50,7 @@ npx --yes --ignore-scripts --package="$PWD/h5port-0.23.0-rc.1.tgz" h5port init "
 
 | 现象 · Symptom | 操作 · Next step |
 | --- | --- |
+| `EALLOWGIT` / `EALLOWREMOTE` | 不要使用旧版 Git 安装行。复制本页的完整命令，或下载 ZIP 后从本地 tgz 安装。Use the full release command above or install the downloaded tgz locally. |
 | GitHub 404 / authentication failed | 核对版本和链接，也可从 Release 下载试用 ZIP。Check the tag or use the ZIP from Releases. This repository is public. Do not paste tokens in commands. |
 | `EACCES` / `h5port: command not found` | 使用上面的 npx 方式，无需 sudo。Try npx above. For global installs check `npm prefix -g` and your PATH (prefix/bin on macOS or Linux, prefix on Windows). |
 | `EBADENGINE` / `node:sqlite` | 检查 `node -v` 和 `npm -v`。Use Node 24 in the same shell. A SQLite experimental warning on Node 22 can appear when database features run. |

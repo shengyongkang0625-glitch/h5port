@@ -6,13 +6,13 @@
 
 ## Install in one line
 
-**[0.23.0-rc.1 · Public preview](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**. Use Node.js 24 (minimum 22.13) and npm. Install the pinned version with Git. No GitHub sign-in is required.
+**[0.23.0-rc.1 · Public preview](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**. Use Node.js 24 (minimum 22.13) and npm. Install directly from GitHub Releases. No Git client or sign-in required.
 
 ~~~sh
-npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/h5port-0.23.0-rc.1.tgz
 ~~~
 
-**No Git?** [Download the trial ZIP](https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/H5Port-0.23.0-rc.1-trial.zip), extract it, open the folder containing `START-HERE.md`, [check the digest](docs/install.md) and run `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`. Earlier archives mention invitations. See the [current public preview terms](NOTICE.md).
+**Prefer to verify the archive or see the demo first?** [Download the trial ZIP](https://github.com/shengyongkang0625-glitch/h5port/releases/download/v0.23.0-rc.1/H5Port-0.23.0-rc.1-trial.zip), extract it, open the folder containing `START-HERE.md`, [check the digest](docs/install.md) and run `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`. Earlier archives mention invitations. See the [current public preview terms](NOTICE.md).
 
 ## Check your own build
 
@@ -57,6 +57,7 @@ Use the whole directory if the HTML references local assets. The input stays int
 - **Four captures with warnings.** Compare the player, buttons and progress indicators against the original at the same touch viewport. Moving enemies and particles can differ across capture times.
 - **External resources.** Check `externalHosts` in the local `report.json` beside the HTML report. These are static clues. They do not establish that the game made a network request.
 - **Engine limitations.** Read `items[].warnings` in that file. For example, the LayaAir 1.x mini game adapter covers an experimental 2D subset. A visible first frame says little about shaders, dynamic classes or 3D. Keep the full report private.
+- **`缺少 miniprogram-ci`.** WeChat’s build tool is missing. Local packaging and screenshots can still run.
 - **Missing `toy`.** The Bilibili Toy CLI may be missing from PATH. Run `h5port data tools` to inspect it. Local builds and first frames work without it.
 
 ## From local builds to operations

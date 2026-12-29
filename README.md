@@ -2,11 +2,29 @@
 
 [English](README.en.md) · [首次接入](docs/quick-start.md) · [渠道能力](#channels) · [广告与奖励](#ads) · [数据](#data) · [日常运营](#ops) · [全部命令](#commands)
 
-**拿一份 HTML、ZIP 或 H5 发布目录，先看 TapTap、微信小游戏、抖音小游戏和 B 站 Toy 各端能否打包、首屏哪里有差异。** 在本地完成第一轮，无需账号或手改配置。有授权后再做官方预检、查广告条件、核对收入和管理多款游戏。
+**把一份 H5 游戏打成四份包，在一页里对比 TapTap、微信小游戏、抖音小游戏和 B 站 Toy 的首屏。** 首次接入无需平台账号和配置文件。支持独立 HTML、ZIP 和已构建的网页目录。
+
+### 一行安装
+
+**[0.23.0-rc.1 · 邀请试用](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**　使用 Node.js 24（最低 22.13）和 npm。Git 已获仓库读取权限时，复制这一行。
 
 ~~~sh
-h5port init ./game.zip --verify
+npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
 ~~~
+
+**收到试用 ZIP**　解压 `H5Port-0.23.0-rc.1-trial.zip`，进入含 `START-HERE.md` 的目录，[核对校验和](docs/install.md)，执行 `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`。无需 GitHub 账号。公共 npm 暂未发布，请勿按裸包名安装。
+
+### 接入自己的游戏
+
+在游戏包所在目录运行，将路径换成你的文件。只对信任的游戏加 `--verify`，需要桌面 Chrome。去掉它可以只打包。
+
+~~~sh
+h5port init "./game.zip" --verify
+~~~
+
+打开终端给出的 **`compare.html`**，检查四张首屏和各端缺项。原包保留，工程和 ZIP 写到旁边的新目录。第一次只做本机检查，不上传、提审或发布。没有游戏时运行 `h5port init --example --verify`。
+
+[免全局安装、升级与排错](docs/install.md) · [试用范围和第三方许可](NOTICE.md)
 
 ![内置 Canvas 样例在网页和小游戏模拟宿主的四端首屏实测，未上传](docs/assets/first-frames.png)
 
@@ -33,19 +51,9 @@ h5port init ./game.zip --verify
 
 这些是有限样本的代理试用，使用已有 Chrome 与官方工具。用自己的游戏实测后再决定发行范围。
 
-## 安装并导入第一个游戏
+## 验证安装与第一局
 
-本地候选版 **0.22.0-rc.2**。本版随源码或试用包提供。上一个[私有 GitHub Release](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.21.0-rc.3) 是 0.21，缺少 `--example` 等新功能。请核对 `h5port --version`，尚未发布到公共 npm。推荐 **Node.js 24**，最低 22.13。抖音报表需要 Node.js 24。
-
-**已有试用包**　把安装包和同批 `SHA256SUMS.txt` 放在同一目录，执行以下命令。Windows 可用 `Get-FileHash .\h5port-0.22.0-rc.2.tgz` 比对 SHA-256。
-
-~~~sh
-shasum -a 256 -c SHA256SUMS.txt
-npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
-h5port --version
-~~~
-
-**已有本版仓库源码**　也可在仓库根目录用 `npm pack --ignore-scripts` 生成同版本 tgz，再按文件名安装。只在源码里试用可执行 `npm ci --ignore-scripts`，用 `node bin/h5port.mjs` 代替下文的 `h5port`。保留平台相关可选依赖，无需放开全局安装脚本。第一次安装需要网络或完整 npm 缓存。
+`h5port --version` 应显示 `0.23.0-rc.1`。安装依赖需要网络或完整缓存，抖音报表工具需要 Node.js 24。已有工程请在工程目录执行 `h5port check --verify`，无需再次导入。
 
 **没有游戏也能试**　安装桌面 Chrome 后，运行下面这一行。它将[单文件 Canvas 页面](starter/harbor.html)送入和普通游戏相同的流程，在 `harbor-port` 下生成结果。原页面可点击灯塔切换灯光，报告展示静态首屏。
 
@@ -68,7 +76,7 @@ cd game-port
 h5port connect
 ~~~
 
-- 要看结果，打开终端打印的 `compare.html` 或 `compare.en.html`。与首个已渲染网页比较 16 × 16 色块，有至少 52 块平均 RGB 分量的绝对差之和大于 90 时提示复查。动画和加载时机会影响判断，小按钮错位可能漏检。
+- 要看结果，打开终端打印的 `compare.html` 或 `compare.en.html`。与首个已渲染网页比较 16 × 16 色块，有至少 52 块平均 RGB 分量的绝对差之和大于 90 时提示复查。同尺寸截图还会对比局部像素，提示优先检查的区域。动画和加载时机也会触发提示。细小错位仍可能漏检。
 - 要重试，进入工程运行 `h5port check --verify`。每次输出到新的 `delivery` 子目录，已出包的渠道会保留。退出码 2 表示有缺项，需查看分渠道结果。
 - 要反馈，只复制复核后的 `compatibility.txt` 和必要复现步骤。摘要按固定字段生成，不带项目名、截图、原始报错或账号信息。详细报告和源码请留在本地。[如何描述兼容性问题](docs/feedback.md)
 
@@ -227,7 +235,9 @@ h5port duty week ./games --out ./日报
 
 完整参数见 `h5port help all`、`h5port ads --help`、`h5port data --help`、`h5port duty --help`。接入脚本时加 `--json`。核验类命令返回 2 时请检查各渠道缺项，部分读数可能已成功。
 
-从仓库运行请执行 `npm ci`、`node bin/h5port.mjs --help`、`npm test`。只对信任的游戏进行试玩和编译。不要把凭据、经营报表、测试码、软著草稿或用户游戏提交到工具仓库。
+从仓库运行请执行 `npm ci --ignore-scripts`、`node bin/h5port.mjs --help`、`npm test`。只对信任的游戏进行试玩和编译。不要把凭据、经营报表、测试码、软著草稿或用户游戏提交到工具仓库。
+
+0.23.0-rc.1 提供固定版本安装、带校验和的试用包和 `--en` 英文接入摘要，补充局部画面差异提示。
 
 0.22.0-rc.2 新增中英文报告、跨端色块差异提示和可复现的本机样例。修复部分小游戏控件越界、遮挡和引擎库误报，补充无验奖证据、未绑定游戏的下一步。
 

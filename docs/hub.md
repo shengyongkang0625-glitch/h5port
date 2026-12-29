@@ -71,7 +71,7 @@ h5port hub ./games --team ../members.local.json
 
 ## 打开工程
 
-安装 Node 22.13 以上版本和 h5port-0.22.0-rc.2.tgz。进入一个包含多个游戏工程的目录运行 `h5port hub`，打开打印的地址。也可指向一款或多款游戏。
+安装 Node 22.13 以上版本和 h5port-0.23.0-rc.1.tgz。进入一个包含多个游戏工程的目录运行 `h5port hub`，打开打印的地址。也可指向一款或多款游戏。
 
 ~~~sh
 h5port hub ./games --port 4633

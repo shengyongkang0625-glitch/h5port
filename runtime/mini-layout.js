@@ -1032,6 +1032,8 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       } else if (n.tag === 'td' && n.kids.length && n.kids.every((k) => k.tag === 'button') && !s.display) {
         s.display = 'flex'
         s.flexWrap = 'wrap'
+        // Preserve inline alignment when using flex to wrap a cell's buttons.
+        if ((s.textAlign || up.textAlign) === 'right') s.justifyContent ??= 'flex-end'
       }
       for (const key of ['padding', 'margin']) {
         if (s[key + 'Inline']) {

@@ -16,7 +16,7 @@
 准备 Node.js 22.13 以上版本、本机 Chrome 和自己信任的 H5 发布包。查询抖音官方日报需用 Node.js 24。安装命令中的路径换成实际安装包位置。
 
 ~~~sh
-npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
+npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts
 h5port init ./game.zip
 h5port ads verify --root game-port
 ~~~

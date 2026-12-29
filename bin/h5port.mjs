@@ -35,6 +35,7 @@ const quickHelp = [
   '          也可传单个 HTML 或含 index.html 的发布目录。默认 TapTap、微信小游戏、抖音小游戏、B 站 Toy。',
   '          可信游戏加 --verify 可用无头 Chrome 检查四端首屏。可选 --out 新工程目录、--name 游戏名、--version 1.0.0、',
   '          --orientation landscape|portrait、--to 微信,抖音。默认保留原包，新工程放在当前目录的 游戏名-port。',
+  'English   h5port init --example --en    Add --en to init or check --verify for an English summary.',
   '',
   '进入生成的工程目录后，也可以用 --root 指定工程',
   '工具准备   h5port connect --setup       首次下载微信官方编译器和 B 站 Toy Doctor，可在工程外执行',
@@ -226,6 +227,7 @@ for (const k of [
   'replace-binding',
   'verify',
   'example',
+  'en',
   'pull',
   'apply',
   'issue-stable',
@@ -256,9 +258,9 @@ function print(obj) {
     !opts.json &&
     obj?.ok === false &&
     typeof obj.error === 'string' &&
-    (['init', 'connect', 'ads','data','duty'].includes(process.argv[2]) || (process.argv[2] === 'check' && opts.verify))
+    (opts.en || ['init', 'connect', 'ads','data','duty'].includes(process.argv[2]) || (process.argv[2] === 'check' && opts.verify))
   ) {
-    console.error('游港  ' + obj.error.replace(/[\x00-\x1f\x7f-\x9f]/g, ' '))
+    console.error((opts.en ? 'H5Port  ' : '游港  ') + obj.error.replace(/[\x00-\x1f\x7f-\x9f]/g, ' '))
     return
   }
   if (!opts.json && obj?.command === 'explore') {
@@ -510,14 +512,29 @@ async function main() {
     return releaseVersion
   const parsed = parseArgs({ options, allowPositionals: true })
   opts = parsed.values
+  if (opts.en) {
+    assert(['init', 'check'].includes(parsed.positionals[0]), 'Use --en with h5port init or h5port check --verify.')
+    assert(parsed.positionals[0] !== 'check' || opts.verify || opts.help,
+      'For trusted games, run h5port check --verify --en. To build without running game code, use h5port init ./game.zip --en.')
+    if (opts.json) delete opts.en
+  }
   const example = opts.example === true
   if (example) {
     assert(parsed.positionals.length === 1 && parsed.positionals[0] === 'init' && opts.source === undefined,
-      '本机示例请用 h5port init --example，不要同时传入其他游戏。')
+      opts.en ? 'Run h5port init --example --en without a game path.' : '本机示例请用 h5port init --example，不要同时传入其他游戏。')
     parsed.positionals.push(path.join(home, 'starter/harbor.html'))
     delete opts.example
   }
   const [cmd, x, y, z, ...more] = parsed.positionals
+  if (opts.en && opts.help)
+    return [
+      'h5port init ./game.zip --en  ·  Accepts a ZIP, standalone HTML or folder with index.html.',
+      'h5port init --example --en   ·  Try the local example in harbor-port.',
+      'h5port check --verify --en [--root PROJECT]  ·  Rebuild and check first frames.',
+      'Add --verify only for trusted games. It runs the game locally in Chrome.',
+    ].join('\n')
+  if (opts.en && cmd === 'init')
+    assert(x && opts.source === undefined, 'Provide a game path with h5port init ./game.zip --en or try h5port init --example --en.')
   if (opts.analytics) {
     assert(cmd === 'connect' && opts.analytics.length === 1, '仅可在 connect 中指定一次 --analytics on 或 off')
     opts.analytics = opts.analytics[0]
@@ -567,6 +584,7 @@ async function main() {
   if (opts.help && cmd === 'init')
     return [
       'h5port init <一个 ZIP、独立 HTML 或 H5 发布目录> [--verify] [--to 微信,抖音,TapTap,B站]',
+      'English  h5port init ./game.zip --en  ·  h5port init --example --en',
       '无游戏包试用  h5port init --example --verify   使用内置 Canvas 页面，默认目录 harbor-port',
       '示例  h5port init "./游戏 完整版.zip" --verify',
       '指定名称、版本或方向  --name 游戏名  --version 1.0.0  --orientation landscape|portrait',
@@ -624,7 +642,8 @@ async function main() {
     cmd === 'init' &&
     x &&
     opts.source === undefined &&
-    (/\.(?:zip|html?)$/i.test(x) ||
+    (opts.en ||
+      /\.(?:zip|html?)$/i.test(x) ||
       fs.existsSync(path.join(x, 'index.html')) ||
       opts.verify ||
       opts.out !== undefined ||
@@ -637,12 +656,13 @@ async function main() {
   if (raw || recheck || cmd === 'connect') {
     if (raw && parsed.positionals.length > 2)
       throw Error(
-        '一次只能接入一个原始游戏，收到 ' +
+        opts.en ? 'Provide one game path. Quote paths that contain spaces.' : '一次只能接入一个原始游戏，收到 ' +
           (parsed.positionals.length - 1) +
           ' 个路径。请为含空格的路径加引号，检查通配符是否也匹配到生成目录。',
       )
     const flags = [
       'json',
+      'en',
       'to',
       ...(raw
         ? ['out', 'name', 'orientation', 'verify', 'startup', 'version']
@@ -654,13 +674,15 @@ async function main() {
       (raw ? parsed.positionals.length === 2 : parsed.positionals.length === 1) &&
         Object.keys(opts).every((k) => flags.includes(k)) &&
         ['root', 'out', 'to'].every((k) => opts[k] === undefined || opts[k].trim()),
-      '参数不匹配，使用 h5port ' + cmd + ' --help 查看用法。接入流程不执行上传或官方工具。',
+      opts.en ? 'Invalid local options. Run h5port ' + cmd + ' --en --help.' :
+        '参数不匹配，使用 h5port ' + cmd + ' --help 查看用法。接入流程不执行上传或官方工具。',
     )
     const startup = opts.startup === undefined ? undefined : Number(opts.startup)
     assert(
       startup === undefined ||
         (opts.verify && Number.isInteger(startup) && startup >= 500 && startup <= 15000),
-      '--startup 需和 --verify 一起使用，等待时间 500 到 15000 毫秒',
+      opts.en ? 'Use --startup with --verify and a delay of 500 to 15000 ms.' :
+        '--startup 需和 --verify 一起使用，等待时间 500 到 15000 毫秒',
     )
     const easy = await import('../lib/easy.mjs')
     if (cmd === 'connect') {
@@ -671,9 +693,11 @@ async function main() {
     }
     const { p, imported } = raw ? easy.intake(x, opts) : { p: easy.easyProject(opts) }
     if (example) fs.copyFileSync(path.join(home, 'starter/tap.json'), path.join(p.root, 'tap.json'), fs.constants.COPYFILE_EXCL)
-    const r = await easy.prepareLocal(p, { verify: opts.verify, imported, startup })
+    const r = await easy.prepareLocal(p, {
+      verify: opts.verify, imported, startup, progress: opts.en ? console.error : undefined,
+    })
     if (!r.ok) process.exitCode = 2
-    return opts.json ? r : easy.summaryText(r)
+    return opts.json ? r : easy.summaryText(r, opts.en)
   }
   if (['publish', 'check', 'smoke', 'dy-events', 'dy-placements'].includes(cmd) && opts.to && !opts.execute && !opts.sandbox)
     opts.to = (await import('../lib/easy.mjs')).planList(opts.to)

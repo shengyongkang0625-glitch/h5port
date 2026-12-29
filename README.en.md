@@ -4,23 +4,33 @@
 
 **Check an HTML5 game on four targets before you set up a platform account.** Give H5Port a standalone HTML file, a ZIP, or a web build directory. Get local packages, first frames and a list of outstanding release checks. The default targets are TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy.
 
-![Beacon Bay, a standalone Canvas input captured locally from four packages](docs/assets/first-frames.png)
+## Install in one line
 
-## Try it on your machine
-
-This is the **0.22.0-rc.2** trial build. It is distributed directly or built from this source revision. The previous private GitHub release does not support `--example`. There is no public npm release. Use Node.js 24 (minimum 22.13). The Douyin reporting CLI needs Node 24.
-
-If you received the trial archive, compare its SHA-256 with the supplied checksum file. If you have this source checkout instead, run `npm pack --ignore-scripts` in the repository to create the archive. Install it from the directory containing the file.
+**[0.23.0-rc.1 · Invitation preview](https://github.com/shengyongkang0625-glitch/h5port/releases/tag/v0.23.0-rc.1)**. Use Node.js 24 (minimum 22.13) and npm. If Git already has read access to this repository, run the following command.
 
 ~~~sh
-npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
-h5port --version
-h5port init --example --verify
+npm install -g --ignore-scripts "git+https://github.com/shengyongkang0625-glitch/h5port.git#v0.23.0-rc.1"
 ~~~
 
-This processes [a single Canvas file](starter/harbor.html) through the same importer as any other build. No platform account or project configuration is required. Open **compare.en.html** at the path printed by the CLI. The screenshot above comes from this check. The English report covers the first run. Most CLI messages, platform diagnostics and advanced guides are in Chinese.
+**Received `H5Port-0.23.0-rc.1-trial.zip` instead?** Extract it, open the folder containing `START-HERE.md`, [check the digest](docs/install.md) and run `npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts`. This path needs no GitHub account. There is no public npm release yet. Avoid installing by package name.
 
-Desktop Chrome is required for `--verify`. Omit it for a static build report without running the game. Only run code you trust. If you prefer a local install from source, run `npm ci --ignore-scripts` and replace `h5port` with `node bin/h5port.mjs` using the path to your checkout.
+## Check your own build
+
+Run this next to your game. Replace the path with your ZIP, standalone HTML file or web build directory. Use `--verify` only for trusted games with desktop Chrome. Omit it to package without running the game.
+
+~~~sh
+h5port init "./game.zip" --verify --en
+~~~
+
+Open **`compare.en.html`** at the printed path. Inspect the first frames and any failed targets. The original stays intact. Local checks do not upload or submit a game. For a sample, run `h5port init --example --verify --en`.
+
+[Install without global access, update or troubleshoot](docs/install.md) · [Usage and third-party licenses](NOTICE.md)
+
+![Beacon Bay, a standalone Canvas input captured locally from four packages](docs/assets/first-frames.png)
+
+## Reproduce the sample
+
+`h5port --version` should print `0.23.0-rc.1`. The [Canvas sample](starter/harbor.html) goes through the same importer as your game. The four captures use local Chrome and simulated mini game hosts. The English first-run summary and report cover local packaging. Most advanced diagnostics and guides are in Chinese. Douyin reporting requires Node 24.
 
 ### Try a real tap
 
@@ -33,15 +43,14 @@ h5port play-mini --root harbor-port --to wechat,toutiao --journey tap.json --jso
 
 This route belongs to the sample. For a different game, see the [route format](docs/play-mini.md). Keep routes inside the generated project directory.
 
-## Bring a game
+## Recheck an existing project
 
 ~~~sh
-h5port init ./game.zip --out game-port --verify
-cd game-port
-h5port check --verify
+cd game-port  # use the project path from init
+h5port check --verify --en
 ~~~
 
-Use the whole directory if the HTML references local assets. The input stays intact. Each run has its own folder under `delivery/`. Exit code 2 indicates missing checks or partial results. Keep the successful ZIPs. The report flags large color changes vs the first rendered web target. Motion can trigger warnings. A small misplaced button can go undetected. Check gameplay on a device before release.
+Use the whole directory if the HTML references local assets. The input stays intact. Each run has its own folder under `delivery/`. Exit code 2 indicates missing checks or partial results. Keep the successful ZIPs. The report compares color changes with the first rendered web target. For equal-sized frames, it also highlights a region to inspect for local changes. Motion can trigger warnings. A small misplaced button can go undetected. Check gameplay on a device before release.
 
 ## From local builds to operations
 

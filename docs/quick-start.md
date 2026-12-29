@@ -1,9 +1,9 @@
 # 把一个 H5 游戏交给游港
 
-准备一份能独立运行的 H5 发布包。无需源码、渠道账号或预制小游戏工程。安装 Node.js 22.13 或以上版本。在安装包所在的目录执行一次安装。
+准备一份能独立运行的 H5 发布包。无需源码、渠道账号或预制小游戏工程。安装 Node.js 22.13 或以上版本。[从 GitHub 安装或免全局安装](install.md)。收到试用 ZIP 时，解压后在安装包所在目录执行一次安装。
 
 ```sh
-npm install -g ./h5port-0.22.0-rc.2.tgz --ignore-scripts
+npm install -g ./h5port-0.23.0-rc.1.tgz --ignore-scripts
 ```
 
 没有自己的包也能试。`h5port init --example --verify` 会将内置的[独立 Canvas 文件](../starter/harbor.html)按相同流程打包，在 `harbor-port` 下生成报告。`--verify` 使用本机 Chrome，省略它可以只出包。两种模式都有静态中文和英文报告。

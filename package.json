@@ -1,7 +1,7 @@
 {
   "name": "h5port",
-  "version": "0.22.0-rc.2",
-  "description": "游港 · H5 游戏多渠道打包、上传预览、运营与观测",
+  "version": "0.23.0-rc.1",
+  "description": "H5Port 游港 · Package HTML5 games for TapTap, WeChat, Douyin and Bilibili, compare first frames and check release readiness.",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
@@ -10,7 +10,8 @@
     "h5port": "bin/h5port.mjs"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "dist": "node scripts/dist.mjs"
   },
   "files": [
     "bin",
@@ -20,7 +21,9 @@
     "starter",
     "docs",
     "README.md",
-    "studio"
+    "studio",
+    "README.en.md",
+    "NOTICE.md"
   ],
   "dependencies": {
     "esbuild": "0.27.7",
@@ -28,5 +31,24 @@
     "pngjs": "7.0.0",
     "qrcode-terminal": "0.12.0"
   },
-  "private": true
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shengyongkang0625-glitch/h5port.git"
+  },
+  "homepage": "https://github.com/shengyongkang0625-glitch/h5port#readme",
+  "bugs": {
+    "url": "https://github.com/shengyongkang0625-glitch/h5port/issues"
+  },
+  "keywords": [
+    "html5",
+    "h5",
+    "mini-game",
+    "wechat",
+    "douyin",
+    "taptap",
+    "bilibili",
+    "cli"
+  ]
 }

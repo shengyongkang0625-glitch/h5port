@@ -6,12 +6,12 @@ import path from 'node:path'
 import test from 'node:test'
 import { archive, home } from '../lib/core.mjs'
 
-function trial(t) {
+function trial(t, env = {}) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-en-'))
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
   const run = (status, ...args) => {
     const res = spawnSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), ...args], {
-      cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, NODE_NO_WARNINGS: '1' },
+      cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, ...env, NODE_NO_WARNINGS: '1' },
     })
     assert.equal(res.status, status, res.stderr + res.stdout)
     return res
@@ -23,6 +23,7 @@ test('English example builds without running game code and check requires explic
   const { cwd, run } = trial(t)
   const { stdout } = run(0, 'init', '--example', '--en')
   assert.match(stdout, /Built 4\/4.*Game code was not run/)
+  assert.match(stdout, /Review warnings in report\.json for .*WeChat/)
   assert.doesNotMatch(stdout, /[\u4e00-\u9fff]/)
   const report = stdout.match(/(.+report\.json)/)[1]
   assert.equal(JSON.parse(fs.readFileSync(path.join(cwd, report))).verificationRequested, false)
@@ -111,4 +112,14 @@ test('English intake preserves filenames, warns about partial builds and prints 
   assert.doesNotMatch(JSON.stringify(input), /[一-龥]/)
   for (const [code, command] of [[0, 'check'], [2, 'publish']])
     assert.doesNotMatch(run(code, command, '--root', input.root, '--en', '--json').stdout, /[一-龥]/)
+})
+
+test('npx recovery instructions work without a global install', (t) => {
+  const { run } = trial(t, { npm_command: 'exec' })
+  const version = JSON.parse(fs.readFileSync(path.join(home, 'package.json'))).version
+  const prefix = 'npx -y lightfold-cli@' + version
+  const failed = run(1, './Missing Game.html', '--en')
+  assert.ok(failed.stderr.includes(prefix + ' init --example --en'))
+  assert.ok(run(1, 'init', '.', '--en').stderr.includes(prefix + ' init'))
+  assert.ok(run(0, '--example', '--en').stdout.includes(prefix + ' check --root'))
 })

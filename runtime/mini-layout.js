@@ -864,7 +864,11 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
         ...s
           .slice(4, -1)
           .split(',')
-          .map((v) => num(v.trim(), base)),
+          .map((v) => {
+            const arg = v.trim()
+            // CSS math functions allow an implicit calc(), e.g. min(100% - 2rem, 480px).
+            return num(/^[.\d%a-z]+(?:\s+[+-]\s+[.\d%a-z]+)+$/i.test(arg) ? 'calc(' + arg + ')' : arg, base, def, em)
+          }),
       )
     if (s.startsWith('clamp(')) {
       const values = s
@@ -1100,7 +1104,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       if (typeof s[key] === 'string' && s[key].includes('var(')) s[key] = resolve(s[key], scope)
     if (s.color === 'inherit') s.color = up.color
     if (s.borderRadius === 'inherit') s.borderRadius = up.borderRadius
-    if (s.display === 'grid' && s.placeItems === 'center' && !s.gridTemplateColumns) {
+    if (s.display === 'grid' && (s.placeItems === 'center' || s.placeContent === 'center') && !s.gridTemplateColumns) {
       s.alignItems = 'center'
       s.justifyContent = 'center'
     }
@@ -1190,18 +1194,21 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     }
     if (n.tag === 'canvas') {
       if (n === main) {
-        const scale = Math.min(W / n.width, H / n.height)
-        w = config.engine || config.kind === 'pixi' ? n.width * scale : w < 0 ? W : w
-        const ratio = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s.aspectRatio || '')
-        if (h < 0 && ratio && +ratio[1] > 0 && +ratio[2] > 0) h = (w * Number(ratio[2])) / Number(ratio[1])
-        h =
-          config.engine || config.kind === 'pixi'
-            ? n.height * scale
-            : h < 0
-              ? s.maxWidth && n.width > 0
-                ? (Math.min(w, num(s.maxWidth, aw, aw)) * n.height) / n.width
-                : H
-              : h
+        if (config.engine || config.kind === 'pixi') {
+          const scale = Math.min(W / n.width, H / n.height)
+          w = n.width * scale
+          h = n.height * scale
+        } else {
+          const hasCssWidth = w >= 0
+          if (!hasCssWidth) w = W
+          if (h < 0) {
+            const ratio = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s.aspectRatio || '')
+            if (ratio && +ratio[1] > 0 && +ratio[2] > 0) h = (w * Number(ratio[2])) / Number(ratio[1])
+            else if ((hasCssWidth || s.maxWidth) && n.width > 0 && n.height > 0)
+              h = (Math.min(w, num(s.maxWidth, aw, w)) * n.height) / n.width
+            else h = H
+          }
+        }
       } else {
         // A CSS length on one axis scales the other by the backing store's
         // intrinsic ratio. Do not stretch a scaled HUD sprite to native height.

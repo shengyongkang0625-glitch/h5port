@@ -1,36 +1,51 @@
 # Lightfold
 
-[中文](README.md) · [Channels](docs/channels.md) · [Runtime SDK](docs/rewards.md) · [Migration](docs/migration.md)
+[中文](README.md) · [Channels](docs/channels.md) · [Integration](docs/integration.md#english) · [License](NOTICE.md)
 
-Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
+Turn one HTML5 game into local packages for multiple platforms. Developers and agents can use the same CLI to discover official methods, validate inputs and check receipts.
 
-Available for local evaluation. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
+**0.44.0 requires Node.js 22.13+ and npm.** The first run downloads [lightfold-cli](https://www.npmjs.com/package/lightfold-cli). Try it locally without a platform account. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
 
-**0.43.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+## Build your game in one command
+
+Run this beside your game. Replace the path with your ZIP, standalone HTML file or web build folder containing `index.html`. Quote paths containing spaces.
 
 ~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7d4ee1745b03fb6ed0fa64f183f596080d8fdd06.tar.gz
+npx -y lightfold-cli@0.44.0 "./game.zip" --en
 ~~~
 
-If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
-
-## First call
-
-After installing, try a Bilibili Toy update plan in any empty directory. You can use the example as written without an account, a platform CLI or game files.
+No game handy? Run the bundled example in an empty directory.
 
 ~~~sh
+npx -y lightfold-cli@0.44.0 --example --en
+~~~
+
+Expect `Built 4/4`. Look under `lightfold-example/delivery/` for four ZIPs and `report.json` covering TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy. The build runs locally without executing the game or uploading it. Existing projects are preserved. For a second build, add `--out ./second-build`.
+
+- **Partial builds** exit with code 2. Keep the successful packages. DOM-heavy games may need a separate Canvas export for mini games. For web targets alone, add `--to taptap,bilibili`.
+- **Agents** can add `--json`. Resolve `manifest` and `items[].package` relative to the returned `root`. Use that actual directory for later checks. Only use `--verify` for trusted games since it executes game code locally.
+- **Language** defaults to Chinese for most diagnostics. Add `--en` for English method summaries, permission states and common onboarding messages. Native field notes and provider responses may retain their original language.
+
+## First API call
+
+Try an offline Bilibili Toy plan from an empty folder. The examples use macOS or Linux shell quoting.
+
+~~~sh
+npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
+~~~
+
+For repeated use, install the CLI globally. Otherwise replace `lightfold` at the start of subsequent examples with `npx -y lightfold-cli@0.44.0`.
+
+~~~sh
+npm install -g lightfold-cli@0.44.0
 lightfold --version
-lightfold schema bilibili.toy.update --json
-lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
+lightfold schema bilibili.toy.update --en --json
+lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
 ~~~
 
-Expect `0.43.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect CLI version `0.44.0`. The JSON field `version` identifies the Toy contract. The plan returns `receipt.state: "planned"`, `executed: false` and `requiredOutput: ["preview_url"]`. It checks arguments even if `./dist` is missing. A numeric ID returns `INVALID_ARGUMENT` and `fields: ["id"]`. [Install and troubleshoot](docs/install.md#english) · [First steps](docs/quick-start.md#english)
 
-Use `lightfold --version` for the installed Lightfold version. The JSON field `version: "v0.9.2"` identifies the Toy contract. Some descriptions and permission messages are in Chinese. For automation, branch on `code` and `receipt.state`.
-
-**Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
-
-### 0.43 · Check an existing TapTap ZIP before upload
+### Check an existing TapTap ZIP before upload
 
 Replace the absolute path below. The check requires `taptap-cli` 2026.12.25 on PATH and OS network isolation. It works without a project or login.
 

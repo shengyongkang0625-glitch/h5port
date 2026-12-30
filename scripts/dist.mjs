@@ -5,7 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { assert, hash, home, json } from '../lib/core.mjs'
 
-assert(process.argv.length === 3, 'npm run dist -- <new directory>')
+const registry = process.argv[3] === '--npm-package'
+assert(process.argv.length === (registry ? 4 : 3), 'npm run dist -- <new directory> [--npm-package]')
 const out = path.resolve(process.argv[2])
 assert(!fs.existsSync(out), 'Choose a new output directory')
 const git = (...args) => execFileSync('git', args, { cwd: home, encoding: 'utf8' })
@@ -28,7 +29,15 @@ try {
     if (/\.(?:m?js|m?ts|html|json|md|txt|css)$/.test(f))
       assert(!/-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\s|\\n)+[A-Za-z0-9+/]{8,}|gh[pours]_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,}|\/Users\/[^/\s]+\/Documents\//.test(read(f)), 'Review ' + f)
   }
-  // The local archive retains the repository's publication guard.
+  // Never publish the checkout. Only the explicit staging mode produces a
+  // publishable tarball. The separate interop archive always stays private.
+  if (registry) {
+    git('diff', '--cached', '--quiet', '--')
+    delete pkg.private
+    const guide = read('README.en.md').toString()
+      .replace(/\]\((?!https?:|#)([^)]+)\)/g, '](' + pkg.homepage.split('#')[0] + '/blob/main/$1)')
+    fs.writeFileSync(path.join(stage, 'README.md'), guide)
+  }
   delete pkg.scripts
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
   // Both payloads use the same reviewed source. A Node host that only needs

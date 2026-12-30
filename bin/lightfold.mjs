@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { englishError, englishResult } from '../lib/english.mjs'
 import { hasProject } from '../lib/compat.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,6 +13,8 @@ import { channels, home, assert } from '../lib/core.mjs'
 const argv = process.argv.slice(2)
 const version = JSON.parse(fs.readFileSync(path.join(home, 'package.json'))).version
 let json = argv.includes('--json')
+let en = argv.includes('--en')
+let command
 
 function help(name) {
   if (name && !Object.hasOwn(commands, name)) return describe(name)
@@ -75,12 +78,15 @@ function help(name) {
           ]
         : []),
       ...(name === 'init'
-        ? ['lightfold ./game.zip --to TapTap,微信,抖音,B站 --json', 'lightfold init --example --en']
+        ? ['lightfold ./game.zip --to taptap,wechat,toutiao,bilibili --json', 'lightfold init --example --en']
         : []),
     ].join('\n')
   }
   return [
     'Lightfold ' + version + ' · Game platform adapters',
+    'lightfold --example --en   /   build four local packages without an account',
+    'lightfold ./game.zip --en   /   or pass a single HTML file or a web build folder',
+    `lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist"}' --dry-run --en --json`,
     'lightfold schema --json   /   lightfold schema taptap --callable --json',
     'lightfold schema xhs --json   /   Xiaohongshu MiniTool & mini game APIs',
     'lightfold api <method> --input JSON --json   /   use --dry-run to plan offline',
@@ -101,6 +107,7 @@ function parse() {
     tokens: true,
   })
   json = !!values.json
+  en = !!values.en
   const flags = tokens.filter((t) => t.kind === 'option').map((t) => t.name)
   assert(new Set(flags).size === flags.length, '请勿重复传入参数')
   let [cmd, ...args] = positionals
@@ -110,11 +117,12 @@ function parse() {
     if (cmd === 'all') cmd = undefined
   }
   if (cmd === undefined && values.example) cmd = 'init'
-  if (cmd && (path.isAbsolute(cmd) || /^(?:\.{1,2}(?:[\\/]|$))|\.(?:zip|html?)$/i.test(cmd))) {
+  if (cmd && !Object.hasOwn(commands, cmd) && (path.isAbsolute(cmd) || /^(?:\.{1,2}(?:[\\/]|$))|\.(?:zip|html?)$/i.test(cmd) ||
+      (fs.lstatSync(cmd, { throwIfNoEntry: false })?.isDirectory() && fs.existsSync(path.join(cmd, 'index.html'))))) {
     args.unshift(cmd)
     cmd = 'init'
   }
-  if (!cmd && (values.help || !flags.length)) return { opts: { help: true } }
+  if (!cmd && (values.help || flags.every((k) => k === 'en'))) return { opts: { help: true } }
   if (!Object.hasOwn(commands, cmd))
     throw Object.assign(Error('未知命令，请使用 lightfold schema'), { code: 'UNSUPPORTED_COMMAND' })
   const spec = commands[cmd]
@@ -135,12 +143,13 @@ function parse() {
 async function main() {
   if (argv.length === 1 && ['--version', '-v', 'version'].includes(argv[0])) return version
   const { cmd, args, opts } = parse()
+  command = cmd
   if (opts.help && cmd === 'data' && !json)
     return help(cmd) + '\n' + (await import('../lib/data.mjs')).dataHelp
   if (opts.help) return help(cmd)
   const [x, y] = args
   if (cmd === 'schema') {
-    const { json: _, ...filters } = opts
+    const { json: _, en: _en, ...filters } = opts
     if (Object.keys(filters).length) return catalog(x, filters)
     if (!x) {
       const { providers, total, summary } = await catalog()
@@ -235,12 +244,13 @@ async function main() {
 
 try {
   const result = await main()
+  if (en) englishResult(command, result)
   if (result?.ok === false) process.exitCode = 2
   console.log(typeof result === 'string' && !json ? result : JSON.stringify(result, null, json ? 0 : 2))
 } catch (error) {
   process.exitCode = 1
   const badFlag = String(error.code).startsWith('ERR_PARSE_ARGS')
-  const message = badFlag ? 'Invalid CLI arguments. See lightfold --help.' : error.message
+  const message = badFlag ? 'Invalid CLI arguments. See lightfold --help.' : en ? englishError(error) : error.message
   if (json)
     console.log(
       JSON.stringify({

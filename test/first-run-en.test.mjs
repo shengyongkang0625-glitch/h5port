@@ -37,7 +37,8 @@ test('English file guidance preserves other diagnostics and keeps JSON and defau
   assert.match(run(1, 'check', '--verify', '--en').stderr, /lightfold\.json.*--root/)
   fs.writeFileSync(path.join(cwd, 'bad.zip'), 'invalid')
   const raw = JSON.parse(run(1, 'init', 'bad.zip', '--json').stdout).error
-  assert.ok(run(1, 'init', 'bad.zip', '--en').stderr.includes(raw))
+  assert.match(raw, /ZIP 目录/)
+  assert.match(run(1, 'init', 'bad.zip', '--en').stderr, /Damaged ZIP/)
   const json = run(0, 'init', '--example', '--en', '--json')
   assert.equal(json.stderr, '')
   const report = JSON.parse(json.stdout)
@@ -55,4 +56,55 @@ test('English verification builds the ZIP and checks first frames', { skip: proc
   const second = run(0, 'check', '--verify', '--en', '--root', 'game-port')
   assert.match(second.stdout, /First frames 4\/4/)
   assert.notEqual(stdout.match(/.+report\.json/)[0], second.stdout.match(/.+report\.json/)[0])
+})
+
+test('English catalog summaries, offline plans and rejections preserve the machine contract', (t) => {
+  const { run, cwd } = trial(t)
+  const call = (status, ...args) => JSON.parse(run(status, ...args, '--json').stdout)
+  const chinese = /[一-龥]/
+  const english = call(0, 'schema', '--stage', 'all', '--en')
+  const original = call(0, 'schema', '--stage', 'all')
+  assert.doesNotMatch(JSON.stringify(english), chinese)
+  assert.equal(english.items.length, original.items.length)
+  const contract = ({ description, reason, ...rest }) => rest
+  assert.deepEqual(english.items.map(contract), original.items.map(contract))
+  assert.ok(call(0, 'schema', 'taptap.cli', '--en', '--search', 'structure offline')
+    .items.some((m) => m.name === 'taptap.cli.check-h5-package'))
+  for (const args of [['schema'], ['channels'], ['api', '--help'], ['init', '--help'], ['schema', 'toy.update']])
+    assert.doesNotMatch(run(0, ...args, '--en').stdout, chinese)
+  const args = ['api', 'toy.update', '--input']
+  for (const yes of [false, true]) {
+    const input = JSON.stringify({ id: '101', path: './dist', yes })
+    const plan = call(0, ...args, input, '--dry-run', '--en')
+    assert.deepEqual(plan, call(0, ...args, input, '--dry-run'))
+    assert.equal(plan.maySubmit, yes)
+  }
+  const bad = call(1, '--en', ...args, '{"id":101,"path":"./dist"}', '--dry-run')
+  assert.equal(bad.receipt.state, 'rejected')
+  assert.deepEqual(bad.fields, ['id'])
+  assert.doesNotMatch(JSON.stringify(bad), chinese)
+  assert.doesNotMatch(call(1, 'inspect-artifact', 'taptap', '--file', 'game.zip', '--en').error, chinese)
+  assert.deepEqual(fs.readdirSync(cwd), [])
+})
+
+test('English intake preserves filenames, warns about partial builds and prints the actual safe check path', (t) => {
+  const { cwd, run } = trial(t)
+  const name = 'Web Game'
+  fs.mkdirSync(path.join(cwd, name))
+  fs.writeFileSync(path.join(cwd, name, 'index.html'), '<title>Game</title><button>Start</button><script>let points=0</script>')
+  const first = run(2, name, '--en')
+  assert.match(first.stdout, /Built 2\/4/)
+  assert.match(first.stdout, /Canvas.*--to taptap,bilibili/)
+  assert.match(first.stdout, /check --root 'Web Game-port' --to taptap,bilibili --en --json/)
+  assert.doesNotMatch(first.stdout, /[一-龥]/)
+  const result = JSON.parse(run(2, name, '--en', '--out', 'new', '--json').stdout)
+  assert.equal(result.items.filter((i) => i.code === 'CANVAS_REQUIRED').length, 2)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.resolve(cwd, result.root, result.manifest))), result)
+  const missing = JSON.parse(run(1, 'check', '--root', 'wrong', '--en', '--json').stdout)
+  assert.equal(missing.code, 'INVALID_PROJECT')
+  assert.match(missing.error, /--root/)
+  const input = JSON.parse(run(0, '--example', '--en', '--json').stdout)
+  assert.doesNotMatch(JSON.stringify(input), /[一-龥]/)
+  for (const [code, command] of [[0, 'check'], [2, 'publish']])
+    assert.doesNotMatch(run(code, command, '--root', input.root, '--en', '--json').stdout, /[一-龥]/)
 })

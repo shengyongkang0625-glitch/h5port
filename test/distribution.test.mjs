@@ -36,11 +36,15 @@ test('包名、版本、命令入口与锁文件和实际 CLI 一致', () => {
   assert.equal(pkg.bugs.url, url + '/issues')
 })
 
-test('中英文提供源码首次调用，禁止引导安装未发布的 npm 包或发行归档', () => {
+test('中英文安装命令固定当前 CLI 的 npm 包名和版本，保留源码入口', () => {
   const archive = pkg.name + '-' + pkg.version + '.tgz'
   for (const file of guides) {
     const guide = read(resolve(home, file))
     assert.ok(guide.includes('**' + pkg.version + ' '), file)
+    const exec = 'npx -y ' + pkg.name + '@' + pkg.version
+    for (const item of ['--example', '"./game.zip"', 'api bilibili.toy.update'])
+      assert.ok(guide.includes(exec + ' ' + item), file)
+    assert.ok(guide.includes('npm install -g ' + pkg.name + '@' + pkg.version))
     assert.ok(guide.split(/\r?\n/).includes('npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json'), file)
     assert.ok(guide.includes('npm install -g --ignore-scripts .'), file)
     for (const line of guide.split(/\r?\n/).filter(line => /^npm install -g .*https:/.test(line))) {
@@ -52,8 +56,9 @@ test('中英文提供源码首次调用，禁止引导安装未发布的 npm 包
   for (const file of [...guides, 'NOTICE.md', ...docs]) {
     const text = read(resolve(home, file))
     for (const [name] of text.matchAll(/lightfold-cli-[\w.-]+\.tgz/g)) assert.equal(name, archive, file)
-    assert.doesNotMatch(text, /\b(?:npx|npm (?:install|i|exec))\b[^\n`]*?[ \t]['"]?lightfold(?:-cli)?\b/i, file)
-    assert.doesNotMatch(text, /npmjs\.(?:com\/package|org)\/lightfold|lightfold-cli@latest|lightfold\/releases\/(?:tag|download)\//i, file)
+    for (const [, name] of text.matchAll(/\b(?:npx -y|npm install(?: -g)?) (lightfold[\w.@-]*)/g))
+      assert.equal(name, pkg.name + '@' + pkg.version, file)
+    assert.doesNotMatch(text, /npmjs\.(?:com\/package|org)\/lightfold(?!-cli)|lightfold-cli@latest|lightfold\/releases\/(?:tag|download)\//i, file)
   }
 })
 

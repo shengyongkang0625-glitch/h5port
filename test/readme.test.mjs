@@ -49,11 +49,11 @@ test('两份 README 的首次调用只有本地参数校验，CLI 和 Node 返�
   const spec = await catalog(method)
   for (const guide of [zh, en]) {
     const first = guide.match(/^lightfold api (.+)$/m)?.[1]
-    const plan = /^bilibili\.toy\.update --input '([^']+)' --dry-run --json$/.exec(first)
+    const plan = /^bilibili\.toy\.update --input '([^']+)' --dry-run(?: --en)? --json$/.exec(first)
     assert.ok(plan, first)
     const input = JSON.parse(plan[1])
     assert.deepEqual(input, { id: '101', path: './dist', yes: false })
-    const argv = [resolve(home, 'bin/lightfold.mjs'), 'api', method, '--input', plan[1], '--dry-run', '--json']
+    const argv = [resolve(home, 'bin/lightfold.mjs'), 'api', method, '--input', plan[1], '--dry-run', ...(guide === en ? ['--en'] : []), '--json']
     const cli = JSON.parse(execFileSync(process.execPath, argv, { encoding: 'utf8' }))
     const js = await invoke(method, { input, dryRun: true })
     assert.equal(cli.executed, false)
@@ -80,6 +80,6 @@ test('release notes, CLI discovery and the installed contract list share the sam
     for (const cmd of ['--status WRITE_DISABLED', '--blocker platform', '--blocker merchant', '--risk unknown', '--writes', '--added 0.41', '--added 0.40', '--blocker contract', '--added 0.39', '--blocker multi_step', '--added 0.38', '--blocker artifact', '--added 0.37', '--status READ_ALLOWED', '--stage schema'])
       assert.ok(guide.includes('lightfold schema ' + cmd + ' --json'))
   }
-  const plans = (guide) => guide.split('\n').filter((line) => /^lightfold api .* --dry-run --json$/.test(line))
+  const plans = (guide) => guide.replaceAll(' --en --json', ' --json').split('\n').filter((line) => /^lightfold api .* --dry-run --json$/.test(line))
   assert.deepEqual(plans(zh), plans(en))
 })

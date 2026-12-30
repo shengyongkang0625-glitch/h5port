@@ -1,3 +1,11 @@
+# 0.43.0 → 0.44.0
+
+通过 npm 安装 `lightfold-cli@0.44.0`。全局命令仍为 `lightfold`。使用 `--en` 切换首次构建、目录摘要、常见错误和计划提示。JSON 保留契约摘要、方法名和官方业务值。按实际返回的 `root` 解析报告和文件路径。首次构建失败的渠道会提供 `code`，例如 `CANVAS_REQUIRED`。
+
+## 0.44 upgrade notes
+
+Install `lightfold-cli@0.44.0` from npm. The command remains `lightfold`. Use `--en` for local intake, catalog summaries and common errors. Method names, contract hashes and provider data are preserved. Resolve relative files from the actual `root`. Blocked build targets have a `code` such as `CANVAS_REQUIRED`.
+
 # 0.42.0 → 0.43.0
 
 新增 `taptap.cli.check-h5-package`，可通过 `inspect-artifact taptap` 检查现有 ZIP。旧目录 876 项的执行权限不变。缓存契约的调用方须刷新 `schema --plannable --json` 返回的 21 个摘要。其余 530 项可调用方法的摘要不变。

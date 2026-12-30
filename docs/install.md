@@ -1,6 +1,8 @@
 # 安装和排错
 
-直接使用 [README 的固定版本安装命令](../README.md)即可。需要 Node.js 22.13+ 和可访问 GitHub 及 npm 的网络，官方渠道工具另装。以下两种方式供需要源码或 Node.js 导入的开发者选用。
+首次接入在新目录运行 `npx -y lightfold-cli@0.44.0 --example`，或将 `--example` 换成游戏路径。需要 Node.js 22.13+ 和可访问 npm 的网络。抖音报表工具需要 Node.js 24。官方工具单独安装。npm 包名是 `lightfold-cli`，命令名是 `lightfold`。同名的 `lightfold` 包属于另一个项目。
+
+全局安装用 `npm install -g lightfold-cli@0.44.0`。Node.js 项目用 `npm install lightfold-cli@0.44.0`。在 PowerShell 中可使用 `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --json` 以标准输入传 JSON。
 
 ## 从源码运行
 
@@ -31,11 +33,13 @@ npm install --ignore-scripts ../lightfold-src
 
 ## 升级与卸载
 
-用新版 README 中的完整安装命令升级，核对 `lightfold --version` 和固定的提交号。安装后找不到命令时，用 `npm prefix -g` 查看全局前缀，在 macOS 和 Linux 上检查其 bin 子目录是否在 PATH 中。用 `command -v lightfold` 或 PowerShell 的 `Get-Command lightfold` 检查命令来源。无全局写权限时可选源码方式。升级后按[迁移说明](migration.md)刷新接口。用 `npm uninstall -g lightfold-cli` 移除全局命令。
+用新版 README 中的完整安装命令升级，核对 `lightfold --version` 与指定版本。安装后找不到命令时，用 `npm prefix -g` 查看全局前缀，在 macOS 和 Linux 上检查其 bin 子目录是否在 PATH 中。用 `command -v lightfold` 或 PowerShell 的 `Get-Command lightfold` 检查命令来源。无全局写权限时可选源码方式。升级后按[迁移说明](migration.md)刷新接口。用 `npm uninstall -g lightfold-cli` 移除全局命令。
 
 ## English
 
-For the CLI alone, use the [pinned README command](../README.en.md). Node.js 22.13+ and network access to GitHub and the npm registry are required. Install platform tools separately.
+Run `npx -y lightfold-cli@0.44.0 --example --en` in a new directory, or replace `--example` with the game path. Use Node.js 22.13+ and npm. Douyin reporting requires Node.js 24. Platform tools are separate. The npm package is `lightfold-cli`. The binary is `lightfold`. The npm package named `lightfold` belongs to another project.
+
+Use `npm install -g lightfold-cli@0.44.0` for the global command or `npm install lightfold-cli@0.44.0` in a Node project. In PowerShell, try `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --en --json` to pass JSON on stdin.
 
 To use a checkout without global write access, run the following in a new directory.
 
@@ -58,4 +62,4 @@ npm install --ignore-scripts ../lightfold-src
 
 Save the [dynamic API example](../README.en.md) as `plan.mjs` and run `node plan.mjs`. Expect `planned false true`. Keep the checkout if your installation links to it.
 
-Rerun the latest pinned install command to upgrade. Verify `lightfold --version` and the pinned commit. If the command is missing, check `npm prefix -g` and PATH. On macOS and Linux, add the prefix's bin directory to PATH. Uninstall with `npm uninstall -g lightfold-cli`.
+Rerun the latest pinned install command to upgrade. Verify `lightfold --version` against the pinned version. If the command is missing, check `npm prefix -g` and PATH. On macOS and Linux, add the prefix's bin directory to PATH. Uninstall with `npm uninstall -g lightfold-cli`.

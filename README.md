@@ -1,36 +1,51 @@
 # Lightfold
 
-[English](README.en.md) · [渠道及官方工具](docs/channels.md) · [运行时 SDK](docs/rewards.md) · [迁移说明](docs/migration.md)
+[English](README.en.md) · [渠道与工具](docs/channels.md) · [接入示例](docs/integration.md) · [许可](NOTICE.md)
 
-面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
+从同一个 HTML5 游戏生成多个渠道包。开发者和 Agent 可以用一套 CLI 查找官方接口、校验参数并读取结构化回执。
 
-开放本机试用。商业游戏随包分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
+**0.44.0 需要 Node.js 22.13+ 和 npm。** 首次运行会下载 [lightfold-cli](https://www.npmjs.com/package/lightfold-cli)。本机试用无需账号。随商业游戏分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
 
-**0.43.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+## 一行接入
+
+在游戏包旁运行，替换成自己的 ZIP、单文件 HTML 或包含 `index.html` 的目录。路径有空格时加引号。
 
 ~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7d4ee1745b03fb6ed0fa64f183f596080d8fdd06.tar.gz
+npx -y lightfold-cli@0.44.0 "./game.zip"
 ~~~
 
-安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
-
-## 第一次调用
-
-安装后，在任意空目录试一次 B 站 Toy 更新预演。无需平台账号、官方 CLI 或游戏包。
+没有游戏包时，在空目录运行内置示例。
 
 ~~~sh
+npx -y lightfold-cli@0.44.0 --example
+~~~
+
+示例会在 `lightfold-example/delivery/` 下生成 TapTap、微信小游戏、抖音小游戏、B 站 Toy 的四份 ZIP 和 `report.json`。只做本地构建，不运行游戏代码、不上传。已有输出目录会保留，重跑可加 `--out ./second-build`。
+
+- **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。只需网页渠道时加 `--to taptap,bilibili`。
+- **给 Agent**　加 `--json`，按 `root` 解析 `manifest` 和 `items[].package`。复查时使用实际返回的目录。只有信任游戏代码时才加 `--verify` 做本地首屏验证。
+- **英文输出**　加 `--en` 获取英文目录摘要、调用状态和常见接入诊断。部分官方字段注释与平台返回值保持原文。
+
+## 第一次接口调用
+
+只想试一次接口预演，可以直接在空目录运行。以下示例按 macOS / Linux 的终端语法书写。
+
+~~~sh
+npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
+~~~
+
+如果常用，安装全局命令后可直接复制下文的 `lightfold` 示例。也可把命令开头的 `lightfold` 换成 `npx -y lightfold-cli@0.44.0`。
+
+~~~sh
+npm install -g lightfold-cli@0.44.0
 lightfold --version
 lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期版本为 `0.43.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+预期 CLI 版本为 `0.44.0`。JSON 中的 `version` 指 Toy 契约版本。预演返回 `receipt.state: "planned"`、`executed: false` 和 `requiredOutput: ["preview_url"]`。即使 `./dist` 不存在，参数仍可通过。数字型 ID 会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。[安装与排错](docs/install.md) · [首次接入](docs/quick-start.md)
 
-用 `lightfold --version` 查看 Lightfold 版本。示例中 JSON 的 `version: "v0.9.2"` 指 Toy 接口版本。自动化调用按 `code` 和 `receipt.state` 判断结果，不依赖说明文字。
-
-**已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
-
-### 0.43 · 上传前检查已有的 TapTap 包
+### 上传前检查已有的 TapTap 包
 
 已有游戏 ZIP 时，替换下面的绝对路径即可。需要 PATH 中的 `taptap-cli` 2026.12.25 和可用的系统禁网隔离，无需登录或初始化项目。
 

@@ -30,7 +30,7 @@ TapTap 入口为 `taptap.cli.check-h5-package`。核对过的 npm 入口版本�
 
 ## 在宿主中加载微信官方 SDK
 
-在源码目录执行 `npm run dist -- /absolute/new-directory` 可在新目录内生成两个本地归档。已安装完整包时用下面的导入路径。只需要微信模块加载或单次发行调用时，可单独安装 `lightfold-interop-0.43.0.tgz` 并从 `lightfold-interop` 导入同名函数。它与 CLI 使用同一份代码，不含命令、安装脚本或第三方依赖。宿主仍需安装官方 SDK。要调用文件预检等命令，另需可访问完整 CLI。
+在源码目录执行 `npm run dist -- /absolute/new-directory` 可在新目录内生成两个本地归档。已安装完整包时用下面的导入路径。只需要微信模块加载或单次发行调用时，可单独安装 `lightfold-interop-0.44.0.tgz` 并从 `lightfold-interop` 导入同名函数。它与 CLI 使用同一份代码，不含命令、安装脚本或第三方依赖。宿主仍需安装官方 SDK。要调用文件预检等命令，另需可访问完整 CLI。
 
 已有 Node.js 服务可以直接复用模块加载和导出校验。传入宿主自身的依赖解析函数，保持 CJS 与 ESM 的查找位置一致。仅加载可信的官方依赖，无需全局 CLI。Lightfold 不代管私钥，不创建项目，也不会在此调用预览或上传。
 

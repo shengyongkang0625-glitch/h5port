@@ -1,3 +1,15 @@
+# 0.42.0 → 0.43.0
+
+新增 `taptap.cli.check-h5-package`，可通过 `inspect-artifact taptap` 检查现有 ZIP。旧目录 876 项的执行权限不变。缓存契约的调用方须刷新 `schema --plannable --json` 返回的 21 个摘要。其余 530 项可调用方法的摘要不变。
+
+预演增加 `requiredOutput`。微信 CI 预演现在也会拒绝相对的工程路径和二维码目的路径。小站两条打包命令传 `out` 时，成功响应必须有本机文件证据。已识别的 CLI 方法在参数或确认检查失败时可返回 `rejected`。解析失败仍可能没有回执。[调用约定](write-dispatch.md)
+
+## 0.43 upgrade notes
+
+The new `taptap.cli.check-h5-package` preflight is available through `inspect-artifact taptap`. All 876 previous entries retain their permissions. Refresh the 21 digests returned by `schema --plannable --json`. The other 530 callable digests are unchanged.
+
+Plans include `requiredOutput`. WeChat CI plans now reject relative project and QR output paths. Both Douyin Site pack calls verify an explicit `out` on disk. The CLI can return `rejected` for invalid method arguments or missing confirmation. Parsing errors can still lack a receipt. [Dispatch contract](write-dispatch.md#english)
+
 # 0.41.0 → 0.42.0
 
 551 项可调用方法的契约摘要与权限保持不变。325 项不可调用的方法在列表中增加 `reason`。若按 `blocker` 筛选，请刷新目录。新增 `merchant` 和 `platform`，TapTap 内购移出 `payment`，B 站制码移到 `contract`。`--added` 仍只统计新增调用，本版没有新增调用。详见[目录](catalog.md#新增写入)。

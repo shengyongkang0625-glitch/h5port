@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fromTap } from '../lib/dynamic/tap.mjs'
 import policy from '../lib/dynamic/tap-reads.json' with { type: 'json' }
-const reads = Object.keys(policy)
+const reads = Object.keys(policy).filter((key) => !policy[key].preflight)
 
 const int64 = { type: 'integer', format: 'int64', minimum: 1 }
 const decimal = { type: 'string', pattern: '^[1-9][0-9]*$' }
@@ -136,7 +136,7 @@ test('TapTap 执行清单逐项选择，排除密钥、个人资料、敏感链�
     assert.ok(!reads.includes(name), name)
 })
 
-test('TapTap 1.0.133 has 94 reads and shares 93 reads and six release calls and 109 mapped writes with the embedded catalog', async () => {
+test('TapTap 1.0.133 has 94 reads and shares 93 reads, a ZIP check and six release calls and 109 mapped writes with the embedded catalog', async () => {
   const { snapshot, entries } = await import('../lib/dynamic/catalog.mjs')
   const { readFileSync } = await import('node:fs')
   const { gunzipSync } = await import('node:zlib')
@@ -152,7 +152,8 @@ test('TapTap 1.0.133 has 94 reads and shares 93 reads and six release calls and 
   const shared = current.filter((m) => m.name !== 'taptap.app.list-packages-v2' &&
     (!m.mappedWrite || availableNames.has(m.name)))
   assert.equal(current.filter((m) => m.mappedWrite).length, 136)
-  assert.equal(shared.length, 208)
+  assert.deepEqual(shared.filter((m) => m.risk === 'preflight').map((m) => m.name), ['taptap.cli.check-h5-package'])
+  assert.equal(shared.length, 209)
   assert.deepEqual(digests(available(old)), digests(shared))
   for (const [key, field] of [
     ['activity.detail', 'registration_questions'],

@@ -580,3 +580,81 @@ test('TapTap checks the returned catalog against the native lookup, including le
   for (const drift of [{ ...meta, source_version: method.version }, { ...meta, digest: 'changed' }, null])
     assert.throws(() => decode(drift), { code: 'OUTCOME_UNKNOWN' })
 })
+
+test('single-operation CLI plans expose actual output requirements and pre-dispatch rejections', async (t) => {
+  const { game, call } = offline(t)
+  for (const [name, input, required] of [
+    ['toutiao.ide.create-preview-qrcode', { path: game }, ['link']],
+    ['toutiao.ide.upload', { path: game, channel: 'test', 'app-version': '1.0.1' }, ['link']],
+    ['toutiao.ide.preview', { 'window-id': 'w' }, ['debugQrCodeSchema']],
+    ['taptap.cli.upload-h5-package', { developer_id: 1, app_id: 2, file: 'missing.zip' }, ['h5PackageId', 'h5VersionId']],
+    ['taptap.cli.upload-mini-app-package', { developer_id: 1, app_id: 2, file: 'missing.zip' },
+      ['miniAppArtifactId', 'taskId', 'phase', 'parseStatus']],
+  ]) {
+    const m = await catalog(name)
+    assert.deepEqual(m.output.required, required)
+    assert.deepEqual(call(name, input, ['--dry-run']).requiredOutput, required)
+    if (m.input.properties.path) assert.equal(m.input.properties.path.absolutePath, true)
+  }
+  for (const name of ['bilibili.toy.create', 'bilibili.toy.update']) {
+    const m = await catalog(name)
+    const input = name.endsWith('update') ? { id: '10', path: './dist' } : { path: './dist' }
+    assert.deepEqual(m.output.anyOf.map((s) => s.required), [['preview_url'], ['id', 'status']])
+    for (const yes of [false, undefined, true]) {
+      const plan = call(name, { ...input, yes }, ['--dry-run'])
+      assert.deepEqual(plan.requiredOutput, yes ? ['id', 'status'] : ['preview_url'])
+    }
+    const denied = call(name, { ...input, yes: true }, ['--execute'])
+    assert.equal(denied.code, 'CONFIRM_SUBMIT_REQUIRED')
+    assert.equal(denied.receipt.state, 'rejected')
+    assert.equal(denied.receipt.contractSha256, m.contractSha256)
+  }
+  for (const input of [{}, { path: 'relative' }]) {
+    const out = call('toutiao.ide.create-preview-qrcode', input, ['--dry-run'])
+    assert.equal(out.code, 'INVALID_ARGUMENT')
+    assert.equal(out.receipt.state, 'rejected')
+  }
+})
+
+test('explicit bridge pack destinations are checked on disk even with native ok=true', async (t) => {
+  const { archive, hash } = await import('../lib/core.mjs')
+  const { version, methods } = snapshot('douyin')
+  const { script, game, dir, call } = offline(t)
+  const commands = methods.filter((m) => ['pack', 'pack-pc'].includes(m.path[0])).map((m) => ({
+    path: m.path, help: m.description, writes: false,
+    args: [{ name: 'dir', optional: true, help: m.input.properties.dir.description }],
+    flags: Object.keys(m.binding.flags).map((name) => {
+      const r = m.input.properties[name]
+      return { name: '--' + name, type: r.type === 'boolean' ? 'bool' : r.type, choices: r.enum, default: r.default, help: r.description }
+    }),
+  }))
+  const zip = archive(new Map([['index.html', 'ok']]))
+  script('douyin-interact-bridge-cli', `
+    const fs = require('node:fs'), argv = process.argv.slice(2)
+    if (argv[0] === '--help-json') console.log(JSON.stringify(${JSON.stringify({version, commands})}))
+    else {
+      const out = argv[argv.indexOf('--out')+1]
+      if (out.endsWith('empty.zip')) fs.writeFileSync(out, '')
+      if (out.endsWith('wrong.zip')) fs.writeFileSync(out, 'wrong')
+      if (out.endsWith('link.zip')) fs.symlinkSync(__filename, out)
+      if (out.endsWith('ok.zip')) fs.writeFileSync(out, Buffer.from('${zip.toString('base64')}', 'base64'))
+      console.log(JSON.stringify({ok:true, artifact: 'untrusted'}))
+    }
+  `)
+  for (const action of ['pack', 'pack-pc']) {
+    const name = 'douyin.bridge.' + action
+    const input = (kind) => ({ dir: game, out: path.join(dir, action + '-' + kind + '.zip') })
+    assert.deepEqual(call(name, { dir: game }, ['--dry-run']).requiredOutput, [])
+    assert.deepEqual(call(name, input('ok'), ['--dry-run']).requiredOutput, ['artifact'])
+    for (const kind of ['missing', 'empty', 'link', 'wrong']) {
+      const out = call(name, input(kind), ['--execute'])
+      assert.equal(out.code, 'OUTCOME_UNKNOWN', JSON.stringify(out))
+      assert.equal(out.receipt.state, 'unknown')
+      assert.equal(out.receipt.automaticRetry, false)
+    }
+    const done = call(name, input('ok'), ['--execute'])
+    assert.deepEqual(done.data, { artifact: { bytes: zip.length, sha256: hash(zip) } })
+    assert.equal(done.receipt.state, 'dispatched')
+    assert.equal(call(name, input('ok'), ['--execute']).receipt.state, 'rejected')
+  }
+})

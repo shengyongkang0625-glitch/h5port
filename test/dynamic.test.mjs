@@ -48,17 +48,17 @@ test('Official catalogs are discoverable offline and retain the 15 existing alia
   assert.equal(root.queries.length, 15)
   assert.deepEqual(
     root.providers.map((p) => p.total),
-    [339, 29, 28, 45, 3, 60, 34, 39, 25, 9, 7, 154, 41, 1, 7, 2, 7, 36, 8, 2],
+    [340, 29, 28, 45, 3, 60, 34, 39, 25, 9, 7, 154, 41, 1, 7, 2, 7, 36, 8, 2],
   )
   assert.ok(root.providers.every((p) => /^[0-9a-f]{64}$/.test(p.catalogSha256)))
   assert.ok(run(['schema', 'bilibili.toy.create']).reason)
   const all = await catalog()
-  assert.equal(new Set(all.items.map((m) => m.name)).size, 876)
+  assert.equal(new Set(all.items.map((m) => m.name)).size, 877)
   const reads = await catalog('', { callable: true })
-  assert.equal(reads.total, 551)
+  assert.equal(reads.total, 552)
   assert.deepEqual(
     reads.providers.map((p) => p.callable),
-    [236, 20, 13, 18, 3, 31, 27, 6, 8, 2, 0, 136, 20, 0, 5, 0, 3, 21, 2, 0],
+    [237, 20, 13, 18, 3, 31, 27, 6, 8, 2, 0, 136, 20, 0, 5, 0, 3, 21, 2, 0],
   )
   assert.ok(
     run(['schema', 'bilibili', '--search', '广场']).items.some(

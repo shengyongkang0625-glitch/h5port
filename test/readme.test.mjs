@@ -28,6 +28,8 @@ test('中英文 README 提供有效的接口查询、构建、预检和发布计
     assert.match(guide, /^# Lightfold\s/)
     assert.ok(guide.includes('](docs/channels.md)'))
     assert.ok(guide.includes('](docs/migration.md)'))
+    assert.match(guide, /^lightfold inspect-artifact taptap --file \/absolute\/game\.zip --json$/m)
+    assert.ok(guide.includes('requiredOutput'))
     assert.match(guide, /^lightfold schema taptap\.versions --json$/m)
     assert.match(guide, /^lightfold native taptap versions --dev-id DEV_ID --app-id APP_ID --json$/m)
     assert.match(guide, /^import \{ capabilities, schema, query \} from 'lightfold-cli'$/m)

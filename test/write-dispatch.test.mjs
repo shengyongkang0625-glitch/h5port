@@ -63,6 +63,8 @@ test('CLI discovery and dry runs expose only reviewed host contracts, never a ru
     const dry = await invoke(name, { input, dryRun: true })
     assert.equal(dry.receipt.contractSha256, item.contractSha256)
     assert.equal(dry.executed, false)
+    assert.equal(m.cli.receipt.planRequiredOutputPath, 'requiredOutput')
+    for (const key of dry.requiredOutput) assert.ok(m.output.properties[key], name)
     assert.equal(dry.receipt.state, 'planned')
     assert.equal(dry.maySubmit, prepareWrite(name, input).maySubmit)
     assert.doesNotMatch(JSON.stringify(dry), /private fixture|--yes|"argv":/)

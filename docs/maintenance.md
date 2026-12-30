@@ -1,3 +1,16 @@
+# 0.43 已有 ZIP 和回执对照
+
+三名独立 Agent 使用下方同一组本地副本。两款 OpenGame 游戏原样导出的包均通过 TapTap 官方 CLI 2026.12.25 的禁网结构检查。EasyGame 的 demo-h5 返回 ready，却将 index.html 放在 ZIP 根目录。两条接入路径都拒绝了这个包。另一个合规 ZIP 单独通过了 EasyGame 侧的预检函数。原游戏、打包规则和上游仓库均未修改。
+
+| 同一位置增加 TapTap ZIP 预检 | 直连官方 CLI | Lightfold |
+|---|---:|---:|
+| OpenGame | +20 行 | +19 行 |
+| EasyGame | +27 行 | +26 行 |
+
+两边均删除 0 行。按补丁新增物理行计，含空行，不含验证脚本。宿主保留已有校验和错误处理。直连需处理官方占位 ID、相对路径和文件复读，Lightfold 需要额外安装。仅差 2 行，无法证明节省了维护工时。
+
+抖音 IDE 与 Toy 发行入口沿用 0.36 的对照。系统禁网下，直连替身、0.42 和 0.43 各通过 60 例。两个调用方的适配文件从 0.42 升级到 0.43 改动 0 行，仍共 114 行。82 个 CLI 探针中，14 个参数或确认错误新增拒绝回执，8 个解析错误仍无回执。未测真实上传、审核或收益。
+
 # 0.36 接入成本对照
 
 三个独立开发者角色分别实现原生 CLI 调用、Lightfold CLI 调用和两边共用的应用入口。测试使用 OpenGame `8b497f8` 的本地部分副本及 EasyGame `1eb2d34` 的脚本。输入是已准备的项目目录，未计入游戏移植、界面、安装授权、平台审核和线上故障处理。使用 macOS 禁网环境，调用真实项目入口和 Lightfold CLI，官方工具写入由替身接收。
@@ -25,6 +38,16 @@
 保留原有两种密钥输入后，接入代码从 160 行增至 193 行，官方 SDK 仍需安装。模拟 SDK 参数改名时，直接使用 SDK 的项目改 1 行，Lightfold 调用方改 0 行，工具侧改 4 个文件共 8 行。已有单平台 SDK 集成未体现总成本优势，且功能尚未完全对齐。此样本单列，不与上面的新增入口合计。
 
 ## English
+
+### 0.43 checks on existing ZIP files
+
+Three independent agents tested local copies of OpenGame `8b497f8` and EasyGame `1eb2d34`. The native TapTap 2026.12.25 parser ran with networking denied. Both OpenGame ZIPs passed. EasyGame marked its demo ready with index.html directly at the root. Both routes rejected it. A separate conforming ZIP passed the EasyGame check function. The original packaging rules stayed unchanged.
+
+Adding the check took 20 native lines versus 19 with Lightfold in OpenGame, and 27 versus 26 in EasyGame, including blank lines and excluding tests. Neither route removed existing code. Lightfold handles the native placeholder IDs, working directory and hashing, with one extra tool to install. Two lines give little evidence about maintenance time.
+
+The original 114 adapter lines for Douyin IDE and Toy needed no edits from 0.42 to 0.43. Each route passed the same 60 offline cases using test doubles. Among 82 CLI probes, 14 more errors had rejection receipts. Eight parsing errors still had none. This comparison measures neither live publishing nor revenue.
+
+### 0.36 baseline
 
 Two offline application integrations added 270 net lines with direct native tools and 237 with Lightfold. This includes common input and consent checks. OpenGame added Douyin mini game preview and test upload plus Toy create and update. EasyGame added the two Douyin operations. Tests used prepared projects and offline substitutes. No server acceptance was tested.
 

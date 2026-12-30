@@ -4,11 +4,11 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.42.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+开放本机试用。商业游戏随包分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/647375f8d388e53f7bbd1bf50b756a3be8e602af.tar.gz
-~~~
+**0.43.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+
+[查看固定版本的安装命令](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)
 
 安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
 
@@ -22,9 +22,21 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期版本为 `0.42.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+预期版本为 `0.43.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
 
 **已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
+
+### 0.43 · 上传前检查已有的 TapTap 包
+
+已有游戏 ZIP 时，替换下面的绝对路径即可。需要 PATH 中的 `taptap-cli` 2026.12.25 和可用的系统禁网隔离，无需登录或初始化项目。
+
+~~~sh
+lightfold inspect-artifact taptap --file /absolute/game.zip --json
+~~~
+
+成功时核对 `receipt.state` 为 `completed`，从 `data` 读取 `entrypoint`、`bytes` 和 `sha256`。检查范围是 `zip-structure-only`。例如，根目录直接放 `index.html` 会返回 `providerCode: INVALID_ARCHIVE_ROOT`，官方要求 `<folder>/index.html`。文件保持原样。[隔离方式与边界](docs/integration.md)
+
+要预先知道调用成功后哪些字段一定存在，查看上面 Toy 预演的 `requiredOutput`。默认预览需要 `preview_url`，改为 `yes:true` 时需要 `id` 和 `status`，实际送审仍需单独授权。21 项发行和构建方法已更新契约摘要。[迁移说明](docs/migration.md) · [OpenGame 与 EasyGame 对照](docs/maintenance.md)
 
 ### 从源码运行（可选）
 
@@ -38,9 +50,9 @@ npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 
 ## 发现和调用官方接口
 
-[目录](docs/catalog.md)收录 20 个来源的 876 项定义，含 222 项索引、103 项仅提供输入输出定义、**551 项可调用**。可调用项包括 280 项读取、9 项预检、262 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
+[目录](docs/catalog.md)收录 20 个来源的 877 项定义，含 222 项索引、103 项仅提供输入输出定义、**552 项可调用**。可调用项包括 280 项读取、10 项预检、262 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
 
-### 0.42 · 遇到禁用接口时怎么办
+### 遇到禁用接口时怎么办
 
 Lightfold 提供官方方法的发现、参数校验、单次调用和回执。**调用方选择目标、取得授权、安排步骤并核对结果。** 账号管理员处理登录、签署和权限。游戏后端保管凭据，处理玩家会话、支付与发货。
 
@@ -52,7 +64,7 @@ lightfold schema taptap.game-service.iap.create-product --json
 lightfold schema --risk unknown --json
 ~~~
 
-先看 `status` 和 `callable`。325 项不可调用的方法在列表里直接显示 `reason`。其中 185 项禁用写入还会给出 `blocker`。本版保留所有调用权限和契约，没有新增写入。
+先看 `status` 和 `callable`。325 项不可调用的方法在列表里直接显示 `reason`。其中 185 项禁用写入还会给出 `blocker`。
 
 - `platform` 表示当前地区或平台未开放。`contract` 表示请求方式或字段仍待核实。
 - TapTap 内购的 11 项商户操作与 2 项沙盒名单变更已分开。创建商品草稿不扣款，但分类查询和商品 ID 回执仍有缺口。已有商品 ID 可另查 `taptap.game-service.iap.get-product-draft`。
@@ -150,7 +162,7 @@ lightfold api taptap.package-management.create-h5-package-version --input '{"dev
 
 ### 第三方工具如何接入
 
-先安装[对应官方工具](docs/catalog.md)，再选一条命令预检 ZIP。缺工具会返回 `MISSING_TOOL`。Lightfold 仅选择本地检查，核对回执、文件大小与 SHA-256。233 检查 ZIP 结构，小红书检查文件。B 站 Toy 没有对应的 ZIP 预检。
+先安装[对应官方工具](docs/catalog.md)，再选一条命令预检 ZIP。缺工具会返回 `MISSING_TOOL`。Lightfold 仅选择本地检查，核对回执、文件大小与 SHA-256。TapTap 和 233 检查 ZIP 结构，小红书检查文件。B 站 Toy 没有对应的 ZIP 预检。
 
 ~~~sh
 lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json

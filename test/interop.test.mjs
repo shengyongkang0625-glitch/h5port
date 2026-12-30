@@ -16,6 +16,7 @@ import {
 
 test('artifact discovery selects a single local, project-free, non-mutating method', async () => {
   for (const [provider, name] of [
+    ['taptap', 'taptap.cli.check-h5-package'],
     ['xhs', 'xiaohongshu.minitool.upload-check'],
     ['233', 'leyuan.cli.bundle-check'],
     ['leyuan.cli', 'leyuan.cli.bundle-check'],
@@ -25,7 +26,7 @@ test('artifact discovery selects a single local, project-free, non-mutating meth
     assert.equal(spec.auth.mode, 'local')
     assert.equal(spec.effect, 'preflight')
   }
-  for (const provider of ['bilibili.toy', 'taptap', 'douyin.bridge', 'xiaohongshu.xmc'])
+  for (const provider of ['bilibili.toy', 'douyin.bridge', 'xiaohongshu.xmc'])
     await assert.rejects(artifactMethod(provider), { code: 'UNSUPPORTED_ARTIFACT' })
   await assert.rejects(artifactMethod('xhs', 'jpg'), { code: 'UNSUPPORTED_ARTIFACT' })
   for (const options of [{ execute: true }, { root: '.' }, null, []]) {
@@ -185,3 +186,58 @@ test('CI loader preserves SDK ownership, error classification and import fallbac
   const spec = await catalog('wechat.ci.get-compiled-result')
   assert.equal(spec.output.properties.excludedExtensions.additionalProperties.type, 'integer')
 })
+
+test('TapTap ZIP plans inspect parameters only and cannot dispatch an upload', async (t) => {
+  const { invoke } = await import('../lib/api.mjs')
+  const m = await artifactMethod('taptap')
+  assert.equal(m.accepts.maxBytes, 300 * 1024 ** 2)
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-archive-'))
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }))
+  const file = path.join(folder, 'missing.zip')
+  const plan = await invoke(m.name, { input: { file }, dryRun: true })
+  assert.equal(plan.executed, false)
+  assert.equal(plan.receipt.state, 'planned')
+  assert.equal(plan.argv, undefined)
+  for (const o of [{ execute: true }, { root: folder }, { input: { file, app_id: 1 } },
+    { input: { file: 'game.zip' } }, { input: { file: file + '.html' } }])
+    await assert.rejects(invoke(m.name, { input: { file }, ...o }), { code: 'INVALID_ARGUMENT' })
+  await assert.rejects(inspectArtifact('taptap', file),
+    (e) => e.code === 'INVALID_ARGUMENT' && e.receipt?.state === 'rejected')
+})
+
+test('TapTap preflight requires offline native evidence and projects only archive fields', async () => {
+  const { archiveReport } = await import('../lib/dynamic/tap-archive.mjs')
+  const a = { entry_count: 2, top_level_entries: ['小岛'], entrypoint: '小岛/index.html', violations: [],
+    warnings: [{ code: 'hidden_entry', entry: 'private', message: 'sensitive' }] }
+  const data = { operation: 'upload-h5-package', status: 'preview', filePath: 'package.zip',
+    networkRequests: 0, archive_preflight: a, appId: 1 }
+  const raw = { ok: true, dry_run: true, data }
+  assert.deepEqual(archiveReport(raw), { scope: 'zip-structure-only', entryCount: 2, entrypoint: a.entrypoint,
+    violations: [], warnings: [{ code: 'hidden_entry' }], networkRequests: 0 })
+  for (const patch of [{ ok: false }, { dry_run: false }, { error: {} },
+    ...[{ networkRequests: 1 }, { operation: 'other' }, { status: 'completed' }, { filePath: 'other' },
+      ...[{ violations: ['unsafe'] }, { entry_count: 0 }, { entrypoint: 'index.html' }, { failure: 'bad' },
+        { top_level_entries: ['..'], entrypoint: '../index.html' }, { warnings: [{}] }]
+        .map((v) => ({ archive_preflight: { ...a, ...v } }))].map((v) => ({ data: { ...data, ...v } }))])
+    assert.throws(() => archiveReport({ ...raw, ...patch }), { code: 'INVALID_RESPONSE' })
+})
+
+test('Installed TapTap CLI checks ZIP structure in a network-denied process',
+  { skip: !process.env.LIGHTFOLD_TEST_TAP_ARCHIVE }, async (t) => {
+    const { archive, hash } = await import('../lib/core.mjs')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-native-'))
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    const file = path.join(dir, '原始 H5.zip')
+    const game = new Map([['index.html', '<p>test</p>']])
+    fs.writeFileSync(file, archive(game))
+    await assert.rejects(inspectArtifact('taptap', file), (e) =>
+      e.providerCode === 'INVALID_ARCHIVE_ROOT' && e.receipt?.state === 'rejected')
+    const bytes = archive(game, 'game/')
+    fs.writeFileSync(file, bytes)
+    const result = await inspectArtifact('taptap', file)
+    assert.equal(result.data.entrypoint, 'game/index.html')
+    assert.equal(result.data.networkRequests, 0)
+    assert.equal(result.receipt.sha256, hash(bytes))
+    assert.equal(result.receipt.bytes, bytes.length)
+    assert.deepEqual(fs.readdirSync(dir), [path.basename(file)])
+  })

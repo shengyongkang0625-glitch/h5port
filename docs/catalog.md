@@ -1,10 +1,10 @@
-# Lightfold 0.42.0 · 官方接口目录
+# Lightfold 0.43.0 · 官方接口目录
 
 `schema` 查目录、参数和调用限制。`api` 只接受已登记的完整方法名。显式执行涵盖[新增写入](#新增写入)、[发行与构建](write-dispatch.md)及[小红书小工具上传与手机预览](#上传与手机预览)。账号操作复用官方工具已有的本机身份。Lightfold 不会自动登录、打开授权网页或更新工具。
 
 | 平台 | 官方目录来源 | 版本 | 收录 | 允许调用 |
 |---|---|---|---:|---:|
-| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.133，取自 CLI 2026.12.25 | 339 | 236 |
+| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.133，取自 CLI 2026.12.25 | 340 | 237 |
 | B 站 Toy | [toy --help-json](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | v0.9.2 | 29 | 20 |
 | 抖音互动小站 | [douyin-interact-bridge-cli --help-json](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md) | 1.3.1 | 28 | 13 |
 | 微信助手 `wechat.helper` | [minigame-helper](https://gamemp.weixin.qq.com/doc/minigame-helper/guide/skillhub-install.html) 及 [Skill 契约](https://api.skillhub.cn/api/v1/skills/weixin-minigame-helper/file?path=references/onboarding/references/api-reference.md&version=1.0.8) | 0.1.57 | 45 | 18 |
@@ -27,7 +27,7 @@
 
 用 `schema --plannable` 筛选 [21 个可在 CLI 直接调用的发行与构建动作](write-dispatch.md)。这 21 项已计入下列总数。
 
-按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、876 条记录，551 项可调用，其中 280 项读取、9 项预检、262 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
+按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、877 条记录，552 项可调用，其中 280 项读取、10 项预检、262 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
 
 工具需安装在受信任的工程外目录。目录本身不授予平台权限。用 `providers[].prefix` 区分同渠道的不同来源。
 
@@ -96,7 +96,7 @@ lightfold schema --added 0.37 --installed --json
 |---|---:|---|
 | `index` | 222 | 搜索原生命令，输入或输出定义不完整 |
 | `schema` | 103 | 查看已声明的输入和输出，读取 `status` 和详情的 `reason` 了解限制 |
-| `callable` | 551 | 先核对入参、权限和目标，调用 `api --dry-run` |
+| `callable` | 552 | 先核对入参、权限和目标，调用 `api --dry-run` |
 
 - `discovered` 表示已收录。`schemaComplete` 表示两侧都有定义，字段覆盖范围见 `outputCoverage`。`transportSupported` 指该方法已有获准使用的执行路径。`authorization` 是凭据方式，不表明当前账号获权。
 - `verification` 区分随包快照 `offline`、文档 `documented` 和本机核对 `tool-checked`。实际调用要另看回执、目标与返回字段。`--added` 只跟踪从 0.37 开始标记的新增开放项，支持按 `主版.次版` 筛选。
@@ -114,7 +114,7 @@ lightfold schema --added 0.37 --installed --json
 
 ## TapTap
 
-先运行 `lightfold schema taptap --installed --callable --json`。TapTap CLI 的版本号与它提供的接口目录版本号各自独立。随包目录 1.0.133 有 94 项读取。已核验的 1.0.128 有 93 项读取，缺少 `app.list-packages-v2`。两版分别支持 136 和 109 项映射写入，另各有 6 项[显式发行调用](write-dispatch.md)。
+先运行 `lightfold schema taptap --installed --callable --json`。TapTap CLI 的版本号与它提供的接口目录版本号各自独立。随包目录 1.0.133 有 94 项读取。已核验的 1.0.128 有 93 项读取，缺少 `app.list-packages-v2`。两版分别支持 136 和 109 项映射写入，两版可用同一条 H5 ZIP 禁网预检，另各有 6 项[显式发行调用](write-dispatch.md)。
 
 下列方法均以 `taptap.` 开头。两版的入参和授权要求一致。缺失的可选字段应保留为缺失。
 
@@ -133,7 +133,7 @@ lightfold schema --added 0.37 --installed --json
 
 ## 第三方调用
 
-[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 339 项含 335 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 551 条可调用方法，82 条沿用原生输出定义，325 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
+[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 340 项含 335 个生成接口、3 条原生快捷命令、1 条隔离执行的 H5 ZIP 预检及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 552 条可调用方法，82 条沿用原生输出定义，326 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
 
 ## 从目录到调用
 
@@ -357,14 +357,14 @@ Inspect `steps` before dispatch. If reported, `receipt.completedSteps` includes 
 
 ### Catalog and reads
 
-Use `lightfold schema --stage all --json` for all 876 entries. `index` (222) lacks a complete pair of schemas. `schema` (103) describes both sides but has no approved binding. `callable` (551) comprises 280 reads, nine preflights and 262 explicit operations. Of the remaining 325 methods, 185 have writes disabled, 86 are restricted and 54 are unsupported. Inspect `status` and `reason` for the exact method. `--plannable` covers 21 release/build operations. The two MiniTool writes use their own native project checks.
+Use `lightfold schema --stage all --json` for all 877 entries. `index` (222) lacks a complete pair of schemas. `schema` (103) describes both sides but has no approved binding. `callable` (552) comprises 280 reads, ten preflights and 262 explicit operations. Of the remaining 325 methods, 185 have writes disabled, 86 are restricted and 54 are unsupported. Inspect `status` and `reason` for the exact method. `--plannable` covers 21 release/build operations. The two MiniTool writes use their own native project checks.
 
 The top-level `summary` and each provider’s `matched` and `matchedSummary` reflect the filters. Provider `total` and `summary` cover the entire selected prefix. `authorization` describes the credential mechanism. `verification` identifies a bundled definition (`offline`), a document (`documented`) or a local tool check (`tool-checked`). None verifies account access.
 
 Use `lightfold schema --added 0.37 --installed --json` to compare the 26 additions with the four relevant tools. All passed local catalog checks and offline tests. TapTap returned real results for package listing V2, mini game base config, service domains, roles and role permissions. The other six TapTap methods lacked suitable resources. Nine Poki reads, four Toy reads and two Douyin site comparisons lacked authenticated sessions. No live writes ran. Toy uses `--peek`. Douyin requires relative, non-linked JSON reports up to 8 MiB each under `--root`. Results are restricted to the fields in `output`.
 
 
-TapTap CLI and catalog versions can differ. Run `lightfold schema taptap --installed --callable --json`. Catalog 1.0.133 has 94 reads. Version 1.0.128 has 93 and lacks `app.list-packages-v2`. They support 136 and 109 mapped writes respectively, plus six explicit release operations. Plans use the bundled 1.0.133 contract. Older installations report `installedVersion` separately. Both normalized catalogs must match the reviewed digests for compatibility. Execution also checks native shortcut help, with and without the optional global `--profile` flag.
+TapTap CLI and catalog versions can differ. Run `lightfold schema taptap --installed --callable --json`. Catalog 1.0.133 has 94 reads. Version 1.0.128 has 93 and lacks `app.list-packages-v2`. They support 136 and 109 mapped writes respectively, plus one local ZIP preflight and six explicit release operations. Plans use the bundled 1.0.133 contract. Older installations report `installedVersion` separately. Both normalized catalogs must match the reviewed digests for compatibility. Execution also checks native shortcut help, with and without the optional global `--profile` flag.
 
 Set `TAPTAP_CLI_PROFILE` to select a profile for the TapTap CLI only. If the returned catalog version or digest conflicts with the pre-call check, the read fails or the write outcome becomes unknown. Check the platform before retrying.
 

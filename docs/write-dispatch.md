@@ -26,6 +26,14 @@ printf '%s' '{"id":"101","path":"./dist","yes":false}' | lightfold api bilibili.
 
 CLI 返回非零时先检查 `ok:false` 和 `code`。早期参数错误可能没有回执。即使 `providerExit:7` 也不能跳过成功和交接状态检查。程序不回显官方 stderr。若上层主动杀进程且没有 JSON，请按结果未知处理。在 Unix 上应通过独立进程组终止整棵进程树。
 
+## 如何读成功字段
+
+`input.properties.<字段>.absolutePath` 为 true 时传绝对路径。在 21 个方法的 CLI 计划中，`cli.receipt.planRequiredOutputPath` 指向 `requiredOutput`。它列出本次成功时 `data` 中必须存在的字段。空数组表示没有单个固定必填字段，仍须核对 `output.anyOf`、退出码和回执。Node 自定义宿主继续自行保管结果。
+
+- TapTap H5 上传要有 `h5PackageId` 和 `h5VersionId`。缺少可选 `artifactId` 时保持未知。小游戏解析要求 `miniAppArtifactId`、`taskId`、`phase=ready`、`parseStatus=success`。
+- 抖音 IDE 路径预览和上传要求 HTTPS `link`，窗口预览要求 `debugQrCodeSchema`。Toy 预览要求 `preview_url`，送审分支要求 `id` 和 `status`。更新参数的 ID 仍须用字符串。
+- 抖音小站 `pack` 和 `pack-pc` 传 `out` 时核对新文件、ZIP 文件头、大小及摘要，返回 `data.artifact.bytes` 和 `sha256`。这一步不解压或验证内容。未指定 `out` 时不猜测文件位置。
+
 ## 官方工具与必要输入
 
 | 目录前缀与基线 | 方法和边界 |
@@ -57,6 +65,8 @@ TapTap 快捷命令和生成接口返回的字段不同。缺少必要标识、�
 ## English
 
 Use `lightfold schema --plannable --json` to discover 21 operations. Inspect the full method name to get its input, required tools, confirmation conditions and output fields. Install the official tools outside the project. Pipe a single JSON object via `--input -` as shown above. A dry run checks parameters offline. It does not inspect the files or authenticate.
+
+For each of the 21 CLI plans, read `requiredOutput` at the path named by `cli.receipt.planRequiredOutputPath`. These fields must be present under `data` after a successful CLI dispatch. An empty list can still have alternatives under `output.anyOf`. Respect `absolutePath` on input fields. Toy preview needs `preview_url`, submission needs `id` and `status`. The Douyin IDE path calls require an HTTPS `link` and the window call needs `debugQrCodeSchema`. TapTap H5 requires both `h5PackageId` and `h5VersionId`. Treat an omitted `artifactId` as unknown. For Douyin Site `pack` and `pack-pc`, specifying `out` requires a new regular file with a ZIP header. Read `bytes` and `sha256` from `data.artifact`. Contents are not inspected. No file location is inferred if `out` is omitted.
 
 After checking the target, artifact, version and schedule, replace `--dry-run` with `--execute` for one authorized action. When `maySubmit` is true, obtain independent review authorization and add `--confirm-submit`. Toy previews by default in JSON mode. Douyin Site mobile uploads can submit directly. Its publish command hands control to the user. Douyin mini game IDE uploads test builds and previews them. Review remains in the console.
 

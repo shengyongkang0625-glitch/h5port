@@ -45,6 +45,7 @@
       "total"
     ]
   },
+  "cli check-h5-package": { "preflight": true, "added": "0.43" },
   "community-management list-community-group-labels": {},
   "community-management search-community-forums": {
     "exactlyOne": [

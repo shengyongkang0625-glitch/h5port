@@ -5,10 +5,10 @@ import { catalog } from '../lib/api.mjs'
 test('stage partitions all source entries and never grants permission to execute', async () => {
   const all = await catalog()
   assert.equal(all.providers.length, 20)
-  assert.equal(all.total, 876)
-  assert.deepEqual(all.summary.stages, { index: 222, schema: 103, callable: 551 })
+  assert.equal(all.total, 877)
+  assert.deepEqual(all.summary.stages, { index: 222, schema: 103, callable: 552 })
   assert.deepEqual(all.summary.statuses, {
-    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 9, EXECUTE_REQUIRED: 262,
+    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 10, EXECUTE_REQUIRED: 262,
     RESTRICTED: 86, WRITE_DISABLED: 185, UNSUPPORTED_METHOD: 54,
   })
   const names = new Set()

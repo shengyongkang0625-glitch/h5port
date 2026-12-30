@@ -45,12 +45,12 @@ test('catalog summaries, response contracts and field references agree', async (
       assert.notEqual(ref.path, 'data.previewAppId')
     }
   }
-  assert.deepEqual(coverage, { native: 82, projected: 325, open: 144 })
+  assert.deepEqual(coverage, { native: 82, projected: 326, open: 144 })
 })
 
 test('ZIP callers can discover parameters and identify plans without authorizing a call', async () => {
   const { items } = await catalog('', { search: 'h5-zip', risk: 'preflight', callable: true })
-  assert.deepEqual(items.map((m) => m.accepts.field).sort(), ['file', 'zip'])
+  assert.deepEqual(items.map((m) => m.accepts.field).sort(), ['file', 'file', 'zip'])
   for (const m of items) {
     assert.equal(m.effect, 'preflight')
     assert.equal(m.accepts.absolutePath, true)

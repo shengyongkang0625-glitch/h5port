@@ -4,11 +4,11 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.42.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+Available for local evaluation. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/647375f8d388e53f7bbd1bf50b756a3be8e602af.tar.gz
-~~~
+**0.43.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+
+[Install the pinned snapshot](https://github.com/shengyongkang0625-glitch/lightfold/blob/main/README.en.md#lightfold)
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 
@@ -22,9 +22,21 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Expect `0.42.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect `0.43.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
+
+### 0.43 · Check an existing TapTap ZIP before upload
+
+Replace the absolute path below. The check requires `taptap-cli` 2026.12.25 on PATH and OS network isolation. It works without a project or login.
+
+~~~sh
+lightfold inspect-artifact taptap --file /absolute/game.zip --json
+~~~
+
+Look for `receipt.state` equal to `completed` and read `entrypoint`, `bytes` and `sha256` from `data`. The scope is `zip-structure-only`. An `index.html` at the ZIP root returns `providerCode: INVALID_ARCHIVE_ROOT`. TapTap expects `<folder>/index.html`. The original ZIP stays untouched. [Isolation and limits](docs/integration.md#english)
+
+Read `requiredOutput` in the Toy plan above to see which fields a successful call guarantees. A preview requires `preview_url`. With `yes:true`, the plan requires `id` and `status`. Actual submission needs separate approval. Refresh the contract digests for 21 release and build methods. [Migration](docs/migration.md) · [OpenGame and EasyGame comparison](docs/maintenance.md#english)
 
 ### Run from a checkout (optional)
 
@@ -38,9 +50,9 @@ Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ig
 
 ## Discover native APIs
 
-The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 222 index entries, 103 schema-only entries and **551 callable methods** across 280 reads, 9 preflights and 262 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
+The [catalog](docs/catalog.md#english) covers 877 definitions from 20 sources. It lists 222 index entries, 103 schema-only entries and **552 callable methods** across 280 reads, 10 preflights and 262 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
 
-### 0.42 · What to do when a method is disabled
+### What to do when a method is disabled
 
 Lightfold discovers native methods, checks arguments, dispatches one operation and returns a receipt. **The caller selects the target, obtains consent, sequences calls and checks outcomes.** Account owners handle sign-in, declarations and permissions. The game backend manages credentials, player sessions, payments and fulfillment.
 
@@ -52,7 +64,7 @@ lightfold schema taptap.game-service.iap.create-product --json
 lightfold schema --risk unknown --json
 ~~~
 
-Check `status` and `callable` first. All 325 unavailable entries include a `reason` in list results. The 185 disabled writes also have a `blocker`. This release preserves all execution permissions and callable contracts.
+Check `status` and `callable` first. All 325 unavailable entries include a `reason` in list results. The 185 disabled writes also have a `blocker`.
 
 - `platform` indicates a platform or regional limit. `contract` indicates an unresolved request format or field.
 - TapTap IAP separates 11 merchant operations from two sandbox roster changes. Creating a draft does not charge a player. Category lookup and reliable product ID validation are still missing. For a known ID, inspect `taptap.game-service.iap.get-product-draft`.
@@ -150,7 +162,7 @@ For offline WeChat compilation, Lightfold verifies the same SDK files whether it
 
 ### Third-party integration
 
-Install the relevant [official tool](docs/catalog.md) first, then choose one check. A missing tool returns `MISSING_TOOL`. Lightfold verifies the receipt, byte count and SHA-256. 233 checks ZIP structure, MiniTool checks the file. Toy has no ZIP check.
+Install the relevant [official tool](docs/catalog.md) first, then choose one check. A missing tool returns `MISSING_TOOL`. Lightfold verifies the receipt, byte count and SHA-256. TapTap and 233 check the ZIP layout. MiniTool checks the file. Toy has no ZIP check.
 
 ~~~sh
 lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json

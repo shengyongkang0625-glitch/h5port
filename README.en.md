@@ -6,9 +6,7 @@ Game platform adapters for Node.js and the CLI. Query authorized games by ID or 
 
 **0.36.1 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/77893e5a6f873ccb5159d9829f554783f33ef1db.tar.gz
-~~~
+Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
 
 ## First call
 
@@ -51,6 +49,8 @@ lightfold schema douyin --callable --json
 ~~~
 
 The Toy example plans a public plaza query. Before running the TapTap query, replace the sample IDs or remove both and pass `--root ./game-port` for a bound project. A newly built project without IDs returns `INVALID_TARGET`. `douyin.bridge` denotes interactive feed projects. Douyin mini-games keep their existing `toutiao` identifier.
+
+If you have TapTap CLI, run `lightfold schema taptap --installed --callable --json` to check local support. The reviewed 1.0.133 catalog supports 77 reads only. See [catalog compatibility](docs/catalog.md#english).
 
 ### Third-party integration
 

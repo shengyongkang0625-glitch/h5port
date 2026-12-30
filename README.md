@@ -6,9 +6,7 @@
 
 **0.36.1 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/77893e5a6f873ccb5159d9829f554783f33ef1db.tar.gz
-~~~
+从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
 
 ## 第一次调用
 
@@ -51,6 +49,8 @@ lightfold schema douyin --callable --json
 ~~~
 
 读取和预检省略 `--dry-run` 即执行。只查可调用的读取接口用 `schema --callable --risk read`。Toy 示例仅预演广场查询。TapTap 示例使用占位 ID。实际查询时替换为自己的 ID，或移除两个 ID 并加 `--root ./game-port` 使用已绑定工程。刚生成的工程没有绑定时会得到 `INVALID_TARGET`。抖音小站是 `douyin.bridge`，抖音小游戏仍走 `toutiao`。详见[接口目录与调用约定](docs/catalog.md)。
+
+已安装 TapTap CLI 时，运行 `lightfold schema taptap --installed --callable --json` 查看本机支持范围。已核验的 1.0.133 目录仅兼容 77 项读取。[查看版本边界](docs/catalog.md#taptap)。
 
 ### 第三方工具如何接入
 

@@ -31,6 +31,12 @@
 
 工具需安装在受信任的工程外目录。目录本身不授予平台权限。用 `providers[].prefix` 区分同渠道的不同来源。
 
+## TapTap
+
+先运行 `lightfold schema taptap --installed --callable --json`。CLI 自身的版本和它返回的接口目录版本是两个值。随包目录 1.0.128 提供 83 条读取和 6 条显式发行调用。对于已核验的 1.0.133，Lightfold 只复用定义完全一致的 76 项原生读取和单独检查帮助声明的 `overview`。变更的 6 项读取、未审核的新方法和所有写入均不在此次兼容范围。离线预演不检查已安装的版本。
+
+两份规范化目录都必须与 `tap-read-catalogs.json` 中的摘要匹配。兼容调用的 `version` 是随包契约版本，`installedVersion` 是本机实际目录版本。方法的 `contractSha256` 与预演和回执一致。若版本或摘要无法匹配，核对 `providers[].version` 和 `catalogSha256`，不要跳过验证。
+
 ## 第三方调用
 
 [最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 329 项含 325 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 286 条可调用方法，82 条沿用原生输出定义，60 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
@@ -223,6 +229,8 @@ TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snap
 小游戏工具按各自的官方契约、帮助或 SDK 指纹维护。用 `node scripts/snapshot.mjs toutiao.ide --check` 检查 IDE 目录，同一命令支持 `wechat.helper`、`wechat.ci`、`toutiao.dymg`、`bilibili.sgame`、`poki.cli`、`leyuan.cli`、`alipay.minidev`、`quickgame.qg`、`xiaohongshu.minitool` 和 `xiaohongshu.xmc`。只有 IDE 的文本帮助支持直接重建快照，固定版本的工具需要复核。微信助手的命令定义与读取许可分别存放在 `wx-helper.json` 和 `wx-helper-reads.json`。两端 HTTPS 定义在 `*-http.json`，可执行的请求还必须匹配 `http-reads.json` 的方法、固定路径与动作。调用方无法传入任意 URL、请求头或令牌。
 
 ## English
+
+The TapTap CLI version and API catalog version can differ. Check `lightfold schema taptap --installed --callable --json`. The bundled 1.0.128 catalog has 83 reads and six release operations. For the exact reviewed 1.0.133 catalog, 76 unchanged reads and the separately checked `overview` command remain available. The six changed reads, new methods and all writes stay blocked. The response keeps the original contract `version` and `contractSha256`, with the detected catalog in `installedVersion`. Offline plans do not check installed tools.
 
 Use `schema xhs` for both Xiaohongshu products. Install the pinned tools outside your project as shown [above](#小红书). MiniTool requires Node.js 22.20+ and Git. Public docs and the four offline checks need no login. Omit `--dry-run` to run the checks. Account operations require a native project with Agent management enabled and a valid local file session. Lightfold does not log in or refresh tokens. Mini games expose local CLI help, version and two documentation-only API contracts.
 

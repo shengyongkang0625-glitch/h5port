@@ -285,3 +285,69 @@ test('A new method in upstream metadata becomes callable after data-only review,
   assert.equal(fs.existsSync(marker), false)
   assert.deepEqual(digest(), initial)
 })
+
+test('Reviewed TapTap catalog updates reuse only unchanged reads and keep the original receipt', async (t) => {
+  const { snapshot } = await import('../lib/dynamic/catalog.mjs')
+  const { fromTap } = await import('../lib/dynamic/tap.mjs')
+  const { dir, tool, run, marker } = fixture(t)
+  const bundle = path.join(dir, 'bundle')
+  for (const f of ['package.json', 'bin/lightfold.mjs', 'lib'])
+    fs.cpSync(path.join(home, f), path.join(bundle, f), { recursive: true })
+  const base = snapshot('taptap')
+  const prefix = 'taptap.package-management.'
+  const list = prefix + 'list-h5-packages'
+  const preview = prefix + 'get-mini-app-artifact-preview-url'
+  const changed = prefix + 'get-h5-package-upload-status'
+  const data = [list, preview, changed].map((name) => {
+    const m = base.methods.find((v) => 'taptap.' + v.path.join('.') === name)
+    return {
+      name: m.path.join(' '),
+      description: m.description,
+      inputSchema: m.input,
+      outputSchema: m.output,
+      _meta: { risk: 'read', danger: false },
+    }
+  })
+  data[2].description += ' updated'
+  data.push({ ...data[0], name: 'fixture new-read' })
+  const version = '1.0.133'
+  const raw = { ok: true, meta: { catalog: { source_version: version } }, data }
+  const upstream = path.join(dir, 'schema.json')
+  const save = () => fs.writeFileSync(upstream, JSON.stringify(raw))
+  save()
+  tool('taptap-cli', `
+    if (args[0] === 'schema') process.stdout.write(fs.readFileSync(${JSON.stringify(upstream)}))
+    else if (args.includes('--help')) console.log('Risk: write')
+    else {
+      fs.appendFileSync(marker, args.join(' ')+'\\n')
+      console.log('{"ok":true,"data":{"status":"completed","result":{"items":[]}}}')
+    }`)
+  const call = (...args) => run(args, bundle)
+  const status = (name) => call('schema', name, '--installed')
+  const read = () => call('api', list, '--input', '{"developer_id":"123","app_id":"456"}')
+  assert.equal(read().code, 'VERSION_MISMATCH')
+  const pin = { base: hash(JSON.stringify(base)), catalog: hash(JSON.stringify(fromTap(raw))) }
+  const trust = path.join(bundle, 'lib/dynamic/tap-read-catalogs.json')
+  fs.writeFileSync(trust, JSON.stringify({ [version]: pin }))
+  const installed = status(list)
+  assert.equal(installed.status, 'READ_ALLOWED')
+  assert.equal(installed.installedVersion, version)
+  assert.equal(installed.contractSha256, call('schema', list).contractSha256)
+  const response = read()
+  assert.equal(response.exit, 0)
+  assert.equal(response.installedVersion, version)
+  assert.equal(response.receipt.contractSha256, installed.contractSha256)
+  assert.match(fs.readFileSync(marker, 'utf8'), /^package-management list-h5-packages /)
+  fs.unlinkSync(marker)
+  assert.equal(status(changed).status, 'SCHEMA_CHANGED')
+  assert.equal(status('taptap.fixture.new-read').callable, false)
+  assert.equal(status(preview).callable, false)
+  assert.equal(call('api', 'taptap.overview').code, 'SCHEMA_CHANGED')
+  const denied = call('api', preview, '--input', '{"developer_id":"123","app_id":"456","artifact_id":"7"}', '--execute')
+  assert.equal(denied.code, 'SCHEMA_CHANGED')
+  assert.equal(denied.receipt.state, 'rejected')
+  data.pop()
+  save()
+  assert.equal(read().code, 'VERSION_MISMATCH')
+  assert.equal(fs.existsSync(marker), false)
+})

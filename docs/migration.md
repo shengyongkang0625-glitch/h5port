@@ -1,5 +1,7 @@
 # 0.36.0 → 0.36.1
 
+- TapTap 新增[已核验目录 1.0.133 的只读兼容](catalog.md#taptap)。请用 `schema taptap --installed --callable --json` 确认实际可用的方法。
+
 - 重新读取 `wechat.ci.preview`、`wechat.ci.upload` 的 Schema 和契约摘要。支持更多编译和预览参数，结果可包含 `pluginInfo`。已有图片预览仍是默认值。预览输出前置条件由 `new-png-destination` 改为 `new-qr-destination`。
 - CLI 只向未占用的绝对路径写入校验后的预览文件。SDK 可能已经创建远端预览，保存失败返回 `unknown` 时先核实结果。不要自动重试。详见[单次调用](write-dispatch.md)。
 

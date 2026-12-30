@@ -29,6 +29,7 @@ npx -y lightfold-cli@0.44.0 check --root lightfold-example --en --json
 ~~~
 
 - **After a build** open `report.json` and read `items[].warnings`. If a mini game redraws DOM elements on Canvas, test text layout, scrolling and touch controls on a device even when all four packages build.
+- **Mini game layout** If the canvas is stretched or the controls are squeezed into a narrow column, try the [GitHub build with layout fixes](docs/install.md#layout-fix). These fixes are not in npm 0.44.0.
 - **Partial builds** exit with code 2. Keep the successful packages. DOM-heavy games may need a separate Canvas export for mini games. To rebuild just the web targets, add `--to taptap,bilibili --out ./web-only`. Choose a new output folder on each retry.
 - **Agents** can add `--json`. Resolve `manifest` and `items[].package` relative to the returned `root`. Use that actual directory for later checks. Only use `--verify` for trusted games since it executes game code locally.
 - **Language** defaults to Chinese for most diagnostics. Add `--en` for English method summaries, permission states and common onboarding messages. Native field notes and provider responses may retain their original language.

@@ -79,3 +79,19 @@ After the first successful run, use `npx --offline` with the same npm cache to s
 ~~~sh
 npx -y --offline lightfold-cli@0.44.0 --version
 ~~~
+
+<a id="layout-fix"></a>
+
+## 小游戏布局修复 / Mini game layout fixes
+
+npm 0.44.0 已公开。下面的 GitHub 版本固定在 [92befcb](https://github.com/shengyongkang0625-glitch/lightfold/commit/92befcb9c0c63f6f595f492d7a98cd6afd21a830)，修正了仅设置 CSS 宽度的 Canvas 自动高度和 `min(100% - 36px, 400px)` 这类宽度计算。它也修正了找不到游戏时的 npx 提示。如果 0.44.0 提示运行 `lightfold` 但没有全局安装，请用 `npx -y lightfold-cli@0.44.0` 替换命令开头的 `lightfold`。
+
+The GitHub command below pins [92befcb](https://github.com/shengyongkang0625-glitch/lightfold/commit/92befcb9c0c63f6f595f492d7a98cd6afd21a830). This build preserves canvas proportions when only CSS width is set and handles widths such as `min(100% - 36px, 400px)`. It also fixes the npx hint for missing files. With npm 0.44.0, replace a bare `lightfold` in recovery commands with `npx -y lightfold-cli@0.44.0` if the CLI is not installed globally.
+
+~~~sh
+npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/92befcb9c0c63f6f595f492d7a98cd6afd21a830 "./game.zip" --out ./layout-check --en
+~~~
+
+后续复查请沿用同一个 GitHub 地址，以免切回 npm 版。仅在信任游戏代码时加 `--verify`，它会在本地运行游戏并保存首帧。请逐一检查首帧和真机触控。
+
+Use the same GitHub command prefix for follow-up checks to stay on that build. Only add `--verify` for trusted games. It runs the game locally and saves first frames. Inspect the images and test touch controls on a device.

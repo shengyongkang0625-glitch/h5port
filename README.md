@@ -29,6 +29,7 @@ npx -y lightfold-cli@0.44.0 check --root lightfold-example --json
 ~~~
 
 - **出包后**　查看 `report.json` 的 `items[].warnings`。将 DOM 转绘到 Canvas 的游戏，即使四端都出包，也要检查文字布局、滚动和触控。
+- **小游戏布局**　如果画布拉伸、底部按钮超出屏幕或界面挤成窄栏，可试用[已修复的 GitHub 版本](docs/install.md#layout-fix)。这些修复尚未包含在 npm 0.44.0 中。
 - **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。重跑网页渠道时加 `--to taptap,bilibili --out ./web-only`，每次选一个新目录。
 - **给 Agent**　加 `--json`，按 `root` 解析 `manifest` 和 `items[].package`。复查时使用实际返回的目录。只有信任游戏代码时才加 `--verify` 做本地首屏验证。
 - **英文输出**　加 `--en` 获取英文目录摘要、调用状态和常见接入诊断。部分官方字段注释与平台返回值保持原文。

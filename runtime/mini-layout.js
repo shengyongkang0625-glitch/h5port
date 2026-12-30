@@ -955,8 +955,10 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     for (const [key, style] of Object.entries(styles)) {
       const literal = /^(['"])([^\\]*)\1$/.exec(style.content)
       if (!literal || style.display === 'none' || style.maskImage || style.WebkitMaskImage) continue
+      // Generated grid and flex items are blockified even when content is empty.
+      const block = style.display === 'block' || ['grid', 'flex'].includes(n.computed.display)
       if (!literal[2] && style.position !== 'absolute' &&
-          !(style.display === 'block' && style.width && style.height)) continue
+          !(block && style.width && (style.height || style.aspectRatio))) continue
       result[key] = { tag: '#text', anonymous: true, parts: [literal[2]], kids: [], up: n, attrs: {}, style }
     }
     return result
@@ -1257,9 +1259,9 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       s.shrinkWrap = true
     w = Math.min(w, maxWidth)
     const inner = Math.max(1, Math.min(w >= 0 ? w : aw, maxWidth) - p[1] - p[3])
-    const ratio = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(s.aspectRatio || '')
-    if (w >= 0 && h < 0 && ratio && +ratio[1] > 0 && +ratio[2] > 0)
-      h = (w * Number(ratio[2])) / Number(ratio[1])
+    const ratio = /^(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?$/.exec(s.aspectRatio || '')
+    if (w >= 0 && h < 0 && ratio && +ratio[1] > 0 && Number(ratio[2] ?? 1) > 0)
+      h = (w * Number(ratio[2] ?? 1)) / Number(ratio[1])
     if (s.gridTemplateRows && !s.gridTemplateColumns && s.display === 'grid') s.gridTemplateColumns = '1fr'
     const tracks = gridTracks(s, inner, columnGap)
     const iconButton = n.tag === 'button' && n.kids.some((k) => k.tag === 'svg')

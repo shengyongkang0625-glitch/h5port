@@ -1,3 +1,9 @@
+# 0.44.0 → 0.44.1
+
+使用 `npx -y lightfold-cli@0.44.1` 或升级全局包。已有游戏无需改配置。请[重新构建小游戏包](install.md#layout-fix)，以使用新的画布比例、网格居中、CSS 长度计算和按钮装饰绘制逻辑。构建摘要会列出有警告的渠道。文件路径错误时，提示会保留 npx 前缀。
+
+Use `npx -y lightfold-cli@0.44.1` or update the global package. Existing projects need no configuration edits. [Rebuild mini game packages](install.md#layout-fix) to pick up fixes for canvas proportions, grid centering, CSS lengths and button decorations. The summary lists targets with warnings. File recovery hints keep the npx prefix.
+
 # 0.43.0 → 0.44.0
 
 通过 npm 安装 `lightfold-cli@0.44.0`。全局命令仍为 `lightfold`。使用 `--en` 切换首次构建、目录摘要、常见错误和计划提示。JSON 保留契约摘要、方法名和官方业务值。按实际返回的 `root` 解析报告和文件路径。首次构建失败的渠道会提供 `code`，例如 `CANVAS_REQUIRED`。

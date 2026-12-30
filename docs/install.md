@@ -1,8 +1,8 @@
 # 安装和排错
 
-首次接入在新目录运行 `npx -y lightfold-cli@0.44.0 --example`，或将 `--example` 换成游戏路径。需要 Node.js 22.13+ 和可访问 npm 的网络。抖音报表工具需要 Node.js 24。官方工具单独安装。npm 包名是 `lightfold-cli`，命令名是 `lightfold`。同名的 `lightfold` 包属于另一个项目。
+首次接入在新目录运行 `npx -y lightfold-cli@0.44.1 --example`，或将 `--example` 换成游戏路径。需要 Node.js 22.13+ 和可访问 npm 的网络。抖音报表工具需要 Node.js 24。官方工具单独安装。npm 包名是 `lightfold-cli`，命令名是 `lightfold`。同名的 `lightfold` 包属于另一个项目。
 
-全局安装用 `npm install -g lightfold-cli@0.44.0`。Node.js 项目用 `npm install lightfold-cli@0.44.0`。在 PowerShell 中可使用 `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --json` 以标准输入传 JSON。
+全局安装用 `npm install -g lightfold-cli@0.44.1`。Node.js 项目用 `npm install lightfold-cli@0.44.1`。在 PowerShell 中可使用 `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.1 api bilibili.toy.update --input - --dry-run --json` 以标准输入传 JSON。
 
 ## 从源码运行
 
@@ -37,9 +37,9 @@ npm install --ignore-scripts ../lightfold-src
 
 ## English
 
-Run `npx -y lightfold-cli@0.44.0 --example --en` in a new directory, or replace `--example` with the game path. Use Node.js 22.13+ and npm. Douyin reporting requires Node.js 24. Platform tools are separate. The npm package is `lightfold-cli`. The binary is `lightfold`. The npm package named `lightfold` belongs to another project.
+Run `npx -y lightfold-cli@0.44.1 --example --en` in a new directory, or replace `--example` with the game path. Use Node.js 22.13+ and npm. Douyin reporting requires Node.js 24. Platform tools are separate. The npm package is `lightfold-cli`. The binary is `lightfold`. The npm package named `lightfold` belongs to another project.
 
-Use `npm install -g lightfold-cli@0.44.0` for the global command or `npm install lightfold-cli@0.44.0` in a Node project. In PowerShell, try `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --en --json` to pass JSON on stdin.
+Use `npm install -g lightfold-cli@0.44.1` for the global command or `npm install lightfold-cli@0.44.1` in a Node project. In PowerShell, try `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.1 api bilibili.toy.update --input - --dry-run --en --json` to pass JSON on stdin.
 
 To use a checkout without global write access, run the following in a new directory.
 
@@ -77,21 +77,21 @@ Node.js 22 may print an experimental SQLite warning. npm may also print update n
 After the first successful run, use `npx --offline` with the same npm cache to skip registry requests. If npm reports `ENOTCACHED`, repeat the original command online.
 
 ~~~sh
-npx -y --offline lightfold-cli@0.44.0 --version
+npx -y --offline lightfold-cli@0.44.1 --version
 ~~~
 
 <a id="layout-fix"></a>
 
-## 小游戏布局修复 / Mini game layout fixes
+## 检查小游戏画面 / Check mini game layouts
 
-npm 0.44.0 已公开。下面的 GitHub 版本固定在 [92befcb](https://github.com/shengyongkang0625-glitch/lightfold/commit/92befcb9c0c63f6f595f492d7a98cd6afd21a830)，修正了仅设置 CSS 宽度的 Canvas 自动高度和 `min(100% - 36px, 400px)` 这类宽度计算。它也修正了找不到游戏时的 npx 提示。如果 0.44.0 提示运行 `lightfold` 但没有全局安装，请用 `npx -y lightfold-cli@0.44.0` 替换命令开头的 `lightfold`。
+0.44.1 已包含小游戏布局修复。升级 CLI 后需要重新生成渠道包。已有项目可在上级目录执行下方命令，将 `./game-port` 换成第一次出包返回的 `root`。只对可信游戏使用 `--verify`，它会在本地 Chrome 和小游戏模拟器中运行游戏。
 
-The GitHub command below pins [92befcb](https://github.com/shengyongkang0625-glitch/lightfold/commit/92befcb9c0c63f6f595f492d7a98cd6afd21a830). This build preserves canvas proportions when only CSS width is set and handles widths such as `min(100% - 36px, 400px)`. It also fixes the npx hint for missing files. With npm 0.44.0, replace a bare `lightfold` in recovery commands with `npx -y lightfold-cli@0.44.0` if the CLI is not installed globally.
+Version 0.44.1 includes the mini game layout fixes. Rebuild the packages to apply them. Use the `root` printed by the first build in place of `./game-port`. Use `--verify` only with trusted games. It runs game code in local Chrome and mini game simulators.
 
 ~~~sh
-npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/92befcb9c0c63f6f595f492d7a98cd6afd21a830 "./game.zip" --out ./layout-check --en
+npx -y lightfold-cli@0.44.1 check --root "./game-port" --verify --en --json
 ~~~
 
-后续复查请沿用同一个 GitHub 地址，以免切回 npm 版。仅在信任游戏代码时加 `--verify`，它会在本地运行游戏并保存首帧。请逐一检查首帧和真机触控。
+在返回的 `root` 下查看 `items[].startup.screenshot`，逐端对照宽高比、文字换行和按钮位置。动态画面可能采样到不同帧。上线前仍应在真机确认触控和布局。
 
-Use the same GitHub command prefix for follow-up checks to stay on that build. Only add `--verify` for trusted games. It runs the game locally and saves first frames. Inspect the images and test touch controls on a device.
+Resolve `items[].startup.screenshot` relative to `root`. Compare proportions, text wrapping and button placement. Animated scenes may be captured at different moments. Confirm touch input and layout on a device before release.

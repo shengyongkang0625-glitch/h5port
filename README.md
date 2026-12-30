@@ -4,20 +4,20 @@
 
 从同一个 HTML5 游戏生成多个渠道包。开发者和 Agent 可以用一套 CLI 查找官方接口、校验参数并读取结构化回执。
 
-**0.44.0 需要 Node.js 22.13+ 和 npm。** 首次运行会下载 [lightfold-cli](https://www.npmjs.com/package/lightfold-cli)。本机试用无需账号。随商业游戏分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
+**0.44.1 需要 Node.js 22.13+ 和 npm。** 首次运行会下载 [lightfold-cli](https://www.npmjs.com/package/lightfold-cli)。本机试用无需账号。随商业游戏分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
 
 ## 一行接入
 
 在游戏包旁运行，替换成自己的 ZIP、单文件 HTML 或包含 `index.html` 的目录。路径有空格时加引号。
 
 ~~~sh
-npx -y lightfold-cli@0.44.0 "./game.zip"
+npx -y lightfold-cli@0.44.1 "./game.zip"
 ~~~
 
 没有游戏包时，在空目录运行内置示例。
 
 ~~~sh
-npx -y lightfold-cli@0.44.0 --example
+npx -y lightfold-cli@0.44.1 --example
 ~~~
 
 示例会在 `lightfold-example/delivery/<构建批次>/` 下生成 TapTap、微信小游戏、抖音小游戏、B 站 Toy 的四份 ZIP 和 `report.json`。只做本地构建，不运行游戏代码、不上传。已有输出目录会保留，重跑可加 `--out ./second-build`。
@@ -25,11 +25,11 @@ npx -y lightfold-cli@0.44.0 --example
 在同一目录运行下面的命令，重新构建示例并查看每个渠道的哈希和警告。四端通过时，`counts.checked` 为 `4`。接入自己的游戏后，请使用终端打印的工程路径。
 
 ~~~sh
-npx -y lightfold-cli@0.44.0 check --root lightfold-example --json
+npx -y lightfold-cli@0.44.1 check --root lightfold-example --json
 ~~~
 
 - **出包后**　查看 `report.json` 的 `items[].warnings`。将 DOM 转绘到 Canvas 的游戏，即使四端都出包，也要检查文字布局、滚动和触控。
-- **小游戏布局**　如果画布拉伸、底部按钮超出屏幕或界面挤成窄栏，可试用[已修复的 GitHub 版本](docs/install.md#layout-fix)。这些修复尚未包含在 npm 0.44.0 中。
+- **小游戏画面**　0.44.1 修复了画布拉伸和 CSS `min()` 宽度计算导致的窄栏。升级后请对可信游戏[重新构建并对照四端首帧](docs/install.md#layout-fix)。
 - **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。重跑网页渠道时加 `--to taptap,bilibili --out ./web-only`，每次选一个新目录。
 - **给 Agent**　加 `--json`，按 `root` 解析 `manifest` 和 `items[].package`。复查时使用实际返回的目录。只有信任游戏代码时才加 `--verify` 做本地首屏验证。
 - **英文输出**　加 `--en` 获取英文目录摘要、调用状态和常见接入诊断。部分官方字段注释与平台返回值保持原文。
@@ -39,19 +39,19 @@ npx -y lightfold-cli@0.44.0 check --root lightfold-example --json
 只想试一次接口预演，可以直接在空目录运行。以下示例按 macOS / Linux 的终端语法书写。
 
 ~~~sh
-npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
+npx -y lightfold-cli@0.44.1 api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-如果常用，安装全局命令后可直接复制下文的 `lightfold` 示例。也可把命令开头的 `lightfold` 换成 `npx -y lightfold-cli@0.44.0`。
+如果常用，安装全局命令后可直接复制下文的 `lightfold` 示例。也可把命令开头的 `lightfold` 换成 `npx -y lightfold-cli@0.44.1`。
 
 ~~~sh
-npm install -g lightfold-cli@0.44.0
+npm install -g lightfold-cli@0.44.1
 lightfold --version
 lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期 CLI 版本为 `0.44.0`。JSON 中的 `version` 指 Toy 契约版本。预演返回 `receipt.state: "planned"`、`executed: false` 和 `requiredOutput: ["preview_url"]`。即使 `./dist` 不存在，参数仍可通过。数字型 ID 会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。[安装与排错](docs/install.md) · [首次接入](docs/quick-start.md)
+预期 CLI 版本为 `0.44.1`。JSON 中的 `version` 指 Toy 契约版本。预演返回 `receipt.state: "planned"`、`executed: false` 和 `requiredOutput: ["preview_url"]`。即使 `./dist` 不存在，参数仍可通过。数字型 ID 会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。[安装与排错](docs/install.md) · [首次接入](docs/quick-start.md)
 
 ### 上传前检查已有的 TapTap 包
 

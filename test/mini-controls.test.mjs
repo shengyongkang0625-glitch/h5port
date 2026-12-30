@@ -95,3 +95,11 @@ test('相邻元素选择器和有独立尺寸的空伪元素绘制开关指示',
   assert.deepEqual(paints.map(p => p.color), ['#111', '#111', '#aaa'])
   assert.deepEqual(paints[2].path, [['rect',70,0,6,6]])
 })
+
+test('grid 内只有宽度和纵横比的伪元素保留尺寸，点击仍命中控件', () => {
+  const { tree, paints } = render('<button id="switch"></button>',
+    'button{display:grid;place-items:center;width:100px;height:80px;padding:0;background:#333}' +
+    'button::after{content:"";width:20%;aspect-ratio:1;border-radius:50%;background:#aaa}')
+  assert.deepEqual(paints.find((p) => p.color === '#aaa')?.path, [['arc',50,40,10]])
+  assert.equal(tree.hit(50, 40).id, 'switch')
+})

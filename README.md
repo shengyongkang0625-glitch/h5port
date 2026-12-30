@@ -4,7 +4,14 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.36.1 是本地版本。** 在源码目录中运行以下命令，需要 Node.js 22.13+。抖音报表工具需要 Node.js 24。首次安装会下载依赖。查看目录无需平台账号。
+**0.36.1 源码快照。** 需要 Node.js 22.13+。抖音报表工具需要 Node.js 24。下面的命令从 GitHub 安装固定版本，并下载所需依赖。
+
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7fc340751939e17c53ec0b6145d77e4aaede04b0.tar.gz
+lightfold schema --plannable --json
+~~~
+
+如果已经有源码副本，可在源码目录直接查询接口，无需全局安装或平台账号。
 
 ~~~sh
 npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json

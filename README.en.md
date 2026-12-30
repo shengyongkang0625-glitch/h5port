@@ -4,7 +4,14 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.36.1 is a local build.** Run this in the source checkout with Node.js 22.13 or later. Douyin reporting requires Node.js 24. The first install downloads dependencies. Catalog queries require no platform account.
+**0.36.1 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. This command installs a pinned GitHub snapshot and its dependencies.
+
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7fc340751939e17c53ec0b6145d77e4aaede04b0.tar.gz
+lightfold schema --plannable --json
+~~~
+
+If you have a checkout, run this inside it to inspect the catalog without a global install or platform account.
 
 ~~~sh
 npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json

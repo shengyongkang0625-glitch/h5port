@@ -15,10 +15,10 @@ function setup(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-audit-'))
   const game = path.join(dir, 'app.html')
   fs.writeFileSync(game, '<canvas width="320" height="480"></canvas><script>' +
-    'function play(){ window.H5Port.reward("item","one",()=>true) }</script>')
+    'function play(){ window.Lightfold.reward("item","one",()=>true) }</script>')
   const { p } = intake(game, { out: path.join(dir, 'port'), to: 'TapTap,抖音' })
   p.cfg.channels.taptap = { devId: '11', appId: '22' }
-  fs.writeFileSync(path.join(p.root, 'h5port.json'), JSON.stringify(p.cfg))
+  fs.writeFileSync(path.join(p.root, 'lightfold.json'), JSON.stringify(p.cfg))
   const db = open(p)
   t.after(() => {
     db.close()
@@ -99,14 +99,14 @@ test('官方 IDE 证据只匹配相同抖音包，不进入 live 或改变开关
 test('自接 SDK 不被自动接管，完播事件不能打开开关或产生验奖凭据', async t => {
   const {p,db,ad,opts,audit} = setup(t)
   for (const k of complete) ad(k,'match')
-  const before = fs.readFileSync(path.join(p.root,'h5port.json'))
+  const before = fs.readFileSync(path.join(p.root,'lightfold.json'))
   assert.equal((await audit()).items[0].state,'unconfirmed')
   await assert.rejects(ads('verify', {...opts,apply:true}))
   const r=await ads('on', {...opts,online:true},{tap:async()=>({service:'blocked', enabled:false, issues:['blocked']})})
   assert.equal(r.ok,false)
   assert.equal(r.code,'BLOCKED')
   assert.equal(current(db,'taptap').ads,false)
-  assert.deepEqual(fs.readFileSync(path.join(p.root,'h5port.json')), before)
+  assert.deepEqual(fs.readFileSync(path.join(p.root,'lightfold.json')), before)
   assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='reward_verification'").get().n,0)
   for (const args of [{source:'preview'}, {apply:true}, {execute:true}, {days:'0'}, {end:'2099-01-01'}])
     await assert.rejects(audit(args))

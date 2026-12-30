@@ -16,7 +16,7 @@ module.exports = function touchLook(document, emit, now, W, H, mode = false) {
   let cy, fire, escape, pads
   const button = (code, text, x, y, size = r) => ({
     tag: 'button',
-    id: code ? 'hp-key-' + code : 'hp-touch-fire',
+    id: code ? 'lightfold-key-' + code : 'lightfold-touch-fire',
     code,
     text,
     x: x - size,

@@ -34,7 +34,7 @@ test('中英文 README 提供有效的接口查询、构建、预检和发布计
     assert.match(guide, /^lightfold \.\/game\.zip --(?:en|json)$/m)
     assert.match(guide, /^lightfold check --root \.\/game-port --verify --(?:en|json)$/m)
     assert.match(guide, /^lightfold publish --root \.\/game-port --to taptap --json$/m)
-    assert.doesNotMatch(guide, /^(?:npx )?h5port\s/m)
+    assert.doesNotMatch(guide, /harbor|h5port/i)
     for (const [, name] of guide.matchAll(/^lightfold ([a-z][\w-]*)\b/gm))
       assert.ok(Object.hasOwn(commands, name), name)
   }
@@ -61,4 +61,18 @@ test('两份 README 的首次调用只有本地参数校验，CLI 和 Node 返�
     assert.equal(cli.receipt.contractSha256, spec.contractSha256)
     assert.deepEqual(cli.receipt, js.receipt)
   }
+})
+
+test('release notes, CLI discovery and the installed contract list share the same counts', async () => {
+  const { catalog } = await import('../lib/api.mjs')
+  const { total, summary } = await catalog()
+  const added = await catalog('', { added: '0.37' })
+  for (const guide of [zh, en]) {
+    for (const n of [total, ...Object.values(summary.stages), summary.statuses.READ_ALLOWED, added.total])
+      assert.ok(guide.includes(String(n)))
+    for (const cmd of ['--added 0.37', '--status READ_ALLOWED', '--stage schema'])
+      assert.ok(guide.includes('lightfold schema ' + cmd + ' --json'))
+  }
+  const plans = (guide) => guide.split('\n').filter((line) => /^lightfold api .* --dry-run --json$/.test(line))
+  assert.deepEqual(plans(zh), plans(en))
 })

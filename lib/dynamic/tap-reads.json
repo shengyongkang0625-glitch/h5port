@@ -5,9 +5,46 @@
   "activity status": {},
   "app analyze-status": {},
   "app get-level-upgrade": {},
+  "app get-level-upgrade-privacy": {
+    "added": "0.37",
+    "select": ["no_processing", "privacy_audit_id", "reason_code", "state", "version_id"]
+  },
+  "app get-mini-app-base-config": {
+    "added": "0.37",
+    "description": "读取小游戏 ID、类型、地域和隐私状态。需要 apply_update 权限，结果不含密钥或密钥摘要。",
+    "select": ["miniapp_category", "miniapp_id", "privacy_status", "region"]
+  },
   "app get-spark-binding-info": {},
   "app get-version": {},
   "app list-packages": {},
+  "app list-packages-v2": {
+    "added": "0.37",
+    "constraints": { "package_types": { "description": "可选的包类型字符串数组，省略时不按类型过滤。", "examples": [["windows"]] } },
+    "select": [
+      "list.branch",
+      "list.package_id",
+      "list.status",
+      "list.type",
+      "list.version_name",
+      "package_slots.apk.available",
+      "package_slots.apk.expected.apk_id",
+      "package_slots.apk.expected.kind",
+      "package_slots.mini_app.available",
+      "package_slots.mini_app.expected.h5_version_id",
+      "package_slots.mini_app.expected.kind",
+      "package_slots.mini_app.expected.mini_app_package_id",
+      "package_slots.mini_app.expected.spark_version_code",
+      "package_slots.windows.available",
+      "package_slots.windows.expected.branch",
+      "package_slots.windows.expected.branches.branch",
+      "package_slots.windows.expected.branches.package_id",
+      "package_slots.windows.expected.kind",
+      "package_slots.windows.expected.package_id",
+      "package_slots.windows.expected.source",
+      "revision",
+      "total"
+    ]
+  },
   "community-management list-community-group-labels": {},
   "community-management search-community-forums": {
     "exactlyOne": [
@@ -37,6 +74,10 @@
   "game-service achievement get-platinum": {},
   "game-service achievement list": {},
   "game-service ad-config get": {},
+  "game-service domain-config get": {
+    "added": "0.37",
+    "select": ["download", "request", "socket", "tcp", "udp", "upload"]
+  },
   "game-service iap get-payment-panel": {},
   "game-service iap get-product": {},
   "game-service iap get-product-draft": {},
@@ -56,6 +97,27 @@
   "image-gallery get-code-import": {},
   "image-gallery list-activities": {},
   "image-gallery list-prizes": {},
+  "image-gallery list-submissions": {
+    "added": "0.37",
+    "description": "按活动话题和时段分页读取投稿的帖子编号与图片数。total 为索引总数，个别帖子可能不可读，请按 page、page_size 和 total 判断下一页。",
+    "select": ["list.image_count", "list.moment_id", "page", "page_size", "total"]
+  },
+  "member list-role-permissions": {
+    "added": "0.37",
+    "select": ["app_permissions", "developer_permissions"]
+  },
+  "member list-roles": {
+    "added": "0.37",
+    "constraints": { "app_id": { "description": "游戏 ID，使用十进制字符串。省略时查询厂商范围。", "pattern": "^[1-9][0-9]*$" } },
+    "select": [
+      "app_id",
+      "assignable_roles.permission_keys",
+      "assignable_roles.role_id",
+      "assignable_roles.role_name",
+      "assignable_roles.role_type",
+      "developer_id"
+    ]
+  },
   "new-version check-readiness": {},
   "new-version get": {},
   "new-version get-current": {},
@@ -66,6 +128,15 @@
   "new-version preview-draft": {},
   "official-message-push get-info": {},
   "official-message-push list-tasks": {},
+  "official-message-push preview-object": {
+    "added": "0.37",
+    "description": "预检 TapTap 站内链接的文案质量和发送时间，只返回校验时间、文案问题、时间可用性和原因码。不会创建或发送推送，校验通过也不保证发送成功。",
+    "constraints": {
+      "url": { "pattern": "^https://(?:[a-zA-Z0-9-]+\\.)*taptap\\.(?:cn|com)/[^\\s\\\\]+$" },
+      "push_time": { "format": "date-time" }
+    },
+    "select": ["checked_push_time", "quality_issues", "send_time_reason_code", "send_time_valid"]
+  },
   "overview": { "identity": true },
   "package-management get-available-package-types": {},
   "package-management get-h5-package-upload-status": {},
@@ -75,6 +146,29 @@
   "package-management get-mini-app-runtime-versions": {},
   "package-management list-apk-packages": {},
   "package-management list-h5-packages": {},
+  "package-management list-mini-app-automated-test-performance": {
+    "added": "0.37",
+    "select": [
+      "list.avg_fps",
+      "list.avg_jank_rate",
+      "list.avg_memory",
+      "list.brand",
+      "list.call_main_duration",
+      "list.cold_start_duration",
+      "list.failed_fields",
+      "list.first_resource_download_duration",
+      "list.game_init_duration",
+      "list.max_10_min_memory",
+      "list.model",
+      "list.result",
+      "list.wasm_compile_duration",
+      "list.wasm_download_duration"
+    ]
+  },
+  "package-management list-mini-app-collected-functions": {
+    "added": "0.37",
+    "select": ["artifact_id", "entry_count", "entry_functions", "new_count", "new_functions"]
+  },
   "package-management list-mini-app-packages": {},
   "package-management list-mini-app-split-history": {},
   "package-management list-pc-packages": {},
@@ -90,6 +184,18 @@
   "store-rank query-public-store-ranks": {},
   "test-plan get-environment": {},
   "test-plan get-policy": {},
+  "test-plan list-activation-codes": {
+    "added": "0.37",
+    "description": "查询测试计划的激活码记录 ID、总量、已发放数量和过期时间。结果不含激活码原文或领取人信息。",
+    "constraints": { "test_plan_id": { "minimum": 1 } },
+    "select": [
+      "list.activation_code_id",
+      "list.distributed_count",
+      "list.expires_at",
+      "list.total_count",
+      "total"
+    ]
+  },
   "test-plan list-delivery-plans": {},
   "test-plan list-test-plans": {},
   "whats-new check-readiness": {},

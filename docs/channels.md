@@ -14,7 +14,7 @@
 | game4399 | [4399 开放平台](https://open.4399.cn/docs/#/h5mini/faq)，文件名和扩展名检查 | 根 index.html 的 ZIP，手工提交，复核 800×600 内自适应 | [激励广告](https://open.4399.cn/docs/#/h5mini/api/rewardad)需商务确认，10001 完播发奖。与企业 H5 联运分开 |
 | poki | [Poki CLI](https://developers.poki.com/guide/cli)，gameId 和数据查询的 teamId | 预检后上传版本，等待处理完成，不激活 | `native poki earnings` 或 plays，默认保留平台币种和时区。按[合作条款](https://developers.poki.com/guide/revenue-deal-types)核实独家范围，检查横屏、英语本地化及 [SDK](https://developers.poki.com/guide/sdk-html5) 规范 |
 | crazygames | [CrazyGames 开发者文档](https://docs.crazygames.com/sdk/intro/) | SDK v3 网页包，门户人工提交 | 等待初始化，通过 [rewarded](https://docs.crazygames.com/sdk/video-ads/) 的完成回调发奖。需平台启用 |
-| web | 自有接收服务 receiver 地址和环境变量 H5PORT_UPLOAD_TOKEN | 按游戏、版本、包摘要保存 ZIP，接收端不自动执行或部署 | 支持配置和事件采集，商务分成由账单录入 |
+| web | 自有接收服务 receiver 地址和环境变量 LIGHTFOLD_UPLOAD_TOKEN | 按游戏、版本、包摘要保存 ZIP，接收端不自动执行或部署 | 支持配置和事件采集，商务分成由账单录入 |
 | douyin | [抖音小站](https://creator.douyin.com/doubridge/portal/guide)，cover 为项目相对路径 PNG/JPG 竖图，≤10 MiB。复用任务填 taskId | 本地仅有纯推荐流输入工程。官方工具授权后补 SDK、check、pack、无头单击自检、上传和首屏样式检查，网页另行投稿 | `native douyin status` 查询任务，实际交互须另验证。禁止广告和外部采集。已投稿作品不能原地换包 |
 
 ### 小游戏与快游戏
@@ -23,9 +23,9 @@
 
 | 标识 | 工具与配置 | 能到达的阶段 | 广告和运营 |
 |---|---|---|---|
-| wechat | [miniprogram-ci](https://github.com/wechat-miniprogram/miniprogram-ci-dist)，appId、adUnitId。WECHAT_PRIVATE_KEY_PATH 使用包外上传密钥绝对路径 | 上传开发版，需配置权限和 IP | [激励视频](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/rewarded-video-ad.html)，[流量主日报](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.html)用 H5PORT_WX_TOKEN |
+| wechat | [miniprogram-ci](https://github.com/wechat-miniprogram/miniprogram-ci-dist)，appId、adUnitId。WECHAT_PRIVATE_KEY_PATH 使用包外上传密钥绝对路径 | 上传开发版，需配置权限和 IP | [激励视频](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/rewarded-video-ad.html)，[流量主日报](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.html)用 LIGHTFOLD_WX_TOKEN |
 | toutiao | [抖音小游戏](https://developer.open-douyin.com/)，appId、adUnitId，tt-minigame-ide-cli 有效会话 | 上传开发版 | tt 激励视频，dymg 另授权后支持行为和广告收入同步。与 douyin 小站完全分开 |
-| alipay | [支付宝小游戏](https://opendocs.alipay.com/mini/02q17h)，minidev 登录态或 H5PORT_ALIPAY_KEY_PATH 身份文件，appId 为数字字符串 | 游戏开发版，不开体验版 | 广告关闭，暂未验证宿主适配 |
+| alipay | [支付宝小游戏](https://opendocs.alipay.com/mini/02q17h)，minidev 登录态或 LIGHTFOLD_ALIPAY_KEY_PATH 身份文件，appId 为数字字符串 | 游戏开发版，不开体验版 | 广告关闭，暂未验证宿主适配 |
 | kuaishou | [快手工具](https://ks-game-docs.kuaishou.com/minigame/start/devtool.html)，appId、adUnitId | 工程解压，导入 IDE 人工上传 | [ks 激励视频](https://ks-game-docs.kuaishou.com/minigame/api/open/ad/ks.createRewardedVideoAd.html)，单次奖励看 count 或 isEnded |
 | qq | [QQ 示例](https://github.com/qq-web/qq-minigame-demo)，appId、adUnitId | 生成 qqappid 配置和工程，人工核对开放资格并导入工具 | 参照[激励示例](https://github.com/qq-web/qq-minigame-demo/blob/master/js/api/AD/createRewardedVideoAd/index.js)，未验证实际填充 |
 | quickgame | [联盟文档](https://gamedoc.quickapp.cn/doc/game/)，packageName 用 .minigame 后缀，versionCode 递增，icon 用项目内正方形 PNG | qg build 调试 RPK。正式签名、上传和厂商审核走[联盟](https://www.quickapp.cn/openness/quickGame) | adUnits 对象键为 oppo、vivo、mi、honor。仅取当前厂商广告位。未配置或未知厂商隐藏入口。华为另行接入 |

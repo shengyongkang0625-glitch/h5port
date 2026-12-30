@@ -4,11 +4,9 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.36.2 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+**0.37.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/f18ce74b3094bab193014d9749ad7b2d5a06a51c.tar.gz
-~~~
+Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Expect `0.36.2`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect `0.37.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
 
@@ -38,9 +36,23 @@ Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ig
 
 ## Discover native APIs
 
-The [catalog](docs/catalog.md) contains 876 definitions from 20 sources. The CLI can call 286 methods, including 254 reads, 9 preflights and 23 operations requiring explicit execution. Use `lightfold schema --plannable --json` to list the [21 release and build operations](docs/write-dispatch.md#english). Before executing a platform call, install the relevant official tool outside the game folder and check its authorization.
+The [catalog](docs/catalog.md) contains 876 definitions from 20 sources. The CLI can call 312 methods, including 280 reads, 9 preflights and 23 operations requiring explicit execution. Use `lightfold schema --plannable --json` to list the [21 release and build operations](docs/write-dispatch.md#english). Before executing a platform call, install the relevant official tool outside the game folder and check its authorization.
 
-Only replace `--dry-run` with `--execute` after approval. If `maySubmit` is true, obtain separate review authorization before adding `--confirm-submit`. The provider can accept the request without approving or releasing the game. The 0.36 write tests used offline substitutes.
+**What changed in 0.37** · Find 26 new reads across TapTap (11), Poki (9), Bilibili Toy (4) and Douyin interactive sites (2). The catalog separates 325 index entries, 239 entries with input and output descriptions only, and 312 callable methods. A callable method may still require a compatible tool and an authorized account.
+
+~~~sh
+lightfold schema --added 0.37 --json
+lightfold schema --status READ_ALLOWED --json
+lightfold schema --stage schema --json
+lightfold schema bilibili.toy.notify --json
+lightfold api bilibili.toy.notify --input '{"size":2}' --dry-run --json
+~~~
+
+Toy notifications always use `--peek` to leave the reminder cursor unchanged. Check `items[].status`, then the method’s `input`, `auth` and `output`. `--installed` checks local tooling. Five new TapTap reads returned live account data. The other 21 have offline coverage only. [Evidence and limitations](docs/catalog.md#english).
+
+New projects use `lightfold.json`, `.lightfold/` and `window.Lightfold`. Existing projects keep their original ledger. [Upgrade notes](docs/migration.md#english-upgrade-notes).
+
+Only replace `--dry-run` with `--execute` after approval. If `maySubmit` is true, obtain separate review authorization before adding `--confirm-submit`. The provider can accept the request without approving or releasing the game. Write tests for 0.37 ran offline only.
 
 Across two offline integrations in OpenGame and EasyGame, adding the tested actions took 237 net new lines with Lightfold versus 270 with direct CLI calls, including shared application checks. Renames still require adapter maintenance and new required information still needs caller input. An existing WeChat CI integration added 33 lines and retained some differences. See [measurement limits](docs/maintenance.md#english).
 
@@ -56,7 +68,7 @@ The Toy example plans a public plaza query. Before running the TapTap query, rep
 
 ### TapTap compatibility
 
-Both reviewed catalogs, **1.0.133 and 1.0.128**, support 83 reads and six explicit release operations. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
+Catalog **1.0.133** supports 94 reads. The earlier **1.0.128** supports 93 and lacks `app.list-packages-v2`. Both support six explicit release operations. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
 
 ~~~sh
 lightfold schema taptap --installed --callable --json
@@ -64,7 +76,7 @@ lightfold api taptap.app.list-packages --input '{"developer_id":"123","app_id":"
 lightfold api taptap.package-management.create-h5-package-version --input '{"developer_id":"123","app_id":"456","h5_package_id":"789","screen_orientation":0}' --dry-run --json
 ~~~
 
-Plans and receipts use contract `version: "1.0.133"`. When the earlier catalog is used, the result also reports `installedVersion: "1.0.128"`. All six restored reads were checked with an authorized account. We tested the six release operations offline only. See [field differences and version checks](docs/catalog.md#english).
+Plans and receipts use contract `version: "1.0.133"`. When the earlier catalog is used, the result also reports `installedVersion: "1.0.128"`. We tested the six release operations offline only. See [field differences and version checks](docs/catalog.md#english).
 
 For offline WeChat compilation, Lightfold verifies the same SDK files whether it finds `miniprogram-ci` 2.1.31 on PATH or in the local cache.
 

@@ -1,10 +1,10 @@
 # Runtime SDK · 激励回执
 
-在渠道包内使用 `window.H5Port`。自行移植的工程从随包生成的 `h5port.js` 获取接口。游戏决定入口、资格与奖励内容。
+在渠道包内使用 `window.Lightfold`。自行移植的工程从随包生成的 `lightfold.js` 获取接口。游戏决定入口、资格与奖励内容。
 
 ~~~js
 async function showReward(intent, key, commit) {
-  const port = window.H5Port
+  const port = window.Lightfold
   if (!port) return { granted: false, reason: 'unavailable' }
   await port.ready
   if (!port.canReward()) return { granted: false, reason: 'disabled' }

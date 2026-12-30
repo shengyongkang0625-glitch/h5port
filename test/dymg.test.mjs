@@ -185,12 +185,12 @@ test('dymg 校验账号归属、结果中的目标和官方错误，保留单页
 })
 
 test('dymg 未知工具版本在读取凭据前拒绝', async () => {
-  const old = process.env.H5PORT_DYMG_VERSION
+  const old = process.env.LIGHTFOLD_DYMG_VERSION
   try {
-    process.env.H5PORT_DYMG_VERSION = '0.10.1'
+    process.env.LIGHTFOLD_DYMG_VERSION = '0.10.1'
     await assert.rejects(live(), { code: 'VERSION_MISMATCH' })
   } finally {
-    if (old === undefined) delete process.env.H5PORT_DYMG_VERSION
-    else process.env.H5PORT_DYMG_VERSION = old
+    if (old === undefined) delete process.env.LIGHTFOLD_DYMG_VERSION
+    else process.env.LIGHTFOLD_DYMG_VERSION = old
   }
 })

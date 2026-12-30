@@ -17,8 +17,8 @@ const metric = { appId: wx, metric: '1000001:5', granularity: 24, start_time: ts
 const dry = (name, input) => invoke(name, { input, dryRun: true })
 function isolate(t, fn) {
   const keys = [
-    'H5PORT_REPORT_KEYS',
-    ...['WX', 'TT'].flatMap((p) => ['APP_ID', 'TOKEN', 'EXPIRES_AT'].map((k) => 'H5PORT_' + p + '_' + k)),
+    'LIGHTFOLD_REPORT_KEYS',
+    ...['WX', 'TT'].flatMap((p) => ['APP_ID', 'TOKEN', 'EXPIRES_AT'].map((k) => 'LIGHTFOLD_' + p + '_' + k)),
   ]
   const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]))
   t.after(() => {
@@ -28,10 +28,10 @@ function isolate(t, fn) {
   })
   for (const k of keys) delete process.env[k]
   Object.assign(process.env, {
-    H5PORT_WX_APP_ID: wx,
-    H5PORT_WX_TOKEN: token,
-    H5PORT_TT_APP_ID: tt,
-    H5PORT_TT_TOKEN: token,
+    LIGHTFOLD_WX_APP_ID: wx,
+    LIGHTFOLD_WX_TOKEN: token,
+    LIGHTFOLD_TT_APP_ID: tt,
+    LIGHTFOLD_TT_TOKEN: token,
   })
   return t.mock.method(globalThis, 'fetch', async (url, opt) => fn(new URL(url), opt))
 }
@@ -178,9 +178,9 @@ test('Open API transports bind to the configured app, preserve long IDs, strip s
   await assert.rejects(game(), { code: 'PROVIDER_FAILED' })
   await assert.rejects(game(), { providerCode: 61502 })
   const n = requests.length
-  process.env.H5PORT_TT_APP_ID = tt + '2'
+  process.env.LIGHTFOLD_TT_APP_ID = tt + '2'
   await assert.rejects(call(), { code: 'TARGET_CONFLICT' })
-  delete process.env.H5PORT_WX_TOKEN
+  delete process.env.LIGHTFOLD_WX_TOKEN
   await assert.rejects(game(), { code: 'AUTH_REQUIRED' })
   assert.equal(requests.length, n)
 })
@@ -217,14 +217,14 @@ test('Legacy tools do not inherit mini game report credentials', async (t) => {
   isolate(t, () => {
     throw Error()
   })
-  process.env.H5PORT_REPORT_KEYS = 'private-file'
+  process.env.LIGHTFOLD_REPORT_KEYS = 'private-file'
   const check = childEnvironment()
-  for (const key of ['H5PORT_WX_TOKEN', 'H5PORT_TT_TOKEN', 'H5PORT_REPORT_KEYS']) assert.ok(!(key in check))
+  for (const key of ['LIGHTFOLD_WX_TOKEN', 'LIGHTFOLD_TT_TOKEN', 'LIGHTFOLD_REPORT_KEYS']) assert.ok(!(key in check))
   const r = await run(
     process.execPath,
     [
       '-e',
-      "console.log(JSON.stringify({ok:true,exposed:['H5PORT_TT_TOKEN','H5PORT_WX_TOKEN','H5PORT_REPORT_KEYS'].some(k=>k in process.env)}))",
+      "console.log(JSON.stringify({ok:true,exposed:['LIGHTFOLD_TT_TOKEN','LIGHTFOLD_WX_TOKEN','LIGHTFOLD_REPORT_KEYS'].some(k=>k in process.env)}))",
     ],
     os.tmpdir(),
   )

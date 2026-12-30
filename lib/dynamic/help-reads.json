@@ -25,11 +25,46 @@
       },
       "dateRange": { "start": "start", "end": "end", "maxDays": 90, "excludes": "days" }
     },
-    "video list": { "target": "toy-id" }
+    "video list": { "target": "toy-id" },
+    "notify": {
+      "added": "0.37",
+      "omit": ["new", "peek"],
+      "fixed": ["--peek"],
+      "description": "查看创作者通知摘要，固定 --peek，仅展示本机尚未提醒的通知，不推进提醒进度。",
+      "constraints": { "category": { "minimum": 0 }, "size": { "minimum": 1, "maximum": 50 } }
+    },
+    "shared-storage list": { "added": "0.37" },
+    "shared-storage detail": {
+      "added": "0.37",
+      "description": "查看共享存档详情和授权人数，不返回授权人资料。",
+      "constraints": { "storage-id": { "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$" } }
+    },
+    "video mine": {
+      "added": "0.37",
+      "constraints": { "page": { "minimum": 1 }, "size": { "minimum": 1, "maximum": 50 } }
+    }
   },
   "douyin": {
     "auth status": { "identity": true },
     "list": {},
-    "status": { "target": "task", "omit": ["dir"] }
+    "status": { "target": "task", "omit": ["dir"] },
+    "perf compare": {
+      "added": "0.37",
+      "rootRequired": true,
+      "constraints": {
+        "before": { "description": "优化前采集报告，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" },
+        "after": { "description": "优化后采集报告，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" },
+        "before-context": { "description": "前侧运行条件，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" },
+        "after-context": { "description": "后侧运行条件，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" }
+      }
+    },
+    "perf compare-package": {
+      "added": "0.37",
+      "rootRequired": true,
+      "constraints": {
+        "before": { "description": "优化前包体报告，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" },
+        "after": { "description": "优化后包体报告，相对 --root 的 .json 文件，最大 8 MiB，不接受链接" }
+      }
+    }
   }
 }

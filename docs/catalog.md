@@ -1,12 +1,12 @@
-# Lightfold 0.36.2 · 官方接口目录
+# Lightfold 0.37.0 · 官方接口目录
 
 `schema` 查目录、参数和调用限制。`api` 只接受已登记的完整方法名。显式执行涵盖[发行与构建](write-dispatch.md)及[小红书小工具上传与手机预览](#上传与手机预览)。账号操作复用官方工具已有的本机身份。Lightfold 不会自动登录、打开授权网页或更新工具。
 
 | 平台 | 官方目录来源 | 版本 | 收录 | 允许调用 |
 |---|---|---|---:|---:|
-| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.133，取自 CLI 2026.12.25 | 339 | 89 |
-| B 站 Toy | [toy --help-json](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | v0.9.2 | 29 | 10 |
-| 抖音互动小站 | [douyin-interact-bridge-cli --help-json](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md) | 1.3.1 | 28 | 10 |
+| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.133，取自 CLI 2026.12.25 | 339 | 100 |
+| B 站 Toy | [toy --help-json](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | v0.9.2 | 29 | 14 |
+| 抖音互动小站 | [douyin-interact-bridge-cli --help-json](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md) | 1.3.1 | 28 | 12 |
 | 微信助手 `wechat.helper` | [minigame-helper](https://gamemp.weixin.qq.com/doc/minigame-helper/guide/skillhub-install.html) 及 [Skill 契约](https://api.skillhub.cn/api/v1/skills/weixin-minigame-helper/file?path=references/onboarding/references/api-reference.md&version=1.0.8) | 0.1.57 | 45 | 4 |
 | 微信编译 `wechat.ci` | [miniprogram-ci](https://github.com/wechat-miniprogram/miniprogram-ci-dist) | 2.1.31 | 3 | 3 |
 | 微信服务端 `wechat.api` | [小游戏 API](https://developers.weixin.qq.com/minigame/dev/api-backend/index.md) 和[广告数据](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md)等 | 文档快照 | 60 | 16 |
@@ -15,7 +15,7 @@
 | 抖音服务端 `toutiao.api` | [小游戏 OpenAPI SDK](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview) 和[广告数据](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/traffic-master-advertising-data) | 文档快照 | 25 | 4 |
 | B 站小游戏 `bilibili.sgame` | [bili-sgame-cli](https://miniapp.bilibili.com/small-game-doc/guide/cli) | 2.1.27 | 9 | 2 |
 | B 站小游戏 `bilibili.sgame-api` | [服务端登录](https://miniapp.bilibili.com/small-game-doc/open/login/)及[支付](https://miniapp.bilibili.com/small-game-doc/sgame-recharge.html)等 | 文档 | 7 | 0 |
-| Poki `poki.cli` | [@poki/cli](https://developers.poki.com/guide/cli) 的完整 JSON 帮助 | 0.3.0 | 154 | 83 |
+| Poki `poki.cli` | [@poki/cli](https://developers.poki.com/guide/cli) 的完整 JSON 帮助 | 0.3.0 | 154 | 92 |
 | 233 乐园 `leyuan.cli` | [233 官方 Node 工具](https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0.2.38/233-skill.md) | 0.2.38 | 41 | 7 |
 | 233 乐园 `leyuan.api` | [支付服务端](https://doc.233leyuan.com/SDK/server_access.html) | v2 | 1 | 0 |
 | 支付宝小游戏 `alipay.minidev` | [minidev](https://www.npmjs.com/package/minidev) 小游戏命令 | 2.2.5 | 7 | 2 |
@@ -27,13 +27,42 @@
 
 用 `schema --plannable` 筛选 [21 个可在 CLI 直接调用的发行与构建动作](write-dispatch.md)。这 21 项已计入下列总数。
 
-按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、876 条记录，286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
+按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、876 条记录，312 项可调用，其中 280 项读取、9 项预检、23 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
 
 工具需安装在受信任的工程外目录。目录本身不授予平台权限。用 `providers[].prefix` 区分同渠道的不同来源。
 
+## 目录分层与新增读取
+
+~~~sh
+lightfold schema --stage all --json
+lightfold schema --stage index --json
+lightfold schema --stage schema --status RESTRICTED --json
+lightfold schema --added 0.37 --installed --json
+~~~
+
+| `stage` | 数量 | 调用方可以做什么 |
+|---|---:|---|
+| `index` | 325 | 搜索原生命令，输入或输出定义不完整 |
+| `schema` | 239 | 查看已声明的输入和输出，读取 `status` 和详情的 `reason` 了解限制 |
+| `callable` | 312 | 先核对入参、权限和目标，调用 `api --dry-run` |
+
+- `discovered` 表示已收录。`schemaComplete` 表示两侧都有定义，字段覆盖范围见 `outputCoverage`。`transportSupported` 指该方法已有获准使用的执行路径。`authorization` 是凭据方式，不表明当前账号获权。
+- `verification` 区分随包快照 `offline`、文档 `documented` 和本机核对 `tool-checked`。实际调用要另看回执、目标与返回字段。`--added` 只跟踪从 0.37 开始标记的新增开放项，支持按 `主版.次版` 筛选。
+- `summary.stages` 和 `summary.statuses` 汇总本次结果。`providers[].matched` 与 `matchedSummary` 只算命中项，`total` 与 `summary` 保留来源在此命名前缀下的全量统计。缺工具或版本冲突时检查 `ok` 和 `providers[].code`。
+- 564 项暂未开放，包括 424 项 `WRITE_DISABLED`、86 项 `RESTRICTED`、54 项 `UNSUPPORTED_METHOD`。23 项 `EXECUTE_REQUIRED` 中，`--plannable` 只筛选 21 项通用发行与构建调用。另外两项是要求原生工程的[小工具上传与预览](#上传与手机预览)。
+
+| `--added 0.37` | 新增读取 | 结果边界 |
+|---|---|---|
+| TapTap · 11 | 包体 V2、小游戏基础配置、升级隐私、服务域名、画廊投稿、角色和权限、推送对象预检、自动化测试性能、采集函数、激活码统计 | 只返回声明字段，排除密钥、激活码原文、投稿人和领取人身份。链接预检不发送推送 |
+| Poki · 9 | 试玩录像、评审、聊天建议、建议申请、游戏变更申请、动态缩略图、GitHub 构建、联机大厅、媒体资源 | 限定游戏与目标，不返回录制地址、大厅加入码或签名链接 |
+| B 站 Toy · 4 | 通知、共享存档列表和详情、我的视频 | `notify` 固定 `--peek`，不更新提醒进度，排除正文和授权人资料 |
+| 抖音互动小站 · 2 | `perf.compare`、`perf.compare-package` | 从 `--root` 读取相对路径的 JSON 对象，每个最多 8 MiB，拒绝链接，返回指标或体积差异 |
+
+0.37 在 TapTap 1.0.133 上实际查询了 `app.list-packages-v2`、`app.get-mini-app-base-config`、`game-service.domain-config.get`、`member.list-roles` 和 `member.list-role-permissions`。其余 6 项缺少适用的真实资源。Toy、互动小站和 Poki 缺少已授权会话。26 项均通过本机工具目录核对和离线调用测试，后 21 项未验证线上结果。没有执行线上写入。
+
 ## TapTap
 
-先运行 `lightfold schema taptap --installed --callable --json`。TapTap CLI 的版本号与它提供的接口目录版本号各自独立。随包目录 1.0.133 与已核验的 1.0.128 均可使用 83 项读取、6 项[显式发行调用](write-dispatch.md)。新增的 10 个原生方法只提供元数据。
+先运行 `lightfold schema taptap --installed --callable --json`。TapTap CLI 的版本号与它提供的接口目录版本号各自独立。随包目录 1.0.133 有 94 项读取。已核验的 1.0.128 有 93 项读取，缺少 `app.list-packages-v2`。两版均支持 6 项[显式发行调用](write-dispatch.md)。
 
 下列方法均以 `taptap.` 开头。两版的入参和授权要求一致。缺失的可选字段应保留为缺失。
 
@@ -52,7 +81,7 @@
 
 ## 第三方调用
 
-[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 339 项含 335 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 286 条可调用方法，82 条沿用原生输出定义，60 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
+[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 339 项含 335 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 312 条可调用方法，82 条沿用原生输出定义，86 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
 
 ## 从目录到调用
 
@@ -129,7 +158,7 @@ lightfold api redminitool.list --root ./native-project --input '{"pageNum":1,"pa
 |---|---|
 | `upload-check` | 在禁网临时目录对文件副本执行官方 SDK 校验。默认检查 [H5 ZIP](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/docs/h5-zip.md) 的根入口、路径、CRC、条目数量及大小。压缩包最多 10 MiB，解压后最多 30 MiB，最多 2000 项。Lightfold 还按[资源加载规则](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/docs/capability-resource-loading.md)检查根目录 index.html。遇到可执行内联脚本会在传输前返回 `INLINE_SCRIPT`。将代码移入包内 JS 文件并用 src 引用。图片只检查文件类型和大小。返回 `file-only` 和摘要，不检查图标尺寸、实际渲染或线上可用性。 |
 | `preview-check`、`edit-check`、`submit-check` | 使用官方 CLI 同版 SDK 校验参数。返回 `parameters-only`。不验证文件 ID、类目是否存在或账号是否获得相关权限。不会上传、生成预览、保存或提审。 |
-| `agent-management.status` | 检查 `--root` 原生项目托管状态，无须 `h5port.json`。托管关闭时，以下账号操作会返回 `CAPABILITY_DISABLED`。 |
+| `agent-management.status` | 检查 `--root` 原生项目托管状态，无须 `lightfold.json`。托管关闭时，以下账号操作会返回 `CAPABILITY_DISABLED`。 |
 | `auth.status` | 只检查默认生产环境下已有文件会话和有效期，不验证服务端权限。凭据不可用时返回 `AUTH_REQUIRED`。不读取钥匙串，不登录、续期或迁移授权。 |
 | `list`、`status`、`history`、`config` | 复用官方 SDK 固定的四条 GET，默认来源为 `thirdAgent`。列表和详情保留作品 ID、可用名称、状态及版本。详情和历史需指定 `appId`，历史的 `requestedAppId` 来自请求。配置保留可选项编码及平台实际返回的价格区间、赠言上限。仅接受用户私有目录和文件，拒绝自定义账号目录、环境、来源或服务地址。 |
 
@@ -171,7 +200,7 @@ lightfold api redminitool.preview --root ./native-project --input - --dry-run --
 
 ## 五个平台的调用边界
 
-0.30 新增的五个平台合计 228 项定义。其中 93 项允许读取，4 项允许预检。读取包括本机帮助、数据字典和版本号。它们不代表账号授权、线上收入或发布成功。新增的 10 项服务端定义均只供查阅，包含签发凭据、一次性登录、支付和玩家身份相关接口。不要把凭据、订单号或玩家标识传给 Lightfold。
+0.30 新增的五个平台合计 228 项定义。目前 102 项允许读取，4 项允许预检。读取包括本机帮助、数据字典和版本号。它们不代表账号授权、线上收入或发布成功。新增的 10 项服务端定义均只供查阅，包含签发凭据、一次性登录、支付和玩家身份相关接口。不要把凭据、订单号或玩家标识传给 Lightfold。
 
 ~~~sh
 lightfold schema bili-sgame --installed --json
@@ -191,7 +220,7 @@ lightfold api quickgame.qg.build --root ./quick-game --json
 - **支付宝小游戏**　`build` 只接受含 game.js 和 game.json 的原生工程，检查实际编译输出。需要 macOS、sandbox-exec 和已缓存的官方 Lancer 0.0.6。上传版本查询 `alipay.minidev.app.get-uploaded-version` 使用 minidev 现有身份和明确的 `appId` 或 Lightfold 工程绑定。上游返回 0.0.0 时报告 `VERSION_UNCONFIRMED`。预览与真机调试会上传，均禁用。
 - **快游戏联盟**　`qg --help` 只列出 init，使用 `schema quickgame` 查其他入口。预检复制可信原生工程的 src 目录，需要 game.js、manifest.json、图标及联盟版本 1300。 macOS 使用 sandbox-exec，Linux 构建需 bubblewrap。只检查新生成的调试 RPK 及声明的分包，核对包名、版本和构建类型。不会保留调试包、调用正式签名或登录厂商后台。[联盟文档](https://gamedoc.aiservhub.com/)中的统一数据与运营仍标为待支持。
 
-官方工具独立安装，使用工程外可信 PATH。233 优先检查用户目录的 `.233-agent/233`。缺少外部工具时也可识别受信任的 `~/.h5port/tools` 本机版本缓存。目录和调用不会安装或更新工具。预检只处理可信项目，禁网隔离不可用时会报错。声明为 `native-project` 的方法需要原生目录，`binding` 才使用 h5port.json，`none` 不接受 `--root`。
+官方工具独立安装，使用工程外可信 PATH。233 优先检查用户目录的 `.233-agent/233`。缺少外部工具时也可识别受信任的 `~/.lightfold/tools` 本机版本缓存。目录和调用不会安装或更新工具。预检只处理可信项目，禁网隔离不可用时会报错。声明为 `native-project` 的方法需要原生目录，`binding` 才使用 lightfold.json，`none` 不接受 `--root`。
 
 ## 小游戏调用
 
@@ -222,7 +251,7 @@ lightfold api toutiao.api.ad.income.query --root ./game-port --input '{"start_da
 
 缺少编译和报表工具时，可以另行运行 `lightfold connect --setup --to wechat,toutiao` 准备官方缓存，该操作会下载工具。目录和通用执行器不会自行安装。微信助手和抖音 IDE 由各自的官方渠道安装。
 
-服务端直连只接受已有凭据。微信使用 `H5PORT_WX_APP_ID`、`H5PORT_WX_TOKEN`，抖音使用 `H5PORT_TT_APP_ID`、`H5PORT_TT_TOKEN`。可提供相应的 `H5PORT_WX_EXPIRES_AT` 或 `H5PORT_TT_EXPIRES_AT`。使用 `--root` 时，已设置的 `H5PORT_REPORT_KEYS` 优先指向工程外、仅本人可读写的已有报表凭据清单。没有 AppSecret 或签发令牌入口。
+服务端直连只接受已有凭据。微信使用 `LIGHTFOLD_WX_APP_ID`、`LIGHTFOLD_WX_TOKEN`，抖音使用 `LIGHTFOLD_TT_APP_ID`、`LIGHTFOLD_TT_TOKEN`。可提供相应的 `LIGHTFOLD_WX_EXPIRES_AT` 或 `LIGHTFOLD_TT_EXPIRES_AT`。使用 `--root` 时，已设置的 `LIGHTFOLD_REPORT_KEYS` 优先指向工程外、仅本人可读写的已有报表凭据清单。没有 AppSecret 或签发令牌入口。
 
 `auth.identity` 区分本地凭据绑定与远端归属核验。仅绑定时会拒绝响应中明确不匹配的 AppID，未回显 AppID 不足以证明归属。微信流量主报表先以同一令牌查广告位核对 AppID，预演会显示 `precheck`。抖音广告查询的 `Common` 由执行器生成，收入查询按照官方示例同步顶层分页字段。对订单、回调、密钥、原始调试内容和未经核对的命令仅展示说明。
 
@@ -243,11 +272,18 @@ TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snap
 
 ## English
 
-TapTap CLI and catalog versions can differ. Run `lightfold schema taptap --installed --callable --json`. Both reviewed catalogs (1.0.133 and 1.0.128) support 83 reads and six explicit release operations. The ten new native methods are discoverable only. Plans use the bundled 1.0.133 contract. Older installations report `installedVersion` separately. Both normalized catalogs must match the reviewed digests for compatibility. Execution also checks native shortcut help, with and without the optional global `--profile` flag.
+Use `lightfold schema --stage all --json` for all 876 entries. `index` (325) lacks a complete pair of schemas. `schema` (239) describes both sides but has no approved binding. `callable` (312) comprises 280 reads, nine preflights and 23 explicit operations. Of the remaining 564 methods, 424 have writes disabled, 86 are restricted and 54 are unsupported. Inspect `status` and `reason` for the exact method. `--plannable` covers 21 release/build operations. The two MiniTool writes use their own native project checks.
+
+The top-level `summary` and each provider’s `matched` and `matchedSummary` reflect the filters. Provider `total` and `summary` cover the entire selected prefix. `authorization` describes the credential mechanism. `verification` identifies a bundled definition (`offline`), a document (`documented`) or a local tool check (`tool-checked`). None verifies account access.
+
+Use `lightfold schema --added 0.37 --installed --json` to compare the 26 additions with the four relevant tools. All passed local catalog checks and offline tests. TapTap returned real results for package listing V2, mini game base config, service domains, roles and role permissions. The other six TapTap methods lacked suitable resources. Nine Poki reads, four Toy reads and two Douyin site comparisons lacked authenticated sessions. No live writes ran. Toy uses `--peek`. Douyin requires relative, non-linked JSON reports up to 8 MiB each under `--root`. Results are restricted to the fields in `output`.
+
+
+TapTap CLI and catalog versions can differ. Run `lightfold schema taptap --installed --callable --json`. Catalog 1.0.133 has 94 reads. Version 1.0.128 has 93 and lacks `app.list-packages-v2`. Both support six explicit release operations. Plans use the bundled 1.0.133 contract. Older installations report `installedVersion` separately. Both normalized catalogs must match the reviewed digests for compatibility. Execution also checks native shortcut help, with and without the optional global `--profile` flag.
 
 Set `TAPTAP_CLI_PROFILE` to select a profile for the TapTap CLI only. If the returned catalog version or digest conflicts with the pre-call check, the read fails or the write outcome becomes unknown. Check the platform before retrying.
 
-The six reads in the [table above](#taptap) retain their inputs and authorization requirements. Activity details, activity status and filing progress gain optional fields. The package methods have updated descriptions. Do not infer values for absent fields. All six reads ran against a live 1.0.133 account. Coverage of optional field variants, the older catalog and all writes was offline. Across the other 19 sources we checked 13 installed tools against their snapshots and reviewed six documentation snapshots locally.
+The six reads in the [table above](#taptap) retain their inputs and authorization requirements. Activity details, activity status and filing progress gain optional fields. The package methods have updated descriptions. Do not infer values for absent fields. In 0.36.2 all six reads ran against a live 1.0.133 account. Coverage of optional field variants, the older catalog and all writes was offline. Across the other 19 sources we checked 13 installed tools against their snapshots and reviewed six documentation snapshots locally.
 
 Use `schema xhs` for both Xiaohongshu products. Install the pinned tools outside your project as shown [above](#小红书). MiniTool requires Node.js 22.20+ and Git. Public docs and the four offline checks need no login. Omit `--dry-run` to run the checks. Account operations require a native project with Agent management enabled and a valid local file session. Lightfold does not log in or refresh tokens. Mini games expose local CLI help, version and two documentation-only API contracts.
 
@@ -261,7 +297,7 @@ MiniTool exposes two high-risk writes through `api`. Both require `--root` point
 
 Unknown remote outcomes are never retried automatically. Listing edits, review submission and publishing are unavailable through `api`.
 
-The five platforms added in 0.30 include 228 definitions, with 93 permitted reads and four preflights. Ten server methods are documentation-only. The counts include local help, metadata and validation. Use `--installed` for tool checks. The CLI looks outside the game directory and supports an existing private tool cache. No tool or credential is installed or refreshed by discovery.
+The five platforms added in 0.30 include 228 definitions, with 102 permitted reads and four preflights. Ten server methods are documentation-only. The counts include local help, metadata and validation. Use `--installed` for tool checks. The CLI looks outside the game directory and supports an existing private tool cache. No tool or credential is installed or refreshed by discovery.
 
 - Bilibili mini games use `schema bili-sgame`. Only CLI version and help are available for execution. Official `serve` uploads a build. Keep Toy credentials separate.
 - Poki exposes 18 tables, 15 metrics and 17 templates. Thirteen game-level templates can be used with `data.run`. Use `validateOnly: true` for offline validation. `data.query` always validates locally. Pass the query as a JSON string. A successful validation does not verify account access or revenue.
@@ -276,4 +312,4 @@ Provide one JSON object via `--input` or stdin with `--input -`. Use string IDs 
 
 For mini games, inspect `rootMode` and `auth`. Use an absolute `input.workspace` for the WeChat helper. The `wechat.ci` preflight takes a native WeChat game directory and compiles a copy with networking disabled. Douyin IDE and dymg account queries omit `--root`. Per-game queries take either an explicit `appId` or a Lightfold project via `--root`. The dymg CLI requires Node.js 24.x and a separate, unexpired session.
 
-HTTPS reads require matching `H5PORT_WX_APP_ID` and `H5PORT_WX_TOKEN`, or `H5PORT_TT_APP_ID` and `H5PORT_TT_TOKEN`. A protected `H5PORT_REPORT_KEYS` file may be used with a bound project. No credential is issued or refreshed. A local ID binding alone does not prove remote ownership. WeChat ad reports first verify inventory ownership. A failed local validation, expired credential or unavailable metric must remain distinguishable from zero.
+HTTPS reads require matching `LIGHTFOLD_WX_APP_ID` and `LIGHTFOLD_WX_TOKEN`, or `LIGHTFOLD_TT_APP_ID` and `LIGHTFOLD_TT_TOKEN`. A protected `LIGHTFOLD_REPORT_KEYS` file may be used with a bound project. No credential is issued or refreshed. A local ID binding alone does not prove remote ownership. WeChat ad reports first verify inventory ownership. A failed local validation, expired credential or unavailable metric must remain distinguishable from zero.

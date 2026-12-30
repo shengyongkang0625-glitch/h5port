@@ -1,3 +1,16 @@
+# 0.36.2 → 0.37.0
+
+- `lightfold init --example` 在 `lightfold-example/` 创建示例。新工程配置使用 `lightfold.json`，状态使用 `.lightfold/`。旧工程可原地打开，沿用旧文件 `h5port.json` 和已有的 `.h5port/` 账本。不会自动重命名、复制密钥或合并账本。同一目录发现两份配置或两份状态时先核对备份和绑定，再保留一套。
+- 新代码使用 `window.Lightfold`、`lightfold.js`、`lightfold:start` 和 `lightfold:finish`。构建器检测到旧源码直接使用旧 SDK 名称、事件或宿主模块时启用兼容。动态拼接的名称需自行核对。已登记的抖音事件 ID、用户身份存储键和 TapTap 幂等键保持不变。
+- 推荐环境变量前缀 `LIGHTFOLD_`。旧 `H5PORT_` 仅作回退。请成组切换同一平台的 ID、令牌和有效期，避免混用。已有工具缓存仍可读取。微信和抖音的 20 项服务端调用因授权字段改名需要刷新 `contractSha256`。
+- 旧的 286 个调用名保留。用 `lightfold schema --added 0.37 --json` 获取本次新增的 26 项读取。查看[目录分层与核验范围](catalog.md#目录分层与新增读取)。
+
+## English upgrade notes
+
+New projects use `lightfold.json` and `.lightfold/`. Earlier projects keep their ledger. Resolve duplicate manifests or state directories before continuing. The runtime exposes `window.Lightfold` and `lightfold:start` / `lightfold:finish`. Direct legacy references enable compatibility aliases. Review any dynamically constructed references. Registered event IDs and persistent identity keys are unchanged.
+
+Use `LIGHTFOLD_` environment variables, switching each platform’s credentials together. Refresh cached contracts for the 16 WeChat and four Douyin server methods. All 286 prior method names remain available. See [catalog changes and evidence](catalog.md#english).
+
 # 0.36.1 → 0.36.2
 
 - 刷新缓存的 TapTap Schema 和契约摘要。随包目录升级到 1.0.133，兼容已核验的 1.0.128。命令名不变，两版均支持 83 项读取和 6 项显式发行调用。旧版实际调用返回 `installedVersion`。详见[字段变化](catalog.md#taptap)。

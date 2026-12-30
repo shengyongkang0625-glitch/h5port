@@ -55,9 +55,9 @@ test('多层目录 ZIP 一次出四包。保留原件和各包摘要，重复接
     const entry = row.kind === 'mini' ? 'game.js' : 'index.html'
     assert.ok(readBundle(bytes, entry).has(entry))
   }
-  const before = fs.readFileSync(file(r.root, 'h5port.json'))
+  const before = fs.readFileSync(file(r.root, 'lightfold.json'))
   assert.match(run(1, 'init', '小 岛.zip').error, /不覆盖/)
-  assert.deepEqual(fs.readFileSync(file(r.root, 'h5port.json')), before)
+  assert.deepEqual(fs.readFileSync(file(r.root, 'lightfold.json')), before)
   assert.deepEqual(fs.readFileSync(file('小 岛.zip')), raw)
   assert.equal(fs.readFileSync(file(r.root, 'web/index.html'), 'utf8'), html)
   assert.ok(
@@ -208,7 +208,7 @@ test('静态 SVG 基础形状和旋转组规约，不允许外部资源、脚本
 })
 test(
   '从 CLI 验收到复查不同批次，截图与本次各渠道 ZIP 一起保留',
-  { skip: !process.env.H5PORT_TEST_CHROME },
+  { skip: !process.env.LIGHTFOLD_TEST_CHROME },
   (t) => {
     const { file, run } = env(t)
     fs.writeFileSync(file('view.html'), html)

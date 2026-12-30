@@ -12,7 +12,7 @@ import { passed, preflight } from '../lib/preflight.mjs'
 import { open } from '../lib/store.mjs'
 import { releaseIssue } from '../lib/release-proof.mjs'
 
-const example = path.join(home, 'starter/harbor.html')
+const example = path.join(home, 'starter/example.html')
 function trial(t, to) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-new-'))
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
@@ -67,7 +67,7 @@ test('有真实上传历史的工程禁止改绑，变更后的配置也不会�
   }
   const changed = { ...opts, 'app-id': 'wx1234567812345679', 'replace-binding': true }
   await assert.rejects(connect(p, changed), /已有发行/)
-  const file = path.join(p.root, 'h5port.json')
+  const file = path.join(p.root, 'lightfold.json')
   const updated = JSON.stringify({ ...p.cfg, name: 'Changed' })
   fs.writeFileSync(file, updated)
   await assert.rejects(connect(p, { ...opts, 'ad-unit': 'unit1' }), /配置已变化/)
@@ -103,7 +103,7 @@ test('本机模拟官方预检仅预览，包内容变更、账号未确认、�
   assert.equal(stale.items[0].samePackage, false)
   assert.equal(stale.ok, false)
   const account = async () => {
-    fs.appendFileSync(path.join(p.root, 'h5port.json'), ' ')
+    fs.appendFileSync(path.join(p.root, 'lightfold.json'), ' ')
     return { status: 'matched' }
   }
   await assert.rejects(preflight(p, { api: { ...api, account } }), /预检期间工程配置已修改/)
@@ -113,7 +113,7 @@ test('本机模拟官方预检仅预览，包内容变更、账号未确认、�
   assert.equal(passed('bilibili', { level: 'static-package', findings: [], uploaded: true }), false)
 })
 
-test('四端分别只留一张首帧，无跨端评分', { skip: process.env.H5PORT_TEST_CHROME !== '1' }, async (t) => {
+test('四端分别只留一张首帧，无跨端评分', { skip: process.env.LIGHTFOLD_TEST_CHROME !== '1' }, async (t) => {
   const { p, imported } = trial(t)
   const r = await prepareLocal(p, { imported, verify: true })
   assert.equal(r.summary.rendered, 4, JSON.stringify(r.items))

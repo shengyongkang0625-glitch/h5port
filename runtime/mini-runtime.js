@@ -1,5 +1,5 @@
 // Runtime entry. Mounted directly in the host process using the screen canvas.
-const createLayout = require('./hp-layout.js')
+const createLayout = require('./lightfold-layout.js')
 module.exports = function mount(host, port, run, config) {
   const screen = host.createCanvas()
   const sys = host.getWindowInfo ? host.getWindowInfo() : host.getSystemInfoSync()
@@ -503,7 +503,7 @@ module.exports = function mount(host, port, run, config) {
           },
         }
       },
-      H5Port: api,
+      Lightfold: api,
       ontouchstart: null,
       ontouchmove: null,
       ontouchend: null,
@@ -539,7 +539,7 @@ module.exports = function mount(host, port, run, config) {
     }
     Object.assign(win, globals)
     const controls = config.touchLook
-      ? require('./hp-touch.js')(document, emit, now, W, H, config.touchLook === 'wasd' ? 'wasd' : config.touchLook === 'arrows')
+      ? require('./lightfold-touch.js')(document, emit, now, W, H, config.touchLook === 'wasd' ? 'wasd' : config.touchLook === 'arrows')
       : null
     events(win)
     events(document)
@@ -555,8 +555,8 @@ module.exports = function mount(host, port, run, config) {
         track('game_finish')
       }
     }
-    win.addEventListener('h5port:start', begin)
-    win.addEventListener('h5port:finish', end)
+    win.addEventListener('lightfold:start', begin)
+    win.addEventListener('lightfold:finish', end)
     let field
     function handleInput(e) {
       if (!field) return
@@ -592,7 +592,7 @@ module.exports = function mount(host, port, run, config) {
     const padWidth = Math.min(60, W / (config.touchKeys?.length || 1))
     const padHeight = Math.min(42, H / (config.touchKeys?.length || 1))
     const pads = (config.touchKeys || []).map((code, i, a) => ({
-      id: 'hp-key-' + code,
+      id: 'lightfold-key-' + code,
       tag: 'button',
       code,
       text:
@@ -609,7 +609,7 @@ module.exports = function mount(host, port, run, config) {
       focusInput,
       blurInput,
       ...win,
-      gpu: config.kind === 'pixi' ? require('./hp-gpu.js') : undefined,
+      gpu: config.kind === 'pixi' ? require('./lightfold-gpu.js') : undefined,
       events,
       register(map, callbacks) {
         inline = map
@@ -638,9 +638,9 @@ module.exports = function mount(host, port, run, config) {
       hasFocus: () => !hidden,
     })
     if (['cocos', 'creator3'].includes(config.kind))
-      scope.cocos = require('./hp-cocos.js')(scope, config, emit)
-    if (config.kind === 'creator3') scope.creator3 = require('./hp-creator3.js')(scope, config, emit)
-    if (config.kind === 'laya' || config.kind === 'pixi') require('./hp-laya.js')(scope, config.kind)
+      scope.cocos = require('./lightfold-cocos.js')(scope, config, emit)
+    if (config.kind === 'creator3') scope.creator3 = require('./lightfold-creator3.js')(scope, config, emit)
+    if (config.kind === 'laya' || config.kind === 'pixi') require('./lightfold-laya.js')(scope, config.kind)
     for (const [id, content] of config.blocks || []) {
       const n = tree.make('script')
       n.id = id
@@ -649,7 +649,7 @@ module.exports = function mount(host, port, run, config) {
       tree.head.appendChild(n)
     }
     if (typeof GameGlobal !== 'undefined')
-      GameGlobal.__H5PortInspect = () => ({
+      GameGlobal.__LightfoldInspect = () => ({
         ...stats,
         touchControls: controls?.stats,
         nodes: (controls?.nodes() || []).concat(tree.inspect(), pads).map(shift),

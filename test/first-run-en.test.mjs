@@ -27,14 +27,14 @@ test('English example builds without running game code and check requires explic
   const report = stdout.match(/(.+report\.json)/)[1]
   assert.equal(JSON.parse(fs.readFileSync(path.join(cwd, report))).verificationRequested, false)
   const existing = run(1, 'init', '--example', '--en')
-  assert.match(existing.stderr, /already exists.*check --verify --en --root harbor-port.*--out/)
-  assert.equal(fs.readdirSync(path.join(cwd, 'harbor-port', 'delivery')).length, 1)
+  assert.match(existing.stderr, /already exists.*check --verify --en --root lightfold-example.*--out/)
+  assert.equal(fs.readdirSync(path.join(cwd, 'lightfold-example', 'delivery')).length, 1)
 })
 
 test('English file guidance preserves other diagnostics and keeps JSON and default output unchanged', (t) => {
   const { cwd, run } = trial(t)
   assert.match(run(1, 'init', 'missing.zip', '--en').stderr, /not found.*--example --en/)
-  assert.match(run(1, 'check', '--verify', '--en').stderr, /h5port\.json.*--root/)
+  assert.match(run(1, 'check', '--verify', '--en').stderr, /lightfold\.json.*--root/)
   fs.writeFileSync(path.join(cwd, 'bad.zip'), 'invalid')
   const raw = JSON.parse(run(1, 'init', 'bad.zip', '--json').stdout).error
   assert.ok(run(1, 'init', 'bad.zip', '--en').stderr.includes(raw))
@@ -45,9 +45,9 @@ test('English file guidance preserves other diagnostics and keeps JSON and defau
   assert.match(run(0, 'init', '--example', '--out', 'default').stdout, /Lightfold.*Beacon Bay/)
 })
 
-test('English verification builds the ZIP and checks first frames', { skip: process.env.H5PORT_TEST_CHROME !== '1' }, (t) => {
+test('English verification builds the ZIP and checks first frames', { skip: process.env.LIGHTFOLD_TEST_CHROME !== '1' }, (t) => {
   const { cwd, run } = trial(t)
-  const page = fs.readFileSync(path.join(home, 'starter/harbor.html'))
+  const page = fs.readFileSync(path.join(home, 'starter/example.html'))
   fs.writeFileSync(path.join(cwd, 'game.zip'), archive(new Map([['index.html', page]])))
   const { stdout } = run(0, 'init', './game.zip', '--verify', '--en')
   assert.match(stdout, /Built 4\/4.*First frames 4\/4/)

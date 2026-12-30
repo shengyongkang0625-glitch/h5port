@@ -19,9 +19,9 @@ test('文档中的 SDK 回调只作为静态提示，不会产生验奖结果', 
 })
 
 test('识别多段内联脚本中的回调，并区分旧播放接口', () => {
-  const html = '<script>const hp = window.H5Port</script><script>hp?.reward("item", key, commit)</script>'
+  const html = '<script>const hp = window.Lightfold</script><script>hp?.reward("item", key, commit)</script>'
   assert.equal(sdkReadiness([['index.html', html]]).callbackDetected, true)
-  const legacy = scan('globalThis.H5Port.rewarded()')
+  const legacy = scan('globalThis.Lightfold.rewarded()')
   assert.equal(legacy.playbackDetected, true)
   assert.equal(legacy.callbackDetected, false)
   assert.match(legacy.message, /播放调用/)
@@ -29,9 +29,9 @@ test('识别多段内联脚本中的回调，并区分旧播放接口', () => {
 
 test('忽略注释、字符串、无回调调用和同名的其他对象', () => {
   const result = scan([
-    '// H5Port.reward("item", key, grant)',
-    'const text = "window.H5Port.rewarded()"',
-    'const hp = window.H5Port',
+    '// Lightfold.reward("item", key, grant)',
+    'const text = "window.Lightfold.rewarded()"',
+    'const hp = window.Lightfold',
     'hp.reward("item", key)',
     'function unrelated(hp) { hp.reward("item", key, grant) }',
   ].join('\n'))
@@ -42,7 +42,7 @@ test('忽略注释、字符串、无回调调用和同名的其他对象', () =>
 })
 
 test('解析失败保留不确定性，不回显脚本', () => {
-  const result = scan('H5Port.reward(privateValue, ')
+  const result = scan('Lightfold.reward(privateValue, ')
   assert.equal(result.partial, true)
   assert.equal(result.callbackDetected, false)
   assert.doesNotMatch(JSON.stringify(result), /privateValue/)

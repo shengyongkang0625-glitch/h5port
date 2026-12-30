@@ -67,10 +67,10 @@ window.addEventListener(
       }
       const style = document.createElement('style')
       document.head.append(style)
-      frame.setAttribute('data-h5port-frame', '')
-      box.setAttribute('data-h5port-board', '')
-      const parent = '[data-h5port-frame]',
-        game = '[data-h5port-board]'
+      frame.setAttribute('data-lightfold-frame', '')
+      box.setAttribute('data-lightfold-board', '')
+      const parent = '[data-lightfold-frame]',
+        game = '[data-lightfold-board]'
       const cells = kids
         .map((el, i) => {
           if (el === box) return ''

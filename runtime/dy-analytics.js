@@ -4,13 +4,13 @@
   const incentives = ['reward_offer', 'reward_unavailable', 'reward_click', 'ad_request', 'ad_show', 'ad_reward', 'ad_skip', 'ad_error', 'reward_grant']
   const counts = Object.create(null)
   const previous = track
-  const simulated = c.simulate || host.__H5PortSimulation === true || c.unit === 'local-test'
+  const simulated = c.simulate || host.__LightfoldSimulation === true || c.unit === 'local-test'
   let ide = false
   try {
     ide = /^(devtools|simulator|ide)$/i.test(host.getSystemInfoSync?.().platform || '')
   } catch {}
   // Only the official simulator records a diagnostic counter. Reset on every launch.
-  const key = 'hp:dy:events:' + c.game + ':' + c.version
+  const key = 'lightfold:dy:events:' + c.game + ':' + c.version
   const session = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12)
   const save = () => {
     try { host.setStorageSync(key, JSON.stringify({ session, counts })) } catch {}

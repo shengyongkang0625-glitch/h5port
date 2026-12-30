@@ -17,7 +17,7 @@ test('小游戏路线只接受显式动作和受支持的断言', () => {
 })
 
 test('按外部路线点按，再逐项检查文字、存档和本地广告回调', {
-  skip: process.env.H5PORT_TEST_CHROME !== '1',
+  skip: process.env.LIGHTFOLD_TEST_CHROME !== '1',
 }, async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-mini-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))

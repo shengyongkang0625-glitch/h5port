@@ -60,6 +60,27 @@
   "game-event-funnels list": { "projectFields": { "gameId": "gameId" } },
   "game-event-funnels get": { "projectFields": { "gameId": "gameId" } },
   "media-kit list": { "projectFields": { "gameId": "gameId" }, "fields": "game_id,asset_type,status,filename,size" },
+  "playtest-recordings list": {
+    "added": "0.37",
+    "projectFields": { "gameId": "gameId" },
+    "fields": "game_id,version_id,state,archived_at"
+  },
+  "reviews get": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
+  "chat-suggestions list": {
+    "added": "0.37",
+    "projectFields": { "gameId": "gameId" },
+    "fields": "gameId,yesterdayUses,last7DaysUses,createdAt,updatedAt"
+  },
+  "chat-suggestion-requests get": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
+  "game-change-requests get": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
+  "animated-thumbnails get": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
+  "github-builds list": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
+  "netlib-lobbies list": {
+    "added": "0.37",
+    "projectFields": { "gameId": "gameId" },
+    "fields": "peer_count,ghosts,max_players,public,has_password,updated_at,created_at"
+  },
+  "media-kit get": { "added": "0.37", "projectFields": { "gameId": "gameId" } },
   "realtime users": { "projectFields": { "gameId": "gameId" } },
   "realtime c2p": { "projectFields": { "gameId": "gameId" } },
   "realtime errors": {}

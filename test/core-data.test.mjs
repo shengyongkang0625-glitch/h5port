@@ -14,12 +14,12 @@ function setup(t, channels) {
   const root = path.join(dir, 'game')
   fs.mkdirSync(root)
   const config = { id: 'demo', name: 'Test', source: 'web', version: '1.0.0', orientation: 'portrait', channels }
-  fs.writeFileSync(path.join(root, 'h5port.json'), JSON.stringify(config))
-  const saved = process.env.H5PORT_REPORT_KEYS
-  delete process.env.H5PORT_REPORT_KEYS
+  fs.writeFileSync(path.join(root, 'lightfold.json'), JSON.stringify(config))
+  const saved = process.env.LIGHTFOLD_REPORT_KEYS
+  delete process.env.LIGHTFOLD_REPORT_KEYS
   t.after(() => {
-    if (saved === undefined) delete process.env.H5PORT_REPORT_KEYS
-    else process.env.H5PORT_REPORT_KEYS = saved
+    if (saved === undefined) delete process.env.LIGHTFOLD_REPORT_KEYS
+    else process.env.LIGHTFOLD_REPORT_KEYS = saved
     fs.rmSync(dir, { recursive: true, force: true })
   })
   return root
@@ -48,13 +48,13 @@ test('TapTap device and extended metrics use the selected dates without updating
   assert.equal(find('iap').status, 'empty')
   assert.equal(calls.length, 9)
   assert(calls.every((x) => x.start_date === '2025-03-01' && x.end_date === end))
-  assert(!fs.existsSync(path.join(root, '.h5port')))
+  assert(!fs.existsSync(path.join(root, '.lightfold')))
 })
 
 test('WeChat checks retention bases and discards the batch on conflicting ownership', async (t) => {
   const root = setup(t, { wechat: { appId: wx, reportTool: 'wxstats' } })
-  process.env.H5PORT_REPORT_KEYS = path.join(root, '..', 'keys.json')
-  fs.writeFileSync(process.env.H5PORT_REPORT_KEYS, JSON.stringify([
+  process.env.LIGHTFOLD_REPORT_KEYS = path.join(root, '..', 'keys.json')
+  fs.writeFileSync(process.env.LIGHTFOLD_REPORT_KEYS, JSON.stringify([
     { game: 'demo', appId: wx, channel: 'wechat', token: 'test-secret' },
   ]), { mode: 0o600 })
   const inspect = (base, appid = wx) => dataCommand([], { ...read, root }, {

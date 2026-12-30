@@ -19,7 +19,7 @@ test('Poki 官方帮助的叶子路径、字典与可调用子集分开计数', 
   assert.equal(methods.length, 154)
   assert.equal(new Set(methods.map((m) => m.path.join(' '))).size, 154)
   const { items } = await catalog('poki.cli', { callable: true })
-  assert.equal(items.length, 83)
+  assert.equal(items.length, 92)
   assert.deepEqual(
     items.filter((m) => m.risk === 'preflight').map((m) => m.name),
     ['poki.cli.data.query'],
@@ -63,7 +63,7 @@ test('Poki 目标、分页、排序、日期和模板与官方参数一一对应
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-test-poki-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.writeFileSync(
-    path.join(root, 'h5port.json'),
+    path.join(root, 'lightfold.json'),
     JSON.stringify({
       id: 'poki-game',
       name: 'Game',
@@ -103,7 +103,7 @@ test('Poki 目标、分页、排序、日期和模板与官方参数一一对应
     'json',
   ])
   await assert.rejects(dry('data.run', { ...input, ...target }, root), { code: 'TARGET_CONFLICT' })
-  assert.equal(fs.existsSync(path.join(root, '.h5port')), false)
+  assert.equal(fs.existsSync(path.join(root, '.lightfold')), false)
   const page = await dry(
     'versions.list',
     { page: 2, pageSize: 50, sort: ['-created_at'], filter: ['state=done'] },

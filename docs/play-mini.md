@@ -1,6 +1,6 @@
 # 从小游戏 ZIP 离线试玩
 
-在包含 h5port.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome。CLI 已包含 playwright-core，无需在游戏目录安装。只测试你信任的游戏。
+在包含 lightfold.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome。CLI 已包含 playwright-core，无需在游戏目录安装。只测试你信任的游戏。
 
 ~~~sh
 lightfold play-mini --to wechat,toutiao --json

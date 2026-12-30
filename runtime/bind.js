@@ -23,8 +23,8 @@
    running=true
    port.track('game_start')
  }
- window.addEventListener('h5port:start',start)
- window.addEventListener('h5port:finish',finish)
+ window.addEventListener('lightfold:start',start)
+ window.addEventListener('lightfold:finish',finish)
  if(selectors?.startClick)document.addEventListener('click',e=>{
    try{if(e.target.closest?.(selectors.startClick))start()}catch{}
  },true)
@@ -39,4 +39,4 @@
    }
    setInterval(()=>{if(running)check()},300)
  }
-})(window.H5Port,/* SELECTORS */null)
+})(window.Lightfold,/* SELECTORS */null)

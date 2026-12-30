@@ -5,7 +5,7 @@
 1. 启动开发者工具，登录拥有该作品权限的账号。网页登录、IDE 登录和经营报表授权互相独立。
 2. 接入时可用 `lightfold init ./game.zip --version 1.0.3` 指定本次版本。进入工程后用 `lightfold connect --discover --to 抖音`，核对正式 AppID 后运行候选绑定命令。抖音小游戏用 `toutiao`，小站用 `douyin`。
 3. 在工程根目录运行下面的命令。首次使用时，核对官方客户端弹窗中的调用方。独立运行显示 Lightfold。由 Codex 代理执行时使用该代理的客户端名。拒绝授权后停止。
-4. macOS 下自动查找用户目录 .local/bin/douyinide 或官方应用默认目录。也可设置 H5PORT_DOUYIN_IDE 指向自己信任的官方启动程序绝对路径。禁止将游戏包内的可执行程序作为开发工具。
+4. macOS 下自动查找用户目录 .local/bin/douyinide 或官方应用默认目录。也可设置 LIGHTFOLD_DOUYIN_IDE 指向自己信任的官方启动程序绝对路径。禁止将游戏包内的可执行程序作为开发工具。
 
 ## 先用官方模拟器检查发行包
 
@@ -19,7 +19,7 @@ lightfold check --to toutiao --official --ide --journey journey.json --json
 - 省略 --ide 时，抖音的 --official 只做工具入口与包结构检查，level 为 tool-only。IDE 模式独立调用 douyinide，无需再安装 tt-minigame-ide-cli。
 - IDE 模式会将本次构建写入独立目录，按账号列表、AppID、项目路径、项目类型和窗口 ID 校验。触发模拟器编译后，再检查 tt 运行时、视口、非空截图和控制台。compiled 为 true 表明已观察到启动，未提供路线时 journeyVerified 仍为 false。
 - 加路线时，退出成功还需确认画面有变化且存档断言从不成立变为成立。原存档已满足条件时会停止。校验后请查看截图，动画、操作提示和遮挡仍需人工判断。IDE 没有返回编译版本指纹，因此只核对本机 ZIP 与运行目录文件，不能证明内存中每个字节的版本。
-- results[0].ideEvidence 指向工程 .h5port 下的本次记录。记录含 ZIP 的 SHA-256、窗口、视口及缩放、触控坐标、截图文件名与散列、错误数及请求数。截图可能包含游戏内容，分享前请检查。不会导出账号列表、原始存档、网络正文或完整控制台日志。
+- results[0].ideEvidence 指向工程 .lightfold 下的本次记录。记录含 ZIP 的 SHA-256、窗口、视口及缩放、触控坐标、截图文件名与散列、错误数及请求数。截图可能包含游戏内容，分享前请检查。不会导出账号列表、原始存档、网络正文或完整控制台日志。
 - 只运行可信代码。IDE 导入本机工程后，游戏可能写入存档并发起网络请求。`check` 不会清缓存、关闭其他窗口、上传版本或推送预览。请保留本次工程、截图和预检记录供后续核对。
 
 ## 上传、预览与调试
@@ -40,7 +40,7 @@ lightfold debug --ide --to toutiao --json
 
 `publish` 上传成功会**覆盖默认测试通道已有的测试版本**。执行前请核对 `results[0]` 的 `target`、`version` 和 `sha256`。收到回执后状态为 `uploaded`，不会自动提审或上线。若返回 `reused: true`，沿用的是本地记录。远端现状请在抖音开放平台的[开发版本管理](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/minigame/examineguide)中核对。
 
-如需在本次授权上传后显示开发版测试码，可在同一条上传命令前设置环境变量 `H5PORT_DY_QR=1`。仅对已识别的官方短链接在本机生成临时 PNG，路径写入标准错误，链接和图片不进入 JSON 回执。测试码只给获准的测试人员，验证后删除。历史回执不会重新生成测试码。不要为了取码重复上传。
+如需在本次授权上传后显示开发版测试码，可在同一条上传命令前设置环境变量 `LIGHTFOLD_DY_QR=1`。仅对已识别的官方短链接在本机生成临时 PNG，路径写入标准错误，链接和图片不进入 JSON 回执。测试码只给获准的测试人员，验证后删除。历史回执不会重新生成测试码。不要为了取码重复上传。
 
 遇到 `unknown` 或中断后仍显示 `running`，**不要直接重传**。确认上传进程已停止，再按 AppID、版本号、上传时间和更新日志核对默认通道。将下方的 `回执键` 替换为 `results[0].key` 或 `lightfold history --to toutiao --json` 中对应记录的 `k`。
 
@@ -72,7 +72,7 @@ lightfold debug --ide --to toutiao --diagnostic --execute --json
 lightfold debug --ide --to toutiao --file device.log --json
 ~~~
 
-`--file` 只做本地复核，不能与 `--execute` 或 `--diagnostic` 混用。Lightfold 提取 `H5PORT_FIELD` 记录，核对当前构建、阶段顺序和恢复后的帧数与绘制增量。只有 `review` 返回 `ok: true`，表示日志可供人工复核。其他判定退出码为 2，日志中的 `unknown` 表示设备平台不明。日志可修改，无法证明手机来源、扫码会话、实际画面或玩法，`sessionVerified` 和 `deviceVerified` 均保持 `false`。
+`--file` 只做本地复核，不能与 `--execute` 或 `--diagnostic` 混用。Lightfold 提取 `LIGHTFOLD_FIELD` 记录，核对当前构建、阶段顺序和恢复后的帧数与绘制增量。只有 `review` 返回 `ok: true`，表示日志可供人工复核。其他判定退出码为 2，日志中的 `unknown` 表示设备平台不明。日志可修改，无法证明手机来源、扫码会话、实际画面或玩法，`sessionVerified` 和 `deviceVerified` 均保持 `false`。
 
 ## 路线格式
 

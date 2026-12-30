@@ -6,7 +6,7 @@
     try {
       return !!(
         ops.ads &&
-        (c.unit !== 'local-test' || host?.__H5PortSimulation === true) &&
+        (c.unit !== 'local-test' || host?.__LightfoldSimulation === true) &&
         !retired &&
         ((!c.mini && c.simulate) || (typeof host?.createRewardedVideoAd === 'function' && (!c.mini || c.unit)))
       )
@@ -98,7 +98,7 @@
       const timer = setTimeout(() => finish('timeout'), 120000)
       try {
         /* SIMULATE */
-        simulation = c.mini && host?.__H5PortSimulation === true
+        simulation = c.mini && host?.__LightfoldSimulation === true
         ad = video || host.createRewardedVideoAd(c.mini ? { adUnitId: c.unit } : { orientation: c.orientation })
         const quick = c.channel === 'quickgame'
         // Only reuse an instance if its per-attempt listeners can be removed.

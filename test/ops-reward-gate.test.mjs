@@ -14,7 +14,7 @@ function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-ops-gate-'))
   const game = path.join(dir, 'game.html')
   fs.writeFileSync(game, '<canvas width="320" height="640"></canvas><script>' +
-    'const port=window.H5Port; function click(){port.reward("item","extra",()=>true)}</script>')
+    'const port=window.Lightfold; function click(){port.reward("item","extra",()=>true)}</script>')
   const { p } = intake(game, { out: path.join(dir, 'project'), to: 'TapTap,微信,抖音' })
   const db = open(p)
   t.after(() => {

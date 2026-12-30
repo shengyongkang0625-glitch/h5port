@@ -2,7 +2,7 @@
 
 [单次发行调用](write-dispatch.md)说明 21 条发行与构建命令的授权和回执，均可由 CLI 执行。
 
-Lightfold 0.36 的动态目录描述单次调用。调用方负责选择平台、处理交互、决定何时重试及保管回执。官方工具和账号仍须由调用者准备。参见[工具与权限](catalog.md)。
+Lightfold 0.37 的动态目录描述单次调用。调用方负责选择平台、处理交互、决定何时重试及保管回执。官方工具和账号仍须由调用者准备。参见[工具与权限](catalog.md)。
 
 动态目录用 `catalog(name)`、`invoke(name, {input, dryRun: true})`，旧版快捷查询用 `schema(channel, action)`、`query(channel, action, options)`。可先运行[无需账号的示例](../README.md)。`--plannable` 专门列出 21 项发行与构建调用。要包含小红书小工具的两项写入，请查 `lightfold schema --callable --risk high-risk-write --json`。
 
@@ -25,7 +25,7 @@ console.log(result.receipt.scope, result.receipt.sha256)
 
 ## 在宿主中加载微信官方 SDK
 
-在源码目录执行 `npm run dist -- /absolute/new-directory` 可在新目录内生成两个本地归档。已安装完整包时用下面的导入路径。只需要微信模块加载或单次发行调用时，可单独安装 `lightfold-interop-0.36.2.tgz` 并从 `lightfold-interop` 导入同名函数。它与 CLI 使用同一份代码，不含命令、安装脚本或第三方依赖。宿主仍需安装官方 SDK。要调用文件预检等命令，另需可访问完整 CLI。
+在源码目录执行 `npm run dist -- /absolute/new-directory` 可在新目录内生成两个本地归档。已安装完整包时用下面的导入路径。只需要微信模块加载或单次发行调用时，可单独安装 `lightfold-interop-0.37.0.tgz` 并从 `lightfold-interop` 导入同名函数。它与 CLI 使用同一份代码，不含命令、安装脚本或第三方依赖。宿主仍需安装官方 SDK。要调用文件预检等命令，另需可访问完整 CLI。
 
 已有 Node.js 服务可以直接复用模块加载和导出校验。传入宿主自身的依赖解析函数，保持 CJS 与 ESM 的查找位置一致。仅加载可信的官方依赖，无需全局 CLI。Lightfold 不代管私钥，不创建项目，也不会在此调用预览或上传。
 

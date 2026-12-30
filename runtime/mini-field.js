@@ -1,7 +1,7 @@
 // Included only in an exported diagnostic copy. No stable user or session ID.
 module.exports = function field(host, identity) {
   let platform = 'unknown',
-    simulated = host.__H5PortSimulation === true
+    simulated = host.__LightfoldSimulation === true
   for (const key of ['getDeviceInfo', 'getSystemInfoSync']) {
     try {
       const info = host[key]?.()
@@ -27,7 +27,7 @@ module.exports = function field(host, identity) {
   function report(phase) {
     if (failed) return
     stage = phase
-    console.log('H5PORT_FIELD ' + JSON.stringify({ ...base, phase, frames, draws }))
+    console.log('LIGHTFOLD_FIELD ' + JSON.stringify({ ...base, phase, frames, draws }))
     if (phase === 'error') failed = true
   }
   report('boot')

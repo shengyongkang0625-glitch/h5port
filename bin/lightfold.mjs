@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { hasProject } from '../lib/compat.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
@@ -31,6 +32,9 @@ function help(name) {
         : []),
       ...(['schema', 'api'].includes(name)
         ? [
+            'lightfold schema --added 0.37 --json   (new calls in this release)',
+            'lightfold schema --stage all --json   (index, schema or callable)',
+            'lightfold schema --status RESTRICTED --json   (filter by exact status)',
             'lightfold schema --plannable --json   (CLI dispatch, plan with --dry-run)',
             'lightfold schema taptap --search h5 --callable --json',
             'lightfold schema bilibili.toy --installed --json',
@@ -53,7 +57,7 @@ function help(name) {
             `lightfold api bilibili.toy.plaza.list --input '{"page":1,"size":3}' --dry-run --json`,
             '--input takes JSON or - for stdin. Supply IDs via input or --root. rootMode=binding uses a Lightfold project. native-project uses the platform project.',
             'callable indicates local permission. Check authentication separately. Use --installed for CLI checks. HTTP definitions come from official docs.',
-            'Read resultPath in the response. For TapTap, data.data.result holds the native result.',
+            'Read resultPath in the response. For TapTap, data.data.result holds the fields described by output.',
           ]
         : []),
       ...(name === 'native'
@@ -77,7 +81,7 @@ function help(name) {
     'lightfold ./game.zip --json   /   lightfold check --root game-port --official',
     'Use --help on a command. --json keeps the machine interface. Uploads require --execute.',
     '',
-    ...Object.values(commands).map((o) => o.name.padEnd(16) + o.description),
+    ...Object.values(commands).map((o) => o.name.padEnd(19) + o.description),
   ].join('\n')
 }
 
@@ -132,11 +136,22 @@ async function main() {
     const { json: _, ...filters } = opts
     if (Object.keys(filters).length) return catalog(x, filters)
     if (!x) {
-      const { providers, total } = await catalog()
+      const { providers, total, summary } = await catalog()
       return {
         ...describe(),
         providers,
         total,
+        summary,
+        stages: {
+          index: 'Missing input or output contract. Discovery only.',
+          schema: 'Input and output documented. No approved execution binding.',
+          callable: 'Execution supported. Check credentials, target and status before calling.',
+        },
+        additions: 'lightfold schema --added 0.37 --json',
+        counts: 'total and summary describe returned items. Each provider reports full scope plus matched and matchedSummary.',
+        verification: 'offline = bundled contract, documented = API reference, tool-checked = local tool examined. Account access is not tested by schema.',
+        plannable: 'General release/build dispatch only. Two MiniTool writes have their own preview plans and require a native project.',
+        filters: 'lightfold schema --stage all|index|schema|callable --json  /  lightfold schema --status READ_ALLOWED --json',
         discovery: 'lightfold schema <channel> --callable --json',
         invocation: 'lightfold api <name> --input JSON --json',
       }
@@ -198,7 +213,7 @@ async function main() {
     if (
       params.root === undefined &&
       !Object.keys(params).some((k) => k.endsWith('Id')) &&
-      fs.existsSync('h5port.json')
+      hasProject('.')
     )
       params.root = '.'
     return query(x, y, params)

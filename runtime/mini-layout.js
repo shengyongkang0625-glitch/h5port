@@ -3,7 +3,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
   const W = view.width,
     H = view.height
   const dom = !!config.dom
-  const installBlend = config.blend ? require('./hp-blend.js') : null
+  const installBlend = config.blend ? require('./lightfold-blend.js') : null
   function adaptCanvas(canvas) {
     if (!installBlend) return canvas
     const original = canvas.getContext
@@ -287,7 +287,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     return a
   }
   function one(node, part) {
-    if (!node || !node.hp) return false
+    if (!node || !node.lightfold) return false
     if (part === ':first-child') return node.up?.kids[0] === node
     // Check attribute presence separately from its value. Empty attributes are present.
     if (part.includes('[')) {
@@ -417,7 +417,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     }
     Object.assign(style, declarations(a.style || ''))
     const base = {
-      hp: true,
+      lightfold: true,
       tag,
       tagName: tag.toUpperCase(),
       nodeName: tag.toUpperCase(),
@@ -473,7 +473,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       },
       appendChild(child) {
         if (child.up) child.up.removeChild(child)
-        if (!child.hp) return child
+        if (!child.lightfold) return child
         n.parts.push(child)
         n.kids.push(child)
         child.up = n
@@ -570,13 +570,13 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
         layoutNow()
         if (!n.box) return
         let panel = n.up
-        while (panel && !panel.hpScrollLimit) panel = panel.up
+        while (panel && !panel.lightfoldScrollLimit) panel = panel.up
         const origin = panel?.box?.y || 0
         const remaining = (panel?.box?.height || H) - n.box.height
         const offset = options?.block === 'center' ? remaining / 2 : options?.block === 'end' ? remaining : 0
         const delta = n.box.y - origin - offset
         if (panel) {
-          panel.scrollTop = Math.min(panel.hpScrollLimit, Math.max(0, panel.scrollTop + delta))
+          panel.scrollTop = Math.min(panel.lightfoldScrollLimit, Math.max(0, panel.scrollTop + delta))
           touch()
         } else if (scrollable) env.window.scrollTo(0, scroll + delta)
       },
@@ -829,7 +829,7 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
         const tag = token.match(/^<([\w-]+)/)[1].toLowerCase()
         const n = make(tag, attrs(token.slice(tag.length + 1, -1)))
         p.appendChild(n)
-        if (n.hp && !['br', 'img', 'hr', 'input', 'link', 'meta'].includes(tag) && !token.endsWith('/>'))
+        if (n.lightfold && !['br', 'img', 'hr', 'input', 'link', 'meta'].includes(tag) && !token.endsWith('/>'))
           p = n
       } else if (token.trim()) p.parts.push(textOnly(token.trim()))
     }
@@ -1648,9 +1648,9 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       local && flow.some((c) => c.cell)
         ? Math.max(0, ...flow.map((c) => (c.cell?.y ?? 0) + c.outerH)) - ah
         : gap * Math.max(0, flow.length - 1) - extra
-    n.hpScrollLimit = local ? Math.max(0, overflow) : 0
+    n.lightfoldScrollLimit = local ? Math.max(0, overflow) : 0
     if (local) {
-      n.scrollTop = Math.max(0, Math.min(n.hpScrollLimit, n.scrollTop || 0))
+      n.scrollTop = Math.max(0, Math.min(n.lightfoldScrollLimit, n.scrollTop || 0))
       clip = { top: Math.max(y, clip?.top ?? 0), bottom: Math.min(y + h, clip?.bottom ?? H) }
     }
     if ((dom || local) && !(flow.length === 1 && flow[0].centeredTracks)) extra = Math.max(0, extra)
@@ -1800,13 +1800,13 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       for (let node = e.target; node; node = node.up)
         if (/^(?:none|pan-x)$/.test(node.computed?.touchAction)) blocked = true
       panel = e.target
-      while (panel && !panel.hpScrollLimit) panel = panel.up
+      while (panel && !panel.lightfoldScrollLimit) panel = panel.up
       last = e.clientY
     })
     env.window.addEventListener('touchmove', (e) => {
       if (last != null && !blocked && !e.defaultPrevented) {
         if (panel) {
-          panel.scrollTop = Math.max(0, Math.min(panel.hpScrollLimit, panel.scrollTop + last - e.clientY))
+          panel.scrollTop = Math.max(0, Math.min(panel.lightfoldScrollLimit, panel.scrollTop + last - e.clientY))
           touch()
         } else if (scrollable) move(scroll + last - e.clientY)
       }
@@ -2051,9 +2051,9 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     }
   }
   function draw() {
-    if (main && main.hpSize !== main.width + 'x' + main.height) {
+    if (main && main.lightfoldSize !== main.width + 'x' + main.height) {
       touch()
-      main.hpSize = main.width + 'x' + main.height
+      main.lightfoldSize = main.width + 'x' + main.height
     }
     layoutNow()
     for (const entry of front) {

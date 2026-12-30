@@ -56,5 +56,5 @@ test('the verified WeChat CI npm entry on PATH compiles offline without a privat
   const result = await invoke(method, { root })
   assert.equal(result.data.compiled, true)
   assert.equal(result.data.level, 'offline-compile')
-  assert.equal(fs.existsSync(path.join(dir, '.h5port')), false)
+  assert.equal(fs.existsSync(path.join(dir, '.lightfold')), false)
 })

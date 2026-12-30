@@ -108,6 +108,7 @@ test('TapTap 执行清单逐项选择，排除密钥、个人资料、敏感链�
     'store-rank query-public-store-ranks',
     'game-service leaderboard get',
     'image-gallery list-activities',
+    'test-plan list-activation-codes',
     'app get-version',
   ])
     assert.ok(reads.includes(name), name)
@@ -129,13 +130,13 @@ test('TapTap 执行清单逐项选择，排除密钥、个人资料、敏感链�
     'member list',
     'whats-new list',
     'player-feedback list-player-reviews',
-    'test-plan list-activation-codes',
+    'test-plan list-qualified-users',
     'app save-changes',
   ])
     assert.ok(!reads.includes(name), name)
 })
 
-test('TapTap 1.0.133 and the reviewed embedded catalog expose 83 reads and six identical gated writes', async () => {
+test('TapTap 1.0.133 has 94 reads and shares 93 reads and six gated writes with the embedded catalog', async () => {
   const { snapshot, entries } = await import('../lib/dynamic/catalog.mjs')
   const { readFileSync } = await import('node:fs')
   const { gunzipSync } = await import('node:zlib')
@@ -144,10 +145,12 @@ test('TapTap 1.0.133 and the reviewed embedded catalog expose 83 reads and six i
   assert.equal(base.version, '1.0.133')
   const available = (data) => entries('taptap', data, base).filter((m) => m.callable)
   const current = available(base)
-  assert.equal(current.filter((m) => m.risk === 'read').length, 83)
+  assert.equal(current.filter((m) => m.risk === 'read').length, 94)
   assert.equal(current.filter((m) => m.cliDispatch && m.requiresExecute).length, 6)
   const digests = (list) => Object.fromEntries(list.map((m) => [m.name, m.contractSha256]))
-  assert.deepEqual(digests(available(old)), digests(current))
+  const shared = current.filter((m) => m.name !== 'taptap.app.list-packages-v2')
+  assert.equal(shared.length, 99)
+  assert.deepEqual(digests(available(old)), digests(shared))
   for (const [key, field] of [
     ['activity.detail', 'registration_questions'],
     ['activity.status', 'record_version'],

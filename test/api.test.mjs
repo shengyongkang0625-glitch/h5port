@@ -66,16 +66,16 @@ test('direct IDs and read-only project bindings dispatch the same single CLI que
     '#!' + process.execPath + '\nconsole.log(JSON.stringify({args: process.argv.slice(2)}))\n',
     { mode: 0o700 },
   )
-  const p = JSON.parse(fs.readFileSync(path.join(home, 'starter/h5port.json')))
+  const p = JSON.parse(fs.readFileSync(path.join(home, 'starter/lightfold.json')))
   p.channels.bilibili.toyId = '23'
-  fs.writeFileSync(path.join(dir, 'h5port.json'), JSON.stringify(p))
+  fs.writeFileSync(path.join(dir, 'lightfold.json'), JSON.stringify(p))
   const args = ['bilibili', 'stats', '--days', '2', '--end', '2026-01-01']
   const result = (id) => ({ args: ['stats', id, '--start', '2025-12-31', '--end', '2026-01-01', '--json'] })
   assert.deepEqual(cli(...args), result('23'))
   assert.deepEqual(cli(...args, '--root', dir), result('23'))
   assert.deepEqual(cli(...args, '--toy-id', '41'), result('41'))
-  assert.equal(fs.existsSync(path.join(dir, '.h5port')), false)
-  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'h5port.json'))).channels.bilibili.toyId, '23')
+  assert.equal(fs.existsSync(path.join(dir, '.lightfold')), false)
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'lightfold.json'))).channels.bilibili.toyId, '23')
 })
 
 test('query failures distinguish missing dependencies and missing report credentials', (t) => {

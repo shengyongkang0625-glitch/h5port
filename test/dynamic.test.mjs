@@ -55,10 +55,10 @@ test('Official catalogs are discoverable offline and retain the 15 existing alia
   const all = await catalog()
   assert.equal(new Set(all.items.map((m) => m.name)).size, 876)
   const reads = await catalog('', { callable: true })
-  assert.equal(reads.total, 286)
+  assert.equal(reads.total, 312)
   assert.deepEqual(
     reads.providers.map((p) => p.callable),
-    [89, 10, 10, 4, 3, 16, 27, 5, 4, 2, 0, 83, 7, 0, 2, 0, 3, 19, 2, 0],
+    [100, 14, 12, 4, 3, 16, 27, 5, 4, 2, 0, 92, 7, 0, 2, 0, 3, 19, 2, 0],
   )
   assert.ok(
     run(['schema', 'bilibili', '--search', '广场']).items.some(
@@ -103,7 +103,7 @@ test('No tool dispatch for unsafe reads, writes, side effects, flags or bad inpu
     'taptap.game-service.iap.get-prod-key',
     'bilibili.toy.create',
     'bilibili.toy.history.clear',
-    'bilibili.toy.notify',
+    'bilibili.toy.logout',
     'bilibili.toy.token.list',
     'douyin.bridge.preview',
     'douyin.bridge.upload',
@@ -117,6 +117,7 @@ test('No tool dispatch for unsafe reads, writes, side effects, flags or bad inpu
     else assert.ok(['WRITE_DISABLED', 'RESTRICTED'].includes(result.code), name)
   }
   for (const [method, body] of [
+    ['bilibili.toy.notify', { new: true }],
     ['bilibili.toy.plaza.list', { size: 51 }],
     ['bilibili.toy.plaza.list', { page: 0 }],
     ['douyin.bridge.status', {}],
@@ -153,7 +154,7 @@ test('Project target isolation, date constraints, long IDs, stdin and JSON-to-ar
     },
   }
   fs.mkdirSync(path.join(work, 'web'))
-  fs.writeFileSync(path.join(work, 'h5port.json'), JSON.stringify(cfg))
+  fs.writeFileSync(path.join(work, 'lightfold.json'), JSON.stringify(cfg))
   const plan = (name, input) =>
     run(['api', name, '--root', work, '--dry-run', '--input', '-'], home, JSON.stringify(input))
   const r = plan(version, { page: 2, page_size: 50 })
@@ -190,7 +191,7 @@ test('Project target isolation, date constraints, long IDs, stdin and JSON-to-ar
   assert.equal(plan(version, { app_id: '234' }).code, 'TARGET_CONFLICT')
   assert.deepEqual(plan('douyin.bridge.status', {}).argv, ['status', '--task', 'a-1', '--json'])
   assert.deepEqual(plan('bilibili.toy.video.list', {}).argv, ['video', 'list', '124', '--json'])
-  assert.equal(fs.existsSync(path.join(work, '.h5port')), false)
+  assert.equal(fs.existsSync(path.join(work, '.lightfold')), false)
   const dry = await invoke('bilibili.toy.plaza.list', { input: { size: 2 }, dryRun: true })
   assert.deepEqual(dry.argv, ['plaza', 'list', '--size', '2', '--json'])
 })

@@ -32,7 +32,7 @@ test('支付宝仅发现可核实的小游戏命令，下载、推包、调试�
 test('支付宝读取使用工程绑定或完整 AppID，拒绝切换端、身份或命令', async (t) => {
   const root = temporary(t)
   fs.writeFileSync(
-    path.join(root, 'h5port.json'),
+    path.join(root, 'lightfold.json'),
     JSON.stringify({
       id: 'test',
       version: '1.0.0',
@@ -55,7 +55,7 @@ test('支付宝读取使用工程绑定或完整 AppID，拒绝切换端、身�
   ])
   assert.deepEqual(bound.argv, direct.argv)
   assert.equal(bound.executed, false)
-  assert.equal(fs.existsSync(path.join(root, '.h5port')), false)
+  assert.equal(fs.existsSync(path.join(root, '.lightfold')), false)
   await assert.rejects(invoke(latest, { input: { appId }, root }), { code: 'TARGET_CONFLICT' })
   for (const override of [
     { clientType: 'ampe' },

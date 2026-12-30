@@ -10,6 +10,8 @@ Game platform adapters for Node.js and the CLI. Query authorized games by ID or 
 npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/944aba80e431634d12adc13ca80db20d6c82390e.tar.gz
 ~~~
 
+If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
+
 ## First call
 
 After installing, try a Bilibili Toy update plan in any empty directory. You can use the example as written without an account, a platform CLI or game files.
@@ -52,7 +54,7 @@ lightfold schema douyin --callable --json
 
 The Toy example plans a public plaza query. Before running the TapTap query, replace the sample IDs or remove both and pass `--root ./game-port` for a bound project. A newly built project without IDs returns `INVALID_TARGET`. `douyin.bridge` denotes interactive feed projects. Douyin mini-games keep their existing `toutiao` identifier.
 
-If you have TapTap CLI, run `lightfold schema taptap --installed --callable --json` to check local support. The reviewed 1.0.133 catalog supports 77 reads only. See [catalog compatibility](docs/catalog.md#english).
+TapTap dry runs report the bundled contract as `version: "1.0.128"`. Reads against the verified newer catalog also return `installedVersion: "1.0.133"`. If you have TapTap CLI, run `lightfold schema taptap --installed --callable --json` to check local support. The reviewed 1.0.133 catalog supports 77 reads only. See [catalog compatibility](docs/catalog.md#english).
 
 ### Third-party integration
 

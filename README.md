@@ -10,6 +10,8 @@
 npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/944aba80e431634d12adc13ca80db20d6c82390e.tar.gz
 ~~~
 
+安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
+
 ## 第一次调用
 
 安装后，在任意空目录试一次 B 站 Toy 更新预演。无需平台账号、官方 CLI 或游戏包。
@@ -52,7 +54,7 @@ lightfold schema douyin --callable --json
 
 读取和预检省略 `--dry-run` 即执行。只查可调用的读取接口用 `schema --callable --risk read`。Toy 示例仅预演广场查询。TapTap 示例使用占位 ID。实际查询时替换为自己的 ID，或移除两个 ID 并加 `--root ./game-port` 使用已绑定工程。刚生成的工程没有绑定时会得到 `INVALID_TARGET`。抖音小站是 `douyin.bridge`，抖音小游戏仍走 `toutiao`。详见[接口目录与调用约定](docs/catalog.md)。
 
-已安装 TapTap CLI 时，运行 `lightfold schema taptap --installed --callable --json` 查看本机支持范围。已核验的 1.0.133 目录仅兼容 77 项读取。[查看版本边界](docs/catalog.md#taptap)。
+TapTap 离线预演中的 `version: "1.0.128"` 是随包契约版本。使用已核验的新目录时，实际读取还会返回 `installedVersion: "1.0.133"`。已安装 TapTap CLI 时，运行 `lightfold schema taptap --installed --callable --json` 查看本机支持范围。已核验的 1.0.133 目录仅兼容 77 项读取。[查看版本边界](docs/catalog.md#taptap)。
 
 ### 第三方工具如何接入
 

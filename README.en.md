@@ -4,32 +4,37 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.36.1 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. This command installs a pinned GitHub snapshot and its dependencies.
+**0.36.1 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+
+Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
+
+## First call
+
+After installing, try a Bilibili Toy update plan in any empty directory. You can use the example as written without an account, a platform CLI or game files.
 
 ~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7fc340751939e17c53ec0b6145d77e4aaede04b0.tar.gz
-lightfold schema --plannable --json
+lightfold --version
+lightfold schema bilibili.toy.update --json
+lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-If you have a checkout, run this inside it to inspect the catalog without a global install or platform account.
+Expect `0.36.1`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+
+**Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
+
+### Run from a checkout (optional)
+
+Skip this if you installed globally. In the Lightfold source directory, run the following command.
 
 ~~~sh
 npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 ~~~
 
-For the examples below, run `npm install -g --ignore-scripts .` here or substitute `node bin/lightfold.mjs` for `lightfold`. See [installation](docs/install.md#english) and [first steps](docs/quick-start.md#english).
+Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ignore-scripts .` in the checkout. See [installation](docs/install.md#english) and [first steps](docs/quick-start.md#english).
 
 ## Discover native APIs
 
-The [catalog](docs/catalog.md) contains 866 definitions from 20 sources. The CLI can call 286 methods, including 254 reads, 9 preflights and 23 operations requiring explicit execution.
-
-**Call a platform with the CLI alone.** Discover [21 release and build operations](docs/write-dispatch.md#english) for TapTap, WeChat mini games, Douyin mini games, Bilibili Toy and Douyin Site. Install the official tools outside the game directory. This example plans a Toy preview locally.
-
-~~~sh
-lightfold schema --plannable --json
-lightfold schema bilibili.toy.update --json
-lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
-~~~
+The [catalog](docs/catalog.md) contains 866 definitions from 20 sources. The CLI can call 286 methods, including 254 reads, 9 preflights and 23 operations requiring explicit execution. Use `lightfold schema --plannable --json` to list the [21 release and build operations](docs/write-dispatch.md#english). Before executing a platform call, install the relevant official tool outside the game folder and check its authorization.
 
 Only replace `--dry-run` with `--execute` after approval. If `maySubmit` is true, obtain separate review authorization before adding `--confirm-submit`. The provider can accept the request without approving or releasing the game. The 0.36 write tests used offline substitutes.
 
@@ -38,17 +43,16 @@ Across two offline integrations in OpenGame and EasyGame, adding the tested acti
 ~~~sh
 lightfold schema taptap --search h5 --callable --json
 lightfold schema taptap.package-management.list-h5-packages --json
-lightfold api taptap.package-management.list-h5-packages --root ./game-port --input '{"page":2,"page_size":1}' --dry-run --json
-lightfold schema bilibili.toy --installed --json
-lightfold api bilibili.toy.plaza.list --input '{"category":"GAME","size":2}' --json
+lightfold api taptap.package-management.list-h5-packages --input '{"developer_id":"123","app_id":"456","page":2,"page_size":1}' --dry-run --json
+lightfold api bilibili.toy.plaza.list --input '{"category":"GAME","size":2}' --dry-run --json
 lightfold schema douyin --callable --json
 ~~~
 
-The TapTap plan requires a bound project. The Toy command calls the public plaza. `douyin.bridge` denotes interactive feed projects. Douyin mini-games keep their existing `toutiao` identifier.
+The Toy example plans a public plaza query. Before running the TapTap query, replace the sample IDs or remove both and pass `--root ./game-port` for a bound project. A newly built project without IDs returns `INVALID_TARGET`. `douyin.bridge` denotes interactive feed projects. Douyin mini-games keep their existing `toutiao` identifier.
 
 ### Third-party integration
 
-Select a local check by provider. Lightfold verifies the receipt, byte count and SHA-256. 233 checks ZIP structure, MiniTool checks the file. Toy has no ZIP check.
+Install the relevant [official tool](docs/catalog.md) first, then choose one check. A missing tool returns `MISSING_TOOL`. Lightfold verifies the receipt, byte count and SHA-256. 233 checks ZIP structure, MiniTool checks the file. Toy has no ZIP check.
 
 ~~~sh
 lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json
@@ -74,7 +78,7 @@ lightfold api redminitool.upload-check --input '{"file":"/absolute/path/game.zip
 lightfold schema xmc --json
 ~~~
 
-Omit `--dry-run` to run the offline validator. Look for `executed: true`, `data.scope: "file-only"` and `data.sha256`. On `INLINE_SCRIPT`, move executable inline code into a local file and reference it with `<script src="./boot.js"></script>`. Account operations require a managed native project and an existing file session.
+The upload-check example runs the local validator. Look for `executed: true`, `data.scope: "file-only"` and `data.sha256`. On `INLINE_SCRIPT`, move executable inline code into a local file and reference it with `<script src="./boot.js"></script>`. Account operations require a managed native project and an existing file session.
 
 The two MiniTool writes available through `api` are [`redminitool.upload` for ZIP packages and `redminitool.preview` for phone previews](docs/catalog.md#english). Supply the native project with `--root`. Use `--dry-run` for local argument checks. Replace it with `--execute` after approval for each operation. A preview returns a local QR code path. Neither operation edits the listing, submits it for review or publishes it.
 
@@ -110,7 +114,7 @@ lightfold api wechat.api.open-api-mgnt.get-api-quota --input '{"appId":"wx012345
 
 Use `wechat.helper` for local workspace checks and `wechat.ci` for an offline compile. The IDE (`toutiao.ide`) and reporting CLI (`toutiao.dymg`, Node.js 24.x) have independent sessions. Account queries omit `--root`. Both HTTPS adapters require an existing app-bound server token. See the [calling convention](docs/catalog.md#english).
 
-## Existing shortcuts
+## Node.js and existing shortcuts
 
 The previous catalog retains 14 build targets and 15 native read operations across six providers. Shortcut queries require platform authorization. Supply all IDs as strings or pass a trusted project directory with `--root`. Keep credentials outside the game and command line. Reports default to seven days through yesterday in UTC+8.
 
@@ -121,13 +125,24 @@ lightfold schema taptap.versions --json
 lightfold native taptap versions --dev-id DEV_ID --app-id APP_ID --json
 ~~~
 
-Install the Lightfold directory as a local dependency for project imports.
+Install the [local Node dependency](docs/install.md#english). Use `catalog` and `invoke` for dynamic methods. Save this as `plan.mjs` and run `node plan.mjs`.
+
+~~~js
+import { catalog, invoke } from 'lightfold-cli'
+const method = await catalog('bilibili.toy.update')
+const input = { id: '101', path: './dist', yes: false }
+const { executed, receipt } = await invoke(method.name, { input, dryRun: true })
+console.log(receipt.state, executed, receipt.contractSha256 === method.contractSha256)
+~~~
+
+Expect `planned false true`. For the older shortcuts, use `schema` and `query`. A live read requires authorization and both IDs.
 
 ~~~js
 import { capabilities, schema, query } from 'lightfold-cli'
 const inventory = capabilities()
 const spec = schema('taptap', 'versions')
-const versions = await query('taptap', 'versions', { devId, appId })
+const { DEV_ID: devId, APP_ID: appId } = process.env
+if (devId && appId) await query('taptap', 'versions', { devId, appId })
 ~~~
 
 Publish plans include `blockers[]` with `code`, `fields` and `message`. Check for `MISSING_TOOL`, `INVALID_TARGET` and `UPLOAD_KEY_REQUIRED`. Official checks also report `account`, `check` and `eligible`. Local `data` queries end yesterday for live records and today for preview records. Set the same `--end` and `--days` for comparisons.
@@ -139,6 +154,8 @@ lightfold ./game.zip --en
 lightfold check --root ./game-port --verify --en
 lightfold publish --root ./game-port --to taptap --json
 ~~~
+
+For a fresh unbound project the TapTap plan exits 2. Inspect `results[].blockers` for `INVALID_TARGET` and `MISSING_TOOL`.
 
 ZIP files, standalone HTML and folders containing index.html are accepted. The default targets are TapTap, WeChat Games, Douyin Games (`toutiao`) and Bilibili Toy. `douyin` is a separate interactive feed. Each import writes channel packages and a JSON manifest. Optional `--verify` executes trusted game code in local Chrome for screenshots.
 

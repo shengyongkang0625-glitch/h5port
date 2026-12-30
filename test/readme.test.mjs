@@ -39,3 +39,26 @@ test('中英文 README 提供有效的接口查询、构建、预检和发布计
       assert.ok(Object.hasOwn(commands, name), name)
   }
 })
+
+test('两份 README 的首次调用只有本地参数校验，CLI 和 Node 返回一致的回执', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const { catalog, invoke } = await import('../lib/api.mjs')
+  const method = 'bilibili.toy.update'
+  const spec = await catalog(method)
+  for (const guide of [zh, en]) {
+    const first = guide.match(/^lightfold api (.+)$/m)?.[1]
+    const plan = /^bilibili\.toy\.update --input '([^']+)' --dry-run --json$/.exec(first)
+    assert.ok(plan, first)
+    const input = JSON.parse(plan[1])
+    assert.deepEqual(input, { id: '101', path: './dist', yes: false })
+    const argv = [resolve(home, 'bin/lightfold.mjs'), 'api', method, '--input', plan[1], '--dry-run', '--json']
+    const cli = JSON.parse(execFileSync(process.execPath, argv, { encoding: 'utf8' }))
+    const js = await invoke(method, { input, dryRun: true })
+    assert.equal(cli.executed, false)
+    assert.equal(js.executed, false)
+    assert.equal(cli.maySubmit, false)
+    assert.equal(cli.receipt.state, 'planned')
+    assert.equal(cli.receipt.contractSha256, spec.contractSha256)
+    assert.deepEqual(cli.receipt, js.receipt)
+  }
+})

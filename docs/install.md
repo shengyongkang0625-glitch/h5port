@@ -1,21 +1,61 @@
 # 安装和排错
 
-在 Lightfold 源码目录使用 Node.js 22.13 或更高版本。首次运行会下载锁文件中的依赖，无需平台授权。
+直接使用 [README 的固定版本安装命令](../README.md)即可。需要 Node.js 22.13+ 和可访问 GitHub 及 npm 的网络，官方渠道工具另装。以下两种方式供需要源码或 Node.js 导入的开发者选用。
+
+## 从源码运行
 
 ~~~sh
-npm ci --ignore-scripts && node bin/lightfold.mjs --version
-npm install -g --ignore-scripts .
-lightfold schema --plannable --json
+git clone https://github.com/shengyongkang0625-glitch/lightfold.git lightfold-src
+cd lightfold-src
+npm ci --ignore-scripts
+node bin/lightfold.mjs --version
+node bin/lightfold.mjs schema --plannable --json
 ~~~
 
-全局安装可能创建指向当前目录的链接。保留源码目录，或直接运行 `node bin/lightfold.mjs`。如需只在另一个项目中导入，先在源码目录完成 `npm ci`，再在目标项目安装该源码目录作为本地依赖。官方 CLI、SDK 及账号权限须按[渠道](channels.md)另行准备。
+如需全局命令，在源码目录执行 `npm install -g --ignore-scripts .`。全局安装可能创建链接，请保留源码目录。
+
+## 从 Node.js 导入
+
+全局命令不会给另一个项目安装依赖。在上述源码目录执行以下命令，新建相邻的示例项目。已有 Node.js 项目只需在项目中执行最后一行，并替换源码路径。
+
+~~~sh
+mkdir ../lightfold-client
+cd ../lightfold-client
+npm init -y
+npm install --ignore-scripts ../lightfold-src
+~~~
+
+把 [README 的动态接口示例](../README.md)保存为 `plan.mjs`，执行 `node plan.mjs`。预期输出 `planned false true`。
 
 <a id="upgrade"></a>
 
 ## 升级与卸载
 
-在可信的新版本源码中重复安装，核对 `lightfold --version`。升级后重新查询需要的接口，参考[迁移说明](migration.md)。如果版本不符，用 `command -v lightfold` 或 PowerShell 的 `Get-Command lightfold` 检查 PATH。用 `npm uninstall -g lightfold-cli` 移除全局命令。
+用新版 README 中的完整安装命令升级，核对 `lightfold --version` 和固定的提交号。安装后找不到命令时，用 `npm prefix -g` 查看全局前缀，在 macOS 和 Linux 上检查其 bin 子目录是否在 PATH 中。用 `command -v lightfold` 或 PowerShell 的 `Get-Command lightfold` 检查命令来源。无全局写权限时可选源码方式。升级后按[迁移说明](migration.md)刷新接口。用 `npm uninstall -g lightfold-cli` 移除全局命令。
 
 ## English
 
-Run the commands above inside a trusted checkout with Node.js 22.13 or later. The global command may link to this directory. Keep it in place or run `node bin/lightfold.mjs` directly. Platform tools and accounts are separate. Repeat from a new checkout to upgrade, verify the version and refresh the schemas. Uninstall the global command with `npm uninstall -g lightfold-cli`.
+For the CLI alone, use the [pinned README command](../README.en.md). Node.js 22.13+ and network access to GitHub and the npm registry are required. Install platform tools separately.
+
+To use a checkout without global write access, run the following in a new directory.
+
+~~~sh
+git clone https://github.com/shengyongkang0625-glitch/lightfold.git lightfold-src
+cd lightfold-src
+npm ci --ignore-scripts
+node bin/lightfold.mjs --version
+node bin/lightfold.mjs schema --plannable --json
+~~~
+
+To import the package in a separate Node project, continue from the checkout. A global CLI install alone does not enable project imports. For an existing project, run only the last line there with the correct source path.
+
+~~~sh
+mkdir ../lightfold-client
+cd ../lightfold-client
+npm init -y
+npm install --ignore-scripts ../lightfold-src
+~~~
+
+Save the [dynamic API example](../README.en.md) as `plan.mjs` and run `node plan.mjs`. Expect `planned false true`. Keep the checkout if your installation links to it.
+
+Rerun the latest pinned install command to upgrade. Verify `lightfold --version` and the pinned commit. If the command is missing, check `npm prefix -g` and PATH. On macOS and Linux, add the prefix's bin directory to PATH. Uninstall with `npm uninstall -g lightfold-cli`.

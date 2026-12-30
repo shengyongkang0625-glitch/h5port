@@ -4,32 +4,37 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.36.1 源码快照。** 需要 Node.js 22.13+。抖音报表工具需要 Node.js 24。下面的命令从 GitHub 安装固定版本，并下载所需依赖。
+**0.36.1 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+
+从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
+
+## 第一次调用
+
+安装后，在任意空目录试一次 B 站 Toy 更新预演。无需平台账号、官方 CLI 或游戏包。
 
 ~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7fc340751939e17c53ec0b6145d77e4aaede04b0.tar.gz
-lightfold schema --plannable --json
+lightfold --version
+lightfold schema bilibili.toy.update --json
+lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-如果已经有源码副本，可在源码目录直接查询接口，无需全局安装或平台账号。
+预期版本为 `0.36.1`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+
+**已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
+
+### 从源码运行（可选）
+
+已全局安装的用户可跳过。在 Lightfold 源码目录执行以下命令。
 
 ~~~sh
 npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 ~~~
 
-后续示例使用 `lightfold`。可在此目录运行 `npm install -g --ignore-scripts .`，也可将示例里的 `lightfold` 换成 `node bin/lightfold.mjs`。详见[安装与升级](docs/install.md)和[首次接入](docs/quick-start.md)。
+用 `node bin/lightfold.mjs` 代替 `lightfold`，或在源码目录运行 `npm install -g --ignore-scripts .`。详见[安装和排错](docs/install.md)与[首次接入](docs/quick-start.md)。
 
 ## 发现和调用官方接口
 
-[目录](docs/catalog.md)从 20 个来源收录 866 项定义，286 项可由 CLI 调用，其中 254 项读取、9 项预检、23 项需要显式执行。
-
-**用命令行直接接入发行工具。** [21 项发行与构建调用](docs/write-dispatch.md)覆盖 TapTap、微信小游戏、抖音小游戏、B 站 Toy 和抖音小站。调用方无需编写 Node 宿主。把官方工具装在游戏目录外，先用下面的命令查看 Toy 更新预览的本地计划。
-
-~~~sh
-lightfold schema --plannable --json
-lightfold schema bilibili.toy.update --json
-lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
-~~~
+[目录](docs/catalog.md)包含 20 个来源的 866 项定义。286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。`lightfold schema --plannable --json` 单列其中 [21 项发行与构建调用](docs/write-dispatch.md)。实际调用前，在游戏工程外安装对应官方工具，并核对账号与权限。
 
 确认目标和文件后才将 `--dry-run` 改为 `--execute`。若计划显示 `maySubmit:true`，须另获该次提审授权，再加 `--confirm-submit`。工具返回成功不代表已过审或上线。0.36 的写入仅经禁网替身验证。
 
@@ -38,17 +43,16 @@ lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":fal
 ~~~sh
 lightfold schema taptap --search h5 --callable --json
 lightfold schema taptap.package-management.list-h5-packages --json
-lightfold api taptap.package-management.list-h5-packages --root ./game-port --input '{"page":2,"page_size":1}' --dry-run --json
-lightfold schema bilibili.toy --installed --json
-lightfold api bilibili.toy.plaza.list --input '{"category":"GAME","size":2}' --json
+lightfold api taptap.package-management.list-h5-packages --input '{"developer_id":"123","app_id":"456","page":2,"page_size":1}' --dry-run --json
+lightfold api bilibili.toy.plaza.list --input '{"category":"GAME","size":2}' --dry-run --json
 lightfold schema douyin --callable --json
 ~~~
 
-读取和预检省略 `--dry-run` 即执行。只查可调用的读取接口用 `schema --callable --risk read`。上面的 Toy 查询读取公开广场。TapTap 示例要求已绑定工程。抖音小站是 `douyin.bridge`，抖音小游戏仍走 `toutiao`。详见[接口目录与调用约定](docs/catalog.md)。
+读取和预检省略 `--dry-run` 即执行。只查可调用的读取接口用 `schema --callable --risk read`。Toy 示例仅预演广场查询。TapTap 示例使用占位 ID。实际查询时替换为自己的 ID，或移除两个 ID 并加 `--root ./game-port` 使用已绑定工程。刚生成的工程没有绑定时会得到 `INVALID_TARGET`。抖音小站是 `douyin.bridge`，抖音小游戏仍走 `toutiao`。详见[接口目录与调用约定](docs/catalog.md)。
 
 ### 第三方工具如何接入
 
-单个 ZIP 可以直接按平台预检。Lightfold 仅选择本地检查，核对回执、文件大小与 SHA-256。233 检查 ZIP 结构，小红书检查文件。B 站 Toy 没有对应的 ZIP 预检。
+先安装[对应官方工具](docs/catalog.md)，再选一条命令预检 ZIP。缺工具会返回 `MISSING_TOOL`。Lightfold 仅选择本地检查，核对回执、文件大小与 SHA-256。233 检查 ZIP 结构，小红书检查文件。B 站 Toy 没有对应的 ZIP 预检。
 
 ~~~sh
 lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json
@@ -123,13 +127,24 @@ lightfold native wechat ads --app-id WX_APP_ID --days 7 --json
 
 直接传完整 ID，或用 `--root ./game-port` 读取可信工程绑定，二者不可混用。已有工程内可省略 `--root`。ID 为字符串，参数以 `schema 渠道.动作` 为准。日期按北京时间计算，默认截至昨天共 7 天。`dryRun` 仅指官方工具校验，可能联网。请勿把口令、令牌或上传密钥放入参数、工程或游戏包。
 
-在 Node.js 项目中将 Lightfold 源码目录作为本地依赖安装后即可导入。
+在 Node.js 项目中[安装本地依赖](docs/install.md)后即可导入。动态接口用 `catalog` 和 `invoke`。下例可保存为 `plan.mjs`，运行 `node plan.mjs`。
+
+~~~js
+import { catalog, invoke } from 'lightfold-cli'
+const method = await catalog('bilibili.toy.update')
+const input = { id: '101', path: './dist', yes: false }
+const { executed, receipt } = await invoke(method.name, { input, dryRun: true })
+console.log(receipt.state, executed, receipt.contractSha256 === method.contractSha256)
+~~~
+
+应输出 `planned false true`。旧版快捷查询使用单独的 `schema`、`query` 接口，实际读取需先授权并提供两个 ID。
 
 ~~~js
 import { capabilities, schema, query } from 'lightfold-cli'
 const inventory = capabilities()
 const spec = schema('taptap', 'versions')
-const versions = await query('taptap', 'versions', { devId, appId })
+const { DEV_ID: devId, APP_ID: appId } = process.env
+if (devId && appId) await query('taptap', 'versions', { devId, appId })
 ~~~
 
 快捷查询的返回格式与 0.27 一致。调用失败时 CLI 返回 `{ok:false,code,error,fields?}`，JS 抛出含 `code` 的异常。CLI 退出码 0 表示调用完成，1 表示输入或调用失败，2 表示有阻断或只取得部分结果。加 `--json` 后从 stdout 读取一份 JSON，诊断信息走 stderr。
@@ -143,6 +158,8 @@ lightfold ./game.zip --json
 lightfold check --root ./game-port --verify --json
 lightfold publish --root ./game-port --to taptap --json
 ~~~
+
+未绑定账号的工程运行上述 TapTap 计划会退出 2。检查 `results[].blockers` 中的 `INVALID_TARGET` 和 `MISSING_TOOL`。
 
 支持 ZIP、单个 HTML 和包含 index.html 的目录。默认尝试 TapTap、微信小游戏、抖音小游戏、B 站 Toy。输出 `game-port/delivery/` 下的渠道包及 `report.json`，原始文件不变。`--verify` 会用本机 Chrome 执行游戏并采集首帧，只对可信游戏使用。模拟首帧不能证明真机运行。
 

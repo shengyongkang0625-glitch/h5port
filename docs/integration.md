@@ -4,6 +4,8 @@
 
 Lightfold 0.36 的动态目录描述单次调用。调用方负责选择平台、处理交互、决定何时重试及保管回执。官方工具和账号仍须由调用者准备。参见[工具与权限](catalog.md)。
 
+动态目录用 `catalog(name)`、`invoke(name, {input, dryRun: true})`，旧版快捷查询用 `schema(channel, action)`、`query(channel, action, options)`。可先运行[无需账号的示例](../README.md)。`--plannable` 专门列出 21 项发行与构建调用。要包含小红书小工具的两项写入，请查 `lightfold schema --callable --risk high-risk-write --json`。
+
 ## 校验单个文件
 
 已有 ZIP 可以交给一次调用。使用目标渠道的目录前缀，或已登记的别名。支持的文件类型为 `h5-zip`。只选择无需项目、无需账号的本地预检。通过后仍要按 `scope` 判断覆盖范围。
@@ -47,7 +49,7 @@ lightfold schema --callable --risk preflight --search h5-zip --json
 lightfold schema redminitool.preview --json
 ~~~
 
-命令行用 `lightfold api 方法名 --input - --json` 从标准输入读取一个 JSON 对象。Node.js 项目可以直接使用包导出的 `catalog` 和 `invoke`。以下示例从参数读取一个 H5 ZIP，逐项执行发现的本机预检。只接受无需项目、无需授权的离线检查。两个平台的检查范围不同。
+命令行用 `lightfold api 方法名 --input - --json` 从标准输入读取一个 JSON 对象。Node.js 项目可以直接使用包导出的 `catalog` 和 `invoke`。以下示例从参数读取一个 H5 ZIP，逐项执行发现的本机预检。只接受无需项目、无需授权的离线检查。两个平台的检查范围不同。示例会尝试所有匹配的预检，缺任一工具都会以非零状态退出。只验证单一渠道时用上面的 `inspectArtifact`。
 
 ~~~js
 import { catalog, invoke } from 'lightfold-cli'
@@ -83,11 +85,13 @@ for (const item of items) {
 
 ## English
 
+For dynamic methods use `catalog(name)` and `invoke(name, {input, dryRun: true})`. The older shortcuts use `schema(channel, action)` and `query(channel, action, options)`. Try the [offline example](../README.en.md). Use `lightfold schema --callable --risk high-risk-write --json` to include both MiniTool writes in addition to the 21 operations under `--plannable`.
+
 See [CLI dispatch](write-dispatch.md#english) for the 21 release and build calls. No Node host is required.
 
 Use `inspectArtifact(provider, absoluteZipPath)` or `inspect-artifact` for a single local check. One match is required. A provider without a local check reports `UNSUPPORTED_ARTIFACT`. This verifies the digest before and after the check. No credentials, plans or uploads are involved. For Node services using an existing miniprogram-ci installation, the typed helper above resolves the host’s CJS or ESM module and checks its exports. The host controls the project, authorization and any SDK calls. The local build also includes a dependency-free lightfold-interop archive with the same typed helper. Import it directly from `lightfold-interop` when the host does not need to depend on the entire CLI. It does not contain the official SDK or a command-line executable.
 
-Discover each operation with the commands above. The last Node example takes a ZIP path and runs only local preflights that require no project. The CLI accepts a single JSON object on stdin with `--input - --json`. Install the corresponding [official tools](catalog.md) separately.
+Discover each operation with the commands above. The last Node example runs every matching local ZIP preflight. It exits nonzero if any required tool is missing. Use `inspectArtifact` for one provider. The CLI accepts a single JSON object on stdin with `--input - --json`. Install the corresponding [official tools](catalog.md) separately.
 
 Use `identityMethod` for account checks when available. Distinguish missing tools, unknown state, missing authorization and access eligibility. Optional `authCheck` and `managementCheck` identify separate reads.
 

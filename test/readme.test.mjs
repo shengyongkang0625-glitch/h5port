@@ -75,7 +75,7 @@ test('release notes, CLI discovery and the installed contract list share the sam
     for (const n of [total, ...Object.values(summary.stages), summary.statuses.READ_ALLOWED, added.total, mapped.total, files.total, previous.total, current.total, summary.writeModes.mapped,
       summary.statuses.WRITE_DISABLED, summary.statuses.EXECUTE_REQUIRED])
       assert.ok(guide.includes(String(n)))
-    for (const cmd of ['--writes', '--added 0.41', '--added 0.40', '--blocker contract', '--added 0.39', '--blocker multi_step', '--added 0.38', '--blocker artifact', '--added 0.37', '--status READ_ALLOWED', '--stage schema'])
+    for (const cmd of ['--status WRITE_DISABLED', '--blocker platform', '--blocker merchant', '--risk unknown', '--writes', '--added 0.41', '--added 0.40', '--blocker contract', '--added 0.39', '--blocker multi_step', '--added 0.38', '--blocker artifact', '--added 0.37', '--status READ_ALLOWED', '--stage schema'])
       assert.ok(guide.includes('lightfold schema ' + cmd + ' --json'))
   }
   const plans = (guide) => guide.split('\n').filter((line) => /^lightfold api .* --dry-run --json$/.test(line))

@@ -1,4 +1,4 @@
-# Lightfold 0.41.0 · 官方接口目录
+# Lightfold 0.42.0 · 官方接口目录
 
 `schema` 查目录、参数和调用限制。`api` 只接受已登记的完整方法名。显式执行涵盖[新增写入](#新增写入)、[发行与构建](write-dispatch.md)及[小红书小工具上传与手机预览](#上传与手机预览)。账号操作复用官方工具已有的本机身份。Lightfold 不会自动登录、打开授权网页或更新工具。
 
@@ -33,7 +33,7 @@
 
 ## 新增写入
 
-`lightfold schema --writes --json` 列出 447 项有写入或其他副作用的操作。`items[].writeMode` 区分 23 项原有调用（`existing`）、239 项映射写入（`mapped`）和 185 项未开放调用（`blocked`）。用 `lightfold schema --added 0.41 --installed --json` 核对本机工具。新增 8 项仅通过离线验收。目录中的新命令不会自动取得执行权限。
+`lightfold schema --writes --json` 列出 447 项已归为写入的操作。`items[].writeMode` 区分 23 项原有调用（`existing`）、239 项映射写入（`mapped`）和 185 项未开放调用（`blocked`）。用 `lightfold schema --added 0.41 --installed --json` 核对本机工具。0.41 新增的 8 项仅通过离线验收。目录中的新命令不会自动取得执行权限。
 
 | 来源 | 映射总数 | 0.41 新增 | 可调用范围和限制 |
 | --- | ---: | ---: | --- |
@@ -53,7 +53,9 @@
 
 TapTap 的 Windows 分片许可包括短期 OSS 访问凭据。另有 4 项表单许可。申请许可不会传包。请将这些文件和微信房间凭据保存在工程外。许可只写入当前用户独占目录（0700）内的新 JSON（0600），用后删除。首次申请 H5 包许可可能初始化小游戏主体、开放平台 Client 和 TapDB。要执行传包，请另查 `taptap.cli.upload-h5-package` 或 `taptap.cli.upload-mini-app-package` 的契约。
 
-0.40 遗留的 27 项中仍有 19 项禁用。`--blocker artifact` 查 13 项文件或服务限制，`--blocker multi_step` 查微信助手的面板和重置，`--blocker contract` 查三个停用的 SSP 方法和缺少规则字段的微信接口。单项 `reason` 解释具体原因。部分条目有 `relatedMethods`，调用方需自行核对新方法的副作用。
+0.42 保留 0.41 的全部执行边界。用 `schema --status WRITE_DISABLED --json` 一次查看 185 条禁用原因。`schema --risk unknown --json` 另列 36 条风险未分类的命令，包括首次下载缓存、清空本地记录和可能刷新授权的操作。判断能否调用请看 `callable` 和 `status`。
+
+调用方负责决定是否执行、使用哪个工程和如何核对结果。用户或管理员在官方工具签署协议、确认授权。游戏后端处理玩家身份、真实支付和发货。调用方不能把禁用原因当成执行许可。
 
 多步方法在 `steps` 声明固定顺序。Poki 激活版本会切换 100% 公开流量。替换试玩请求先读取，再删除，最后创建。最后一步失败时不会恢复旧请求。233 更新失败时可能已留下存储对象。失败回执如有 `completedSteps`，表示已确认步骤数，包含读取。当前步骤的结果仍可能未知。`relatedMethods` 仅指向相关契约，需另查副作用和授权，不会自动改调。
 
@@ -64,18 +66,22 @@ TapTap 的 Windows 分片许可包括短期 OSS 访问凭据。另有 4 项表�
 3. 获得明确授权后仅通过 CLI 使用相同输入和 `--execute --confirm-write <planSha256>`。若 `maySubmit=true`，需为提审、上线、删除旧请求或其他标明的影响另行授权，并附 `--confirm-submit`。该标志为 false 的删除、权限变更等仍可能不可逆。旧版写入沿用原有规则。Node 的通用 `invoke` 只支持预演新增映射。
 4. `rejected` 表示未发出写入。`dispatched` 表示已核对原生回执，`data` 仅保留获准返回的标识或状态，可能为空。实际审核、分发和生效情况需另行查询。`unknown` 表示已尝试调用但结果不明，请先回查，不要自动重试。
 
-`summary.writeBlockers` 统计每项的首要阻断原因。可用 `lightfold schema --blocker artifact --json` 筛选，再查具体方法的 `reason`。
+`summary.writeBlockers` 统计每项的首要阻断原因。用 `lightfold schema --blocker platform --json` 筛选。不可调用的列表项和详情均有 `reason`。禁用写入的预演返回 `WRITE_DISABLED`，`error` 与 `reason` 一致，同时提供 `blocker` 及可选的 `relatedMethods`。
 
 | blocker | 数量 | 需核对的边界 |
 | --- | ---: | --- |
 | `environment` | 52 | 本机环境、工具安装或代码执行 |
-| `artifact` | 13 | 文件、上传许可或临时链接 |
-| `identity` | 34 | 成员、玩家或设备访问范围 |
+| `artifact` | 10 | 文件、上传许可或临时链接 |
+| `identity` | 36 | 成员、玩家或设备访问范围 |
 | `credentials` | 34 | 登录、密钥或会话 |
 | `compliance` | 27 | 协议、资质、实名或备案 |
-| `contract` | 4 | 输入、传输、平台支持或回执缺少验证 |
+| `platform` | 5 | 国内网关停用的三个海外 SSP 广告位动作、小红书小游戏预览及上传 |
+| `contract` | 2 | 微信匹配规则字段未确认，B 站制码请求方式不一致 |
 | `multi_step` | 2 | 隐式目标或多步操作 |
-| `payment` | 19 | 支付、退款或商品交付 |
+| `merchant` | 11 | 商品、展示配置、发货回调。测试发货也会请求真实回调地址 |
+| `payment` | 6 | 支付、退款、游戏币及礼包 |
+
+例如，TapTap 隐私扫描只准备报告，不提交声明。微信助手的 `get_privacy_agreement` 却会回填本地草稿。两者都属于 `compliance`，请读具体 `reason`。微信 CI 的 `get-compiled-result` 使用原生工程 `--root`。`preview` 和 `upload` 则直接指定 `appid`、`projectPath` 及其他必填字段，不接受 `--root`。预演成功不能证明工程可编译。
 
 ## 目录分层与新增读取
 
@@ -325,7 +331,7 @@ TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snap
 
 ### Mapped writes
 
-`lightfold schema --writes --json` lists 447 operations with side effects. Check `writeMode` for 23 existing bindings, 239 mapped writes and 185 blocked methods. Use `lightfold schema --added 0.41 --installed --json` to check the tools. The 8 new methods have offline evidence only.
+`lightfold schema --writes --json` lists 447 classified writes. Check `writeMode` for 23 existing bindings, 239 mapped writes and 185 blocked methods. Use `lightfold schema --added 0.41 --installed --json` to check the tools. The 8 methods added in 0.41 have offline evidence only.
 
 - TapTap 1.0.133 adds a Windows multipart permit with temporary OSS credentials. Four form permits are also available. Keep credentials outside the game under a private 0700 directory in a new 0600 JSON file. Requesting an H5 form can initialize app resources, a Client and TapDB. Forms go into a new 0600 JSON file under an owner-only 0700 directory. Delete them after use. File transfer requires a separate operation. Three SSP operations remain disabled.
 - Poki adds single-file Inspector builds, animated thumbnails (MP4/MOV), version downloads (`.zip`) and media downloads (`.bin`). Inspector requires self-contained `index.html` and creates a shareable URL. Storage requests cannot forward account credentials. Activation still switches 100% of public traffic. Replacing a playtest deletes the previous request before creating the next.
@@ -336,7 +342,7 @@ TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snap
 
 Of eight additions, seven require separate consent, two take an image, two bind a native project and three require an output path. Check `artifact` for limits, `request.artifact` for the digest and size, and `fileOutput` for required fields, formats and permissions. Execution rechecks the bytes and stages an isolated copy. Use fresh absolute output paths. Never publish saved files.
 
-Of 27 reviewed operations, 19 remain disabled. Use `--blocker artifact` for 13 file and service constraints, `--blocker multi_step` for two Helper operations and `--blocker contract` for three disabled SSP commands and an incomplete WeChat contract. Inspect `reason` on each method.
+0.42 retains the 0.41 execution boundaries. Use `schema --status WRITE_DISABLED --json` for 185 disabled writes. The 36 entries under `--risk unknown` can include downloads, log deletion or credential refresh. Check `status` and `callable` before use. Callers choose targets, gather consent and handle follow-up. Account owners handle agreements and permissions. Game servers handle player identity, payments and delivery.
 
 Inspect `steps` before dispatch. If reported, `receipt.completedSteps` includes confirmed reads. The next step can have an unknown outcome. `relatedMethods` points to separate contracts with their own side effects and authorization. No fallback runs automatically.
 
@@ -345,7 +351,9 @@ Inspect `steps` before dispatch. If reported, `receipt.completedSteps` includes 
 3. After approval use the CLI with the same input and `--execute --confirm-write <planSha256>`. If `maySubmit` is true, obtain separate approval for the stated impact, including review, public traffic changes or deletion of an old request and include `--confirm-submit`. Other writes can also be irreversible. The Node API only plans these new operations. Existing calls retain their own checks.
 4. `planned` and `rejected` indicate no write was sent. `dispatched` means the CLI receipt passed validation. Projected `data` may be empty. Check the final platform state separately. An `unknown` result requires reconciliation before any retry.
 
-`summary.writeBlockers` counts the primary blocker for each disabled write. Use `--blocker` with `environment` (52), `artifact` (13), `identity` (34), `credentials` (34), `compliance` (27), `contract` (4), `multi_step` (2) or `payment` (19). Open the method schema for `reason`. Unreviewed tools or commands cannot grant themselves write access.
+`summary.writeBlockers` counts the primary blocker for each disabled write. Use `--blocker` with `environment` (52), `artifact` (10), `identity` (36), `credentials` (34), `compliance` (27), `merchant` (11), `platform` (5), `contract` (2), `multi_step` (2) or `payment` (6). Lists and details include `reason` for unavailable methods. Disabled write attempts return the same text in `error` alongside `blocker` and any `relatedMethods`.
+
+`platform` covers three overseas SSP methods disabled in the domestic gateway and two Xiaohongshu mini game operations. `contract` covers the unresolved WeChat matching fields and the inconsistent Bilibili QR request format. Check the exact impact even within a group. TapTap privacy scans prepare a report. WeChat Helper `get_privacy_agreement` updates a local draft. For WeChat CI, `get-compiled-result` takes `--root`. Both `preview` and `upload` take explicit `appid` and `projectPath` instead. A valid plan does not prove a successful build.
 
 ### Catalog and reads
 

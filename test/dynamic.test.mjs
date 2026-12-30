@@ -385,3 +385,17 @@ test('explicit TapTap profiles reach only TapTap and are checked before the actu
   assert.equal(current.nativeDigest, 'native')
   assert.doesNotMatch(JSON.stringify(current), /test-profile|nativeDigest/)
 })
+
+test('blocked CLI previews carry the same reason and related methods without invoking a tool', (t) => {
+  const { run, marker, tool } = fixture(t)
+  tool('minigame-helper', 'fs.writeFileSync(marker, "unexpected")')
+  const name = 'wechat.helper.device.preview'
+  const detail = run(['schema', name])
+  const error = run(['api', name, '--dry-run'])
+  assert.equal(error.exit, 1)
+  assert.equal(error.code, 'WRITE_DISABLED')
+  assert.equal(error.error, detail.reason)
+  assert.equal(error.blocker, detail.blocker)
+  assert.deepEqual(error.relatedMethods, ['wechat.ci.preview'])
+  assert.equal(fs.existsSync(marker), false)
+})

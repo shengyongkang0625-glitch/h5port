@@ -4,11 +4,9 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.41.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+**0.42.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/67e8da60bbcfba0cfda5686d0c44c5881344c4b2.tar.gz
-~~~
+[See the pinned install command on GitHub](https://github.com/shengyongkang0625-glitch/lightfold/blob/main/README.en.md#lightfold)
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Expect `0.41.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect `0.42.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
 
@@ -40,17 +38,29 @@ Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ig
 
 The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 222 index entries, 103 schema-only entries and **551 callable methods** across 280 reads, 9 preflights and 262 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
 
-### 0.41 · Eight new native calls
+### 0.42 · What to do when a method is disabled
 
-Lightfold checks inputs, files and approval flags, invokes a single native operation and returns a receipt. **The calling agent chooses the target, gets consent, connects steps and decides what to do with the result.**
+Lightfold discovers native methods, checks arguments, dispatches one operation and returns a receipt. **The caller selects the target, obtains consent, sequences calls and checks outcomes.** Account owners handle sign-in, declarations and permissions. The game backend manages credentials, player sessions, payments and fulfillment.
 
-- TapTap can request short-lived Windows multipart upload credentials. The package bytes stay local. Douyin interactive sites can submit a screenshot for the native style check.
-- WeChat Helper can upload an image. WeChat server APIs support image checks, asynchronous media checks and frame-sync room creation.
-- Alipay can upload a specific development version or create a preview without pushing it to a device. Both use a temporary copy of a trusted native mini game.
+~~~sh
+lightfold schema --status WRITE_DISABLED --json
+lightfold schema --blocker platform --json
+lightfold schema --blocker merchant --json
+lightfold schema taptap.game-service.iap.create-product --json
+lightfold schema --risk unknown --json
+~~~
 
-These eight bindings passed offline checks. Seven require separate approval. Save private JSON outside the game directory. Of the 27 methods examined, 19 remain disabled. The [catalog](docs/catalog.md#mapped-writes) explains the limits. There are 239 mapped writes in all and 185 disabled writes. The 46 bindings from 0.40 remain available.
+Check `status` and `callable` first. All 325 unavailable entries include a `reason` in list results. The 185 disabled writes also have a `blocker`. This release preserves all execution permissions and callable contracts.
 
-Discover the new methods, then try an offline example with sample IDs. Switching to an existing Alipay experience version requires separate approval.
+- `platform` indicates a platform or regional limit. `contract` indicates an unresolved request format or field.
+- TapTap IAP separates 11 merchant operations from two sandbox roster changes. Creating a draft does not charge a player. Category lookup and reliable product ID validation are still missing. For a known ID, inspect `taptap.game-service.iap.get-product-draft`.
+- `relatedMethods` offers discovery hints only. WeChat Helper preview uploads a project. If you choose `wechat.ci.preview`, check `appid`, `projectPath` and authorization separately. Lightfold never switches methods automatically.
+
+### Existing writes and dry runs
+
+The eight calls added in 0.41 passed offline checks. Seven require separate approval. The 46 additions from 0.40 remain available. See the [catalog](docs/catalog.md#mapped-writes) for the limits of the 239 mapped writes.
+
+Inspect the 0.41 methods, then try an offline example with sample IDs. Switching to an existing Alipay experience version requires separate approval.
 
 ~~~sh
 lightfold schema --added 0.41 --json
@@ -92,9 +102,9 @@ lightfold api taptap.asset-library.upload-image --input - --dry-run --json <<'JS
 JSON
 ~~~
 
-Inspect `input` and `requiresSubmitConfirmation`. Keep the original input locally to review the target. The plan lists the command, field names and any verified HTTP route. It omits values. Once authorized, use the same arguments with `--execute --confirm-write <planSha256>` in place of `--dry-run`. If `maySubmit` is true, obtain separate approval for that effect and add `--confirm-submit`. A changed target or input requires a new plan. Never replay an unknown outcome automatically.
+For `writeMode=mapped`, inspect `input` and `requiresSubmitConfirmation`. Keep the original input locally to review the target. The plan lists the command, field names and any verified HTTP route. It omits values. Once authorized, use the same arguments with `--execute --confirm-write <planSha256>` in place of `--dry-run`. If `maySubmit` is true, obtain separate approval for that effect and add `--confirm-submit`. A changed target or input requires a new plan. Never replay an unknown outcome automatically.
 
-`--writes` covers all 447 write candidates. `--plannable` still selects the [21 release and build operations](docs/write-dispatch.md#english). Two MiniTool methods retain their own checks. See [confirmation and receipt semantics](docs/catalog.md#mapped-writes).
+`--writes` covers 447 classified writes. Commands tagged `--risk unknown` can also download files, clear logs or refresh sessions. `--plannable` still selects the [21 release and build operations](docs/write-dispatch.md#english). Two MiniTool methods retain their own checks. See [confirmation and receipt semantics](docs/catalog.md#mapped-writes).
 
 ### 0.37 · Find 26 additional reads
 

@@ -143,9 +143,41 @@ test('0.41 exposes only confirmed native actions and describes every remaining b
     assert.ok(m.cliDispatch && m.mappedWrite && m.requiresWriteConfirmation)
     assert.equal(m.automaticRetry, false)
   }
-  for (const [blocker, count] of [['artifact', 13], ['contract', 4], ['multi_step', 2]]) {
+  for (const [blocker, count] of [['artifact', 10], ['contract', 2], ['platform', 5], ['multi_step', 2]]) {
     const group = await catalog('', { blocker })
     assert.equal(group.total, count)
     for (const item of group.items) assert.ok((await catalog(item.name)).reason)
   }
+})
+
+test('0.42 explains non-callable methods inline without turning discovery into permission', async () => {
+  const all = await catalog()
+  for (const m of all.items) {
+    if (!m.callable) assert.ok(m.reason?.trim(), m.name)
+  }
+  const iap = await catalog('taptap', { search: '内购', status: 'WRITE_DISABLED' })
+  assert.equal(iap.items.filter(m => m.name.startsWith('taptap.game-service.iap.')).length, 13)
+  assert.ok(iap.items.every(m => m.blocker !== 'payment'))
+  for (const [name, blocker, why] of [
+    ['taptap.game-service.iap.create-product', 'merchant', /草稿.*分类/],
+    ['taptap.game-service.iap.save-product-draft', 'merchant', /publish/],
+    ['taptap.game-service.iap.test-delivery', 'merchant', /回调/],
+    ['taptap.game-service.iap.add-test-user', 'identity', /沙盒/],
+    ['taptap.qualification.prepare-privacy-scan', 'compliance', /不.*提交/],
+    ['wechat.helper.onboarding.api.get_privacy_agreement', 'compliance', /回填/],
+    ['bilibili.sgame.serve', 'artifact', /上传.*开发版/],
+    ['xiaohongshu.xmc.preview', 'platform', /小游戏.*上传/],
+    ['wechat.api.midas-payment.pay', 'payment', /游戏币/],
+    ['toutiao.ide.simulator-refresh', 'environment', /窗口/],
+  ]) {
+    const item = all.items.find(m => m.name === name)
+    assert.equal(item.blocker, blocker, name)
+    assert.match(item.reason, why, name)
+    assert.equal(item.reason, (await catalog(name)).reason)
+    assert.equal(item.status, 'WRITE_DISABLED')
+  }
+  for (const [search, leaf] of [['支付面板', 'get-payment-panel'], ['隐私扫描', 'prepare-privacy-scan']])
+    assert.ok((await catalog('taptap', { search })).items.some(m => m.name.endsWith(leaf)))
+  const unknown = await catalog('', { risk: 'unknown' })
+  assert.ok(unknown.items.some(m => m.name === 'xiaohongshu.minitool.whoami' && !m.callable && /刷新/.test(m.reason)))
 })

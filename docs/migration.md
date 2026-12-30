@@ -1,3 +1,11 @@
+# 0.41.0 → 0.42.0
+
+551 项可调用方法的契约摘要与权限保持不变。325 项不可调用的方法在列表中增加 `reason`。若按 `blocker` 筛选，请刷新目录。新增 `merchant` 和 `platform`，TapTap 内购移出 `payment`，B 站制码移到 `contract`。`--added` 仍只统计新增调用，本版没有新增调用。详见[目录](catalog.md#新增写入)。
+
+## 0.42 upgrade notes
+
+All 551 callable methods retain their contract digests and permissions. The 325 unavailable methods now expose `reason` in lists. Refresh any cached blocker filters. New values are `merchant` and `platform`. TapTap IAP moved out of `payment`, and Bilibili QR generation moved to `contract`. `--added 0.42` returns no new calls. See the [catalog](catalog.md#mapped-writes).
+
 # 0.40.0 → 0.41.0
 
 原有 543 项可调用方法的契约摘要保持一致。用 `lightfold schema --added 0.41 --json` 查 8 项新增调用。授权、目标选择、后续操作和结果核对由调用方负责。私有文件应保存在游戏工程外。所有新增写入只作系统断网验证。

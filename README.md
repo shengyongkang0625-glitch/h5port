@@ -6,7 +6,9 @@
 
 **0.36.1 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/77893e5a6f873ccb5159d9829f554783f33ef1db.tar.gz
+~~~
 
 ## 第一次调用
 

@@ -6,7 +6,9 @@ Game platform adapters for Node.js and the CLI. Query authorized games by ID or 
 
 **0.36.1 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/77893e5a6f873ccb5159d9829f554783f33ef1db.tar.gz
+~~~
 
 ## First call
 

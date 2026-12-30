@@ -1,8 +1,16 @@
+# 0.38.0 → 0.39.0
+
+原有 473 项可调用方法的契约摘要保持不变。用 `lightfold schema --added 0.39 --json` 查看 24 项新增映射。文件输入、输出位置和目标都要在预演前确定。请检查新契约后重新生成计划。`leyuan.cli.game.arraign` 从仅预演改为可显式执行，必须明确游戏和版本并单独确认提审。测试码由 `leyuan.cli.game.test-qrcode` 独立生成。详见[文件与多步骤调用](catalog.md#新增写入)。
+
+## English upgrade notes
+
+All 473 previously callable methods retain their contract digests. Inspect the 24 additional bindings with `lightfold schema --added 0.39 --json`. Set input files, output destinations and targets before planning. Regenerate plans after checking the updated schemas. `leyuan.cli.game.arraign` now accepts explicit execution for one game and version with separate submission approval. Request a test code separately through `leyuan.cli.game.test-qrcode`. See [files and multi-step commands](catalog.md#mapped-writes).
+
 # 0.37.0 → 0.38.0
 
 原有 312 项调用保留原来的授权和执行方式。改用 `schema --writes` 获取写入全集，`--plannable` 仍只覆盖原有的 21 项发行与构建动作。原先禁用的 424 项中有 161 项可通过 CLI 显式执行。不要把 `callable` 作为自动执行的许可。请核对 [新增写入的确认和回执](catalog.md#新增写入)。
 
-## English upgrade notes
+## 0.38 upgrade notes
 
 All 312 existing methods retain their execution rules. `schema --writes` covers all write candidates. `--plannable` still selects 21 release and build operations. Check [mapped write approvals and receipts](catalog.md#mapped-writes) before enabling any of the 161 newly callable methods. Do not use `callable` as authorization.
 

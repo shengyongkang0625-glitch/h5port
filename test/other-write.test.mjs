@@ -1,9 +1,13 @@
+import fs from 'node:fs'
+import { archive } from '../lib/core.mjs'
+import os from 'node:os'
+import path from 'node:path'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { catalog, invoke } from '../lib/api.mjs'
 import { snapshot } from '../lib/dynamic/catalog.mjs'
 import { otherWrite } from '../lib/dynamic/other-write.mjs'
-import { writeFetch } from '../lib/dynamic/leyuan-write-fetch.mjs'
+import { approvedGame, qrLink, versionFetch, writeFetch } from '../lib/dynamic/leyuan-write-fetch.mjs'
 
 const invalid = { code: 'INVALID_ARGUMENT' }
 const dry = (name, input) => invoke(name, { dryRun: true, input })
@@ -84,7 +88,12 @@ test('233 plans bind explicit game and all patch fields, without files, implicit
   }
   const review = '233.game.arraign'
   const input = { gameCode, gameVersion: '1.0.0' }
-  assert.equal((await dry(review, input)).planOnly, true)
+  const planReview = await dry(review, input)
+  assert.equal(planReview.maySubmit, true)
+  assert.deepEqual(planReview.request.steps.map((x) => x.command), ['game/list', 'game/arraign', 'game/list'])
+  assert.notEqual((await dry(review, { ...input, gameVersion: '1.0.1' })).planSha256, planReview.planSha256)
+  for (const values of [{ gameCode }, { ...input, gameVersion: '--latest' }, { ...input, token: 'x' }])
+    await assert.rejects(dry(review, values), invalid)
   await assert.rejects(invoke(review, { input, execute: true }), { code: 'WRITE_DISABLED' })
   for (const key of ['check', 'update', 'auth', 'game.bind', 'game.sharing.create', 'game.sharing.update'])
     await assert.rejects(dry('233.' + key, {}), { code: 'WRITE_DISABLED' })
@@ -144,4 +153,116 @@ test('233 SDK rejects cross-game saves and limits review reads to the returned t
   await fetch(poll, request({ taskId: 'task1' }))
   await assert.rejects(fetch(poll, request({ taskId: 'task1' })))
   assert.deepEqual(calls, [[query, 'error'], [save, 'error'], [poll, 'error']])
+})
+
+const ai = 'https://developer-api.mgsapi.online/developer/open/ai/'
+const gameVersion = '1.0.0'
+const target = { gameCode, gameVersion }
+const selected = { code: gameCode, version: gameVersion, gameMarks: [1024] }
+const page = { pageSize: 100, offset: 1, condition: {} }
+const queryGame = ai + 'game/list'
+const review = ai + 'game/arraign'
+const ticket = ai + 'oss/getToken'
+
+function versionMock(command, ...results) {
+  const calls = []
+  const fetch = versionFetch(async (url, options) => {
+    assert.equal(options.redirect, 'error')
+    calls.push(url)
+    return Response.json({ code: 200, data: results.shift() })
+  }, command, { ...target, operation: command, bytes: '42' })
+  return { fetch, calls }
+}
+
+test('233 review requires an exact, unique version before and after a single submission', async () => {
+  const game = { dataList: [selected] }
+  for (const dataList of [[], [selected, selected], [{ ...selected, code: 'wrong' }],
+    [{ ...selected, version: '2' }], [{ ...selected, upgradeVersion: '2' }]]) {
+    const { fetch, calls } = versionMock('game/arraign', { dataList })
+    await assert.rejects(fetch(queryGame, request(page)))
+    await assert.rejects(fetch(review, request(target)))
+    assert.deepEqual(calls, [queryGame])
+  }
+  const wrong = versionMock('game/arraign', game)
+  await wrong.fetch(queryGame, request(page))
+  await assert.rejects(wrong.fetch(review, request({ ...target, gameVersion: '2' })))
+  assert.deepEqual(wrong.calls, [queryGame])
+  const { fetch, calls } = versionMock('game/arraign', game, true, game)
+  await fetch(queryGame, request(page))
+  await fetch(review, request(target))
+  await assert.rejects(fetch(review, request(target)))
+  await fetch(queryGame, request(page))
+  await assert.rejects(fetch(queryGame, request(page)))
+  assert.deepEqual(calls, [queryGame, review, queryGame])
+  const changed = versionMock('game/arraign', game, true, { dataList: [{ ...selected, version: '2' }] })
+  await changed.fetch(queryGame, request(page))
+  await changed.fetch(review, request(target))
+  await assert.rejects(changed.fetch(queryGame, request(page)))
+})
+
+test('233 build restricts the one PUT to the provider-issued ZIP path, size and OSS host', async () => {
+  const creds = { accessKeyId: 'stub', securityToken: 'stub', accessKeySecret: 'stub', bucket: 'bucket-1', endPointDomain: 'oss-cn-hangzhou.aliyuncs.com',
+    key: 'test/artifact.zip', url: 'https://cdn.233leyuan.com/test/artifact.zip' }
+  const put = 'https://bucket-1.oss-cn-hangzhou.aliyuncs.com/test/artifact.zip'
+  const options = { method: 'PUT', headers: { 'Content-Type': 'application/zip', 'Content-Length': '42' } }
+  const ask = request({ suffix: '.zip' })
+  for (const override of [{ bucket: 'bucket-1.evil' }, { endPointDomain: 'oss-cn-hangzhou.aliyuncs.com.evil' },
+    { key: '../artifact.zip' }, { url: creds.url + '?token=bad' }, { url: 'https://untrusted.invalid/test/artifact.zip' }]) {
+    const { fetch, calls } = versionMock('upload-build', { ...creds, ...override })
+    await assert.rejects(fetch(ticket, ask))
+    await assert.rejects(fetch(put, options))
+    assert.deepEqual(calls, [ticket])
+  }
+  const { fetch, calls } = versionMock('upload-build', creds, true)
+  await fetch(ticket, ask)
+  await assert.rejects(fetch(put + '?other', options))
+  await fetch(put, options)
+  await assert.rejects(fetch(put, options))
+  assert.deepEqual(calls, [ticket, put])
+})
+
+test('233 QR is restricted to platform text links and existing H5 updates reject local inherited assets', () => {
+  const asset = 'https://cdn.233leyuan.com/image.png'
+  assert.equal(qrLink(asset), asset)
+  const withUser = new URL(asset)
+  withUser.username = 'fixture'
+  for (const link of ['http://233leyuan.com/test', 'https://233leyuan.com.fake/test',
+    withUser.href, 'file:///tmp/test', asset + '\n']) assert.throws(() => qrLink(link))
+  const game = { ...selected, properties: [{ type: 1 }], name: 'demo', revenueTypes: [],
+    material: { icon: asset, snapshots: Array(4).fill(asset), cover2: asset, description: 'demo', brief: 'demo',
+      video: { video: asset, cover: asset } } }
+  const validateGame = (v) => approvedGame([v], gameCode, gameVersion, 'game/update')
+  assert.deepEqual(validateGame(game), game)
+  for (const patch of [{ gameMarks: [2] }, { properties: [{ type: 2 }] },
+    { material: { ...game.material, icon: 'auth/token' } }, { material: { ...game.material, cover: './file' } }])
+    assert.throws(() => validateGame({ ...game, ...patch }))
+})
+
+test('233 plans require compatible H5 inputs, explicit property type and a new QR output', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-233-test-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'sample.zip')
+  const qrFile = path.join(dir, 'test.png')
+  fs.writeFileSync(file, archive(new Map([['index.html', '<canvas></canvas>']])))
+  const upload = { ...target, file, compatibilityReviewed: true }
+  const update = { ...upload, isLandscape: true, propertyType: 1, updateDescription: '修正碰撞判定' }
+  for (const [name, args, maySubmit] of [
+    ['233.upload-build', upload, false],
+    ['233.game.update', update, true],
+    ['233.game.test-qrcode', { ...target, qrFile }, false],
+  ]) {
+    const plan = await dry(name, args)
+    assert.equal(plan.maySubmit, maySubmit)
+    assert.equal(plan.receipt.state, 'planned')
+    assert.equal(JSON.stringify(plan).includes(dir), false)
+    for (const key of Object.keys(args)) {
+      const invalidArgs = { ...args }
+      delete invalidArgs[key]
+      await assert.rejects(dry(name, invalidArgs), invalid)
+    }
+  }
+  for (const patch of [{ compatibilityReviewed: false }, { propertyType: 2 }, { updateDescription: ' ' },
+    { url: 'https://example.com' }, { gameVersion: '--help' }])
+    await assert.rejects(dry('233.game.update', { ...update, ...patch }), invalid)
+  assert.equal(fs.existsSync(qrFile), false)
 })

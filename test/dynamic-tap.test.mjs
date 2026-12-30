@@ -151,7 +151,7 @@ test('TapTap 1.0.133 has 94 reads and shares 93 reads and six release calls and 
   const availableNames = new Set(available(old).map((m) => m.name))
   const shared = current.filter((m) => m.name !== 'taptap.app.list-packages-v2' &&
     (!m.mappedWrite || availableNames.has(m.name)))
-  assert.equal(current.filter((m) => m.mappedWrite).length, 117)
+  assert.equal(current.filter((m) => m.mappedWrite).length, 131)
   assert.equal(shared.length, 208)
   assert.deepEqual(digests(available(old)), digests(shared))
   for (const [key, field] of [

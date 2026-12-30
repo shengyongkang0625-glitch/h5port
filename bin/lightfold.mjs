@@ -32,10 +32,10 @@ function help(name) {
         : []),
       ...(['schema', 'api'].includes(name)
         ? [
-            'lightfold schema --writes --json   (mapped, existing, plan-only and blocked)',
-            'lightfold schema --added 0.38 --json   (new mapped writes in this release)',
+            'lightfold schema --writes --json   (mapped, existing and blocked)',
+            'lightfold schema --added 0.39 --json   (new mapped writes in this release)',
             'lightfold schema --blocker artifact --json   (why a write is disabled)',
-            'Mapped writes require explicit IDs and --input JSON. Use --dry-run first and inspect planSha256.',
+            'Use explicit targets and --input JSON. Inspect artifact, fileOutput and steps. Use --dry-run first and inspect planSha256.',
             'After approval only, repeat with --execute --confirm-write <planSha256>. If maySubmit is true, separately approve --confirm-submit.',
             'lightfold schema --stage all --json   (index, schema or callable)',
             'lightfold schema --status RESTRICTED --json   (filter by exact status)',
@@ -61,7 +61,7 @@ function help(name) {
             `lightfold api bilibili.toy.plaza.list --input '{"page":1,"size":3}' --dry-run --json`,
             '--input takes JSON or - for stdin. Supply IDs via input or --root. rootMode=binding uses a Lightfold project. native-project uses the platform project.',
             'callable indicates local permission. Check authentication separately. Use --installed for CLI checks. HTTP definitions come from official docs.',
-            'Read resultPath in the response. For TapTap, data.data.result holds the fields described by output.',
+            'Read resultPath in the response. Mapped writes use data. TapTap reads may use data.data.result.',
           ]
         : []),
       ...(name === 'native'
@@ -151,9 +151,9 @@ async function main() {
           schema: 'Input and output documented. No approved execution binding.',
           callable: 'Execution supported. Check credentials, target and status before calling.',
         },
-        additions: 'lightfold schema --added 0.38 --json',
+        additions: 'lightfold schema --added 0.39 --json',
         writes: 'lightfold schema --writes --json / lightfold schema --blocker artifact --json',
-        mappedWrites: 'Use explicit input and --dry-run. After approval, pass --execute --confirm-write <planSha256> for that input. Also require --confirm-submit if maySubmit is true.',
+        mappedWrites: 'Inspect artifact, fileOutput and steps. Use explicit input and --dry-run. After approval, pass --execute --confirm-write <planSha256> for that input. Also require --confirm-submit if maySubmit is true.',
         counts: 'total and summary describe returned items. Each provider reports full scope plus matched and matchedSummary.',
         verification: 'offline = bundled contract, documented = API reference, tool-checked = local tool examined. Account access is not tested by schema.',
         plannable: 'General release/build dispatch only. Two MiniTool writes have their own preview plans and require a native project.',

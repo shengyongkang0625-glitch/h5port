@@ -4,11 +4,9 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.38.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+**0.39.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/4935e5b3008328e2d1b42a90c1aed3c35bd3aa4b.tar.gz
-~~~
+从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
 
 安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期版本为 `0.38.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+预期版本为 `0.39.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
 
 **已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
 
@@ -38,18 +36,35 @@ npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 
 ## 发现和调用官方接口
 
-[目录](docs/catalog.md)收录 20 个来源的 876 项定义，含 281 项索引、122 项仅提供输入输出定义、**473 项可调用**。可调用项包括 280 项读取、9 项预检、184 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
+[目录](docs/catalog.md)收录 20 个来源的 876 项定义，含 271 项索引、108 项仅提供输入输出定义、**497 项可调用**。可调用项包括 280 项读取、9 项预检、208 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
 
-### 0.38 · 预演一次官方写入
+### 0.39 · 文件上传与多步骤调用
 
-此前禁用的 424 项写入中，**161 项已接入 CLI**，包括 TapTap 117 项、Poki 35 项、B 站 Toy 6 项、233 乐园 3 项。其余 263 项可按原因筛选。新增写入只做了离线验证。以下命令使用示例 ID。
+0.38 还未开放的 263 项写入中，**本次接入 24 项**，包括 TapTap 14 项、Poki 5 项、233 乐园 4 项、微信助手本地选择工程 1 项。加上 0.38 的 161 项，现有 185 项映射写入。剩余 239 项可按原因筛选。新增写入均只做离线验证。
+
+下例用示例 ID 预演 Poki 替换试玩请求。原生命令会先查游戏，**删除原请求**，再创建新请求。创建失败时旧请求不会恢复。收到部分完成的回执后，先回查平台状态。
 
 ~~~sh
 lightfold schema --writes --json
+lightfold schema --added 0.39 --json
+lightfold schema --blocker multi_step --json
+lightfold schema taptap.asset-library.upload-image --json
+lightfold schema poki.cli.playtest-requests.replace --json
+lightfold api poki.cli.playtest-requests.replace --input '{"gameId":"g1","versionId":"v1","requestId":"r1","recordings":2}' --dry-run --json
 lightfold schema --added 0.38 --json
 lightfold schema --blocker artifact --json
 lightfold schema taptap.app.create-draft --json
 lightfold api taptap.app.create-draft --input '{"developer_id":"123","app_id":"456","idempotency_key":"draft-example-1"}' --dry-run --json
+~~~
+
+上传文件时可用 `--input -` 从标准输入读取 JSON。`file` 用绝对路径，按 `artifact` 核对格式和大小，再比对 `request.artifact.sha256`。执行时只传递核对过的隔离副本。若有 `fileOutput`，按要求为 `resultFile`（可选 JSON）或 `qrFile`（必填 PNG）指定不存在的绝对路径，妥善保管文件。多步调用先看 `request.steps`。失败回执中的 `receipt.completedSteps` 只计已确认的步骤，包含读取。
+
+预演文件上传时请替换下例的两个 ID 和路径，准备一张 PNG，在可写目录中选一个新 JSON 文件名。后续调用需要上传地址或对象键时，预演前就要指定 `resultFile`。省略时，`request.warnings` 中的 `RESULT_FILE_OMITTED` 会列出无法保留的字段。
+
+~~~sh
+lightfold api taptap.asset-library.upload-image --input - --dry-run --json <<'JSON'
+{"developer_id":123,"app_id":456,"file":"/absolute/icon.png","resultFile":"/absolute/new.json"}
+JSON
 ~~~
 
 先读方法的 `input` 和 `requiresSubmitConfirmation`。预演返回命令、字段名和已核验的 HTTP 路径，不回显参数值，请保留原始输入核对目标。取得本次授权后，才可将 `--dry-run` 换成 `--execute --confirm-write <planSha256>`。若 `maySubmit` 为真，须就该影响单独取得授权，再加 `--confirm-submit`。改目标或改参数后重新预演。结果不明时先回查，禁止自动重试。
@@ -84,7 +99,7 @@ lightfold schema douyin --callable --json
 
 ### TapTap 版本兼容
 
-目录 **1.0.133** 支持 94 项读取，**1.0.128** 支持 93 项，缺少 `app.list-packages-v2`。两版分别支持 117 和 109 项映射写入，另各有 6 项显式发行调用。第一条命令需要本机 TapTap CLI。后两条用占位 ID 离线预演查询包体和创建 H5 开发版，不会调用平台。
+目录 **1.0.133** 支持 94 项读取，**1.0.128** 支持 93 项，缺少 `app.list-packages-v2`。两版分别支持 131 和 109 项映射写入，另各有 6 项显式发行调用。第一条命令需要本机 TapTap CLI。后两条用占位 ID 离线预演查询包体和创建 H5 开发版，不会调用平台。
 
 ~~~sh
 lightfold schema taptap --installed --callable --json

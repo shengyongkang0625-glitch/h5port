@@ -44,7 +44,7 @@ function sample(schema, name = '') {
 test('TapTap writes map only reviewed versions and preserve the complete CLI argument boundary', () => {
   const old = JSON.parse(gunzipSync(readFileSync(new URL('fixtures/taptap-1.0.128.json.gz', import.meta.url))))
   const installed = entries('taptap', old, base).filter((m) => m.mappedWrite)
-  const current = entries('taptap', base, base).filter((m) => m.mappedWrite)
+  const current = entries('taptap', base, base).filter((m) => m.mappedWrite && m.added === '0.38')
   assert.equal(current.length, 117)
   assert.equal(installed.length, 109)
   assert.equal(current.filter((m) => m.input.required.includes('idempotency_key')).length, 8)
@@ -73,7 +73,9 @@ test('TapTap writes map only reviewed versions and preserve the complete CLI arg
   }
   for (const key of [
     'app agree-sce-agreement', 'member add', 'game-service iap save-delivery-config',
-    'package-management upload-apk', 'qualification save-mini-app-filing', 'asset-library upload-image',
+    'package-management upload-apk', 'qualification save-mini-app-filing', 'game-sign prepare-code-upload',
+    'package-management upload-h5-package', 'package-management upload-mini-app-package',
+    'package-management upload-windows-package',
   ]) assert.equal(spec(key), undefined, key)
   old.methods[0].description += ' changed'
   assert.equal(entries('taptap', old, base).filter((m) => m.mappedWrite).length, 0)
@@ -124,4 +126,75 @@ test('TapTap plans hide content and bind the exact change without dispatching', 
   const changed = await invoke(name, { input: { ...input, app_id: 3 }, dryRun: true })
   assert.notEqual(changed.planSha256, plan.planSha256)
   await assert.rejects(invoke(name, { input, execute: true }), { code: 'WRITE_DISABLED' })
+})
+
+test('TapTap 0.39 uploads bind one file to a pinned multipart operation and never project private paths', () => {
+  const current = entries('taptap', base, base).filter((m) => m.mappedWrite && m.added === '0.39')
+  assert.equal(current.length, 14)
+  assert.equal(current.filter((m) => m.artifact).length, 12)
+  assert.equal(current.filter((m) => m.requiresSubmitConfirmation).length, 4)
+  for (const m of current) {
+    const key = m.path.join(' ')
+    assert.equal(tapCompatible(key), false)
+    assert.doesNotMatch(JSON.stringify(m.output), /url|oss_key|signature|token|file_name/i)
+    if (!m.artifact) continue
+    const binding = spec(key)
+    const input = sample(m.input)
+    input.file = '/tmp/fixture' + m.artifact.extensions[0]
+    const { developer_id, app_id, file, ...other } = input
+    const field = key.endsWith('image') ? 'image' : 'file'
+    const argv = binding.argv(input)
+    assert.deepEqual(argv.slice(0, 6), [...m.path, '--dev-id', '1', '--app-id', '2'])
+    assert.deepEqual(JSON.parse(argv[argv.indexOf('--data') + 1]), { ...other, [field]: file })
+    assert.equal(argv.includes('--yes'), m.nativeRisk === 'high-risk-write')
+    assert.equal(argv.at(-1), '--json')
+    for (const bad of ['relative.png', 'https://example.invalid/x.png', '/tmp/not-a-file.exe'])
+      assert.throws(() => binding.argv({ ...input, file: bad }), invalid)
+    assert.throws(() => binding.argv({ ...input, image: file }), invalid)
+    assert.equal(binding.verify({}, input, {}), false, key)
+  }
+})
+
+test('TapTap imports bind object keys to their application and reward and reject ambiguous targets', () => {
+  const action = spec('game-sign import-codes')
+  const args = { ...scope, review_id: 4, award_id: 3, oss_key: 'activity/redeem_code/20261201/cli/1/2/5/4/award-3/data.csv' }
+  assert.ok(action.argv(args).includes('--data'))
+  for (const patch of [{ developer_id: 2 }, { app_id: 3 }, { card_id: 3 }, { review_id: 3 },
+    { award_id: 4 }, { oss_key: args.oss_key.replace('20261201', '20260230') }])
+    assert.throws(() => action.argv({ ...args, ...patch }), invalid)
+  const activation = spec('test-plan import-activation-code')
+  const input = { ...scope, platforms: ['ios'], test_plan_id: 7, activation_code_oss_key: 'app_files/2/2026-12-12/Abcdef01/data.csv' }
+  assert.ok(activation.argv(input).includes('--data'))
+  for (const patch of [{ app_id: 1 }, { activation_code_oss_key: 'https://example.invalid/private.csv' },
+    { activation_code_oss_key: input.activation_code_oss_key + '?token=secret' }, { platforms: ['ios', 'ios'] }])
+    assert.throws(() => activation.argv({ ...input, ...patch }), invalid)
+  assert.ok(activation.verify({}, input))
+  assert.equal(activation.verify({ status: 'unknown' }, input), false)
+})
+
+test('TapTap artifact receipts must match the confirmed bytes or target and private fields are constrained', () => {
+  const artifact = { bytes: 32, sha256: 'a'.repeat(64) }
+  const trial = spec('trial upload-package')
+  const draft = { sha256: artifact.sha256, packed_bytes: 32 }
+  assert.ok(trial.verify({ draft }, scope, artifact))
+  assert.equal(trial.verify({ draft }, scope, { ...artifact, bytes: 33 }), false)
+  const gallery = spec('image-gallery import-codes')
+  const args = { ...scope, activity_id: 3, prize_id: 4 }
+  const body = { activity_id: '3', prize_id: 4, status: 'accepted', import_id: artifact.sha256 }
+  assert.ok(gallery.verify(body, args, artifact))
+  for (const patch of [{ activity_id: 4 }, { prize_id: 3 }, { import_id: 'b'.repeat(64) }, { status: 'unknown' }])
+    assert.equal(gallery.verify({ ...body, ...patch }, args, artifact), false)
+  const image = spec('asset-library upload-image')
+  const receipt = { image_url: 'https://img.tapimg.com/etag/test.png', asset_id: 3 }
+  assert.ok(image.verify(receipt, scope))
+  const withUser = new URL(receipt.image_url)
+  withUser.username = 'fixture'
+  for (const image_url of [receipt.image_url + '?token=x', withUser.href, 'file:///data'])
+    assert.equal(image.verify({ ...receipt, image_url }, scope), false)
+  const activation = spec('test-plan upload-activation-code')
+  const file = { file_name: 'sample.csv', oss_key: 'app_files/2/2026-12-12/Abcdef01/sample.csv', size: 32 }
+  assert.ok(activation.verify(file, scope, artifact))
+  for (const file_name of [false, null, 'different.csv'])
+    assert.equal(activation.verify({ size: 32, file_name, oss_key: 'invalid' }, scope, artifact), false)
+  assert.equal(activation.verify(file, { ...scope, app_id: 1 }, artifact), false)
 })

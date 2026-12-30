@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { pokiWrite } from '../lib/dynamic/poki-write.mjs'
-import { singleWriteFetch } from '../lib/dynamic/poki-fetch.mjs'
+import { orderedWriteFetch, singleWriteFetch } from '../lib/dynamic/poki-fetch.mjs'
 import { snapshot } from '../lib/dynamic/poki.mjs'
 
 const spec = (key, version = '0.3.0') => pokiWrite({ name: 'poki.cli.' + key, version })
@@ -44,7 +44,7 @@ test('Poki 写入只使用固定帮助中的显式目标、位置参数与单次
   for (const m of snapshot().methods) {
     const key = m.path.join('.')
     const binding = spec(key)
-    if (!binding) continue
+    if (!binding || binding.added === '0.39') continue
     supported++
     assert.ok(binding.input.required.includes('gameId'))
     const args = Object.fromEntries(binding.input.required.map((k) => [k, sample[k] ?? k + '123']))
@@ -73,11 +73,11 @@ test('Poki 写入只使用固定帮助中的显式目标、位置参数与单次
   for (const key of [
     'auth.login',
     'auth.logout',
-    'versions.activate',
-    'versions.upload',
-    'playtest-requests.replace',
+    'versions.download',
+    'media-kit.download',
+    'animated-thumbnails.upload',
+    'inspector.upload',
     'playtest-recordings.archive',
-    'thumbnail-ab-tests.create',
     'init',
     'upload',
     'games.update.more',
@@ -207,4 +207,151 @@ test('Poki 写回执只保留核实过的标识，缺失确认和目标错配须
   assert.throws(() => spec('player-fit-tests.stop').project({ data: { id: 't' } }, { gameId, testId: 't' }), {
     code: 'OUTCOME_UNKNOWN',
   })
+})
+
+test('Poki 只接受单个上传文件，版本仅打包独立 index.html', () => {
+  for (const [key, values, flag, expected] of [
+    ['versions.upload', { file: '/tmp/game/index.html' }, '--build-dir', '/tmp/game'],
+    ['media-kit.upload', { type: 'image_screenshot', file: '/tmp/shot.jpg' }, '--file', '/tmp/shot.jpg'],
+    [
+      'thumbnail-ab-tests.create',
+      { name: 'Trial', description: 'Test', file: '/tmp/b.png' },
+      '--thumbnail-file',
+      '/tmp/b.png',
+    ],
+  ]) {
+    const b = spec(key)
+    assert.equal(b.added, '0.39')
+    assert.equal(b.artifact.field, 'file')
+    const args = { gameId, ...values }
+    const argv = b.argv(args)
+    assert.equal(argv[argv.indexOf(flag) + 1], expected)
+    assert.equal(argv.includes('--wait'), false)
+    assert.equal(
+      b.route(args),
+      'POST https://devs-api.poki.io' + b.http.path.replace(':gameID', gameId).replace(':type', args.type),
+    )
+    for (const file of [
+      '../input.png',
+      '/tmp/../input.png',
+      'https://example.org/input.png',
+      '/tmp/key.pem',
+      '/tmp/token=private.png',
+      [args.file],
+    ])
+      assert.throws(() => b.argv({ ...args, file }), invalid)
+    for (const name of ['buildDir', 'data', 'thumbnailFile', 'wait', 'yes', 'raw'])
+      assert.throws(() => b.argv({ ...args, [name]: true }), invalid)
+  }
+  assert.throws(() => spec('versions.upload').argv({ gameId, file: '/tmp/game.html' }), invalid)
+  assert.throws(
+    () => spec('media-kit.upload').argv({ gameId, type: 'image_logo_icon', file: '/tmp/demo.jpg' }),
+    invalid,
+  )
+})
+
+test('Poki 分步动作固定原申请、游戏和版本，回执只返回核对过的标识', () => {
+  const versionId = 'v1',
+    requestId = 'r1'
+  const a = spec('versions.activate'),
+    b = spec('playtest-requests.replace')
+  const args = { gameId, versionId, requestId, recordings: 2 }
+  for (const binding of [a, b]) {
+    assert.equal(binding.added, '0.39')
+    assert.equal(binding.maySubmit, true)
+    assert.equal(binding.steps[0].method, 'GET')
+    const input = binding === a ? { gameId, versionId } : args
+    assert.ok(binding.argv(input).includes('--yes'))
+    for (const key of Object.keys(input)) {
+      const missing = { ...input }
+      delete missing[key]
+      assert.throws(() => binding.argv(missing), invalid)
+    }
+  }
+  const unknown = { code: 'OUTCOME_UNKNOWN' }
+  const tracks = [{ track: 'public', version_id: versionId, weight: 100 }]
+  const game = { type: 'games', id: gameId, tracks }
+  assert.deepEqual(a.project({ data: game }, args), { game_id: gameId, version_id: versionId })
+  assert.throws(() => a.project({ data: { ...game, tracks: [] } }, args), unknown)
+  const replacement = { type: 'playtest_requests', id: 'r2', game_id: gameId, version_id: versionId }
+  const data = { atomic: false, cancelled_request_id: requestId, replacement }
+  assert.deepEqual(b.project({ data }, args), { id: 'r2' })
+  for (const wrong of [
+    { cancelled_request_id: 'r9' },
+    { replacement: { ...replacement, version_id: 'v2' } },
+    { atomic: true },
+  ])
+    assert.throws(() => b.project({ data: { ...data, ...wrong } }, args), unknown)
+  const media = spec('media-kit.upload')
+  const asset = {
+    type: 'marketing_assets',
+    game_id: gameId,
+    asset_type: 'image_screenshot',
+    id: 'a1',
+    url: 'private',
+  }
+  const input = { gameId, type: 'image_screenshot' }
+  assert.deepEqual(media.project({ data: [asset] }, input), { id: 'a1' })
+  for (const items of [
+    [],
+    [asset, asset],
+    [{ ...asset, asset_type: 'extra_asset' }],
+    [{ ...asset, game_id: 'other' }],
+  ])
+    assert.throws(() => media.project({ data: items }, input), unknown)
+})
+
+test('Poki 分步请求不能跳步、重试、替换目标或跟随重定向', async () => {
+  const game = 'https://devs-api.poki.io/games/' + gameId
+  const url = game + '/playtest-requests'
+  const target = { gameId, versionId: 'v1', requestId: 'r1' }
+  const calls = []
+  const request = async (input, opts) => {
+    calls.push(opts.method)
+    assert.equal(opts.redirect, 'manual')
+    return { ok: true }
+  }
+  const post = {
+    method: 'POST',
+    body: JSON.stringify({
+      data: { type: 'playtest_requests', attributes: { game_id: gameId, version_id: 'v1' } },
+    }),
+  }
+  const get = { method: 'GET' },
+    del = { method: 'DELETE' }
+  const fetch = orderedWriteFetch(request, target)
+  await fetch(game, get)
+  await fetch(url + '/r1', del)
+  await fetch(url, post)
+  await assert.rejects(fetch(url, post))
+  assert.deepEqual(calls, ['GET', 'DELETE', 'POST'])
+  for (const [input, opts] of [
+    [url + '/r1', del],
+    [url, post],
+    [game + '?raw=1', get],
+    ['https://auth.poki.io/auth/refresh', post],
+  ]) {
+    const blocked = orderedWriteFetch(request, target)
+    await assert.rejects(blocked(input, opts))
+    await assert.rejects(blocked(game, get))
+  }
+  const fail = orderedWriteFetch(async () => ({ ok: false }), target)
+  await fail(game, get)
+  await assert.rejects(fail(game, get))
+  await assert.rejects(fail(url + '/r1', del))
+  const activate = orderedWriteFetch(request, { gameId, versionId: 'v1' })
+  await activate(game, get)
+  await assert.rejects(
+    activate(game, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        data: {
+          type: 'games',
+          id: gameId,
+          attributes: { tracks: [{ track: 'public', version_id: 'other', weight: 100 }] },
+        },
+      }),
+    }),
+  )
+  assert.deepEqual(calls, ['GET', 'DELETE', 'POST', 'GET'])
 })

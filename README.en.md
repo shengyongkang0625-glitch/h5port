@@ -4,11 +4,9 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.38.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+**0.39.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/4935e5b3008328e2d1b42a90c1aed3c35bd3aa4b.tar.gz
-~~~
+Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Expect `0.38.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect `0.39.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
 
@@ -38,18 +36,35 @@ Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ig
 
 ## Discover native APIs
 
-The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 281 index entries, 122 schema-only entries and **473 callable methods** across 280 reads, 9 preflights and 184 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
+The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 271 index entries, 108 schema-only entries and **497 callable methods** across 280 reads, 9 preflights and 208 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
 
-### 0.38 · Plan a native write
+### 0.39 · Files and multi-step commands
 
-Of the 424 previously disabled writes, **161 now have CLI bindings** across TapTap (117), Poki (35), Bilibili Toy (6) and 233 (3). The other 263 expose a blocker. All new write tests ran offline. These examples use synthetic IDs.
+Of the 263 writes disabled in 0.38, **24 now have CLI bindings** across TapTap (14), Poki (5), 233 (4) and WeChat Helper (1 local project selection). They join the 161 mappings from 0.38. The remaining 239 report a blocker. All new writes were tested offline.
+
+Use the synthetic IDs below to inspect Poki’s replacement plan. The native command checks the game, **deletes the old request**, then creates a new one. If creation fails, the previous request stays deleted. Read back the state before acting on a partial receipt.
 
 ~~~sh
 lightfold schema --writes --json
+lightfold schema --added 0.39 --json
+lightfold schema --blocker multi_step --json
+lightfold schema taptap.asset-library.upload-image --json
+lightfold schema poki.cli.playtest-requests.replace --json
+lightfold api poki.cli.playtest-requests.replace --input '{"gameId":"g1","versionId":"v1","requestId":"r1","recordings":2}' --dry-run --json
 lightfold schema --added 0.38 --json
 lightfold schema --blocker artifact --json
 lightfold schema taptap.app.create-draft --json
 lightfold api taptap.app.create-draft --input '{"developer_id":"123","app_id":"456","idempotency_key":"draft-example-1"}' --dry-run --json
+~~~
+
+For uploads, pass JSON on stdin with `--input -`. Use the absolute `file` path and check `artifact` for format and size limits. Compare `request.artifact.sha256` with the intended bytes. Execution uses an isolated copy. If `fileOutput` is present, choose a new absolute path for `resultFile` (optional JSON) or `qrFile` (required PNG). Keep these files private. Inspect `request.steps` when present. On failure, `receipt.completedSteps` counts confirmed steps, including reads.
+
+Here is a file plan. Replace both paths and IDs. Use an existing PNG and an unused JSON filename in a writable directory. If a later call needs an upload URL or object key, set `resultFile` before planning. Otherwise `request.warnings` lists the fields that will be lost under `RESULT_FILE_OMITTED`.
+
+~~~sh
+lightfold api taptap.asset-library.upload-image --input - --dry-run --json <<'JSON'
+{"developer_id":123,"app_id":456,"file":"/absolute/icon.png","resultFile":"/absolute/new.json"}
+JSON
 ~~~
 
 Inspect `input` and `requiresSubmitConfirmation`. Keep the original input locally to review the target. The plan lists the command, field names and any verified HTTP route. It omits values. Once authorized, use the same arguments with `--execute --confirm-write <planSha256>` in place of `--dry-run`. If `maySubmit` is true, obtain separate approval for that effect and add `--confirm-submit`. A changed target or input requires a new plan. Never replay an unknown outcome automatically.
@@ -84,7 +99,7 @@ The Toy example plans a public plaza query. Before running the TapTap query, rep
 
 ### TapTap compatibility
 
-Catalog **1.0.133** supports 94 reads. The earlier **1.0.128** supports 93 and lacks `app.list-packages-v2`. They support 117 and 109 mapped writes respectively, plus six release operations each. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
+Catalog **1.0.133** supports 94 reads. The earlier **1.0.128** supports 93 and lacks `app.list-packages-v2`. They support 131 and 109 mapped writes respectively, plus six release operations each. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
 
 ~~~sh
 lightfold schema taptap --installed --callable --json

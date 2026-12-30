@@ -64,13 +64,14 @@ test('233 ZIP checks do not execute check, accept credentials, update a binding 
     'check',
     'update',
     'auth',
-    'game.arraign',
     'game.bind',
     'game.create.version',
     'publish',
     'game.sharing.update',
   ])
     await assert.rejects(invoke('233.' + key), { code: 'WRITE_DISABLED' })
+  for (const key of ['game.arraign', 'upload-build', 'game.update', 'game.test-qrcode'])
+    await assert.rejects(invoke('233.' + key), { code: 'EXECUTE_REQUIRED' })
   for (const key of ['game.sdk-config', 'game.iap-config'])
     await assert.rejects(dry('233.' + key), { code: 'RESTRICTED' })
 })

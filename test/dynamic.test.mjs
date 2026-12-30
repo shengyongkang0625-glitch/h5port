@@ -55,10 +55,10 @@ test('Official catalogs are discoverable offline and retain the 15 existing alia
   const all = await catalog()
   assert.equal(new Set(all.items.map((m) => m.name)).size, 876)
   const reads = await catalog('', { callable: true })
-  assert.equal(reads.total, 473)
+  assert.equal(reads.total, 497)
   assert.deepEqual(
     reads.providers.map((p) => p.callable),
-    [217, 20, 12, 4, 3, 16, 27, 5, 4, 2, 0, 127, 10, 0, 2, 0, 3, 19, 2, 0],
+    [231, 20, 12, 5, 3, 16, 27, 5, 4, 2, 0, 132, 14, 0, 2, 0, 3, 19, 2, 0],
   )
   assert.ok(
     run(['schema', 'bilibili', '--search', '广场']).items.some(

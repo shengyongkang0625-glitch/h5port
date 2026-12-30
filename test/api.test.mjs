@@ -91,7 +91,7 @@ test('CLI and JS share offline schemas, keep adapters lazy and reject workflow c
   const invoke = (...args) => {
     const r = spawnSync(process.execPath, [path.join(home, 'bin/lightfold.mjs'), ...args, '--json'], {
       // The Node ESM trace on stderr grows with the number of schema providers.
-      maxBuffer: 8 * 1024 ** 2,
+      maxBuffer: 16 * 1024 ** 2,
       encoding: 'utf8', cwd: dir, env: { PATH: dir, NODE_DEBUG: args.length === 1 && args[0] === 'schema' ? 'esm' : '' },
     })
     assert.ifError(r.error)

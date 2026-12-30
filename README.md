@@ -4,6 +4,14 @@
 
 从同一个 HTML5 游戏生成多个渠道包。开发者和 Agent 可以用一套 CLI 查找官方接口、校验参数并读取结构化回执。
 
+**先用 GitHub 版**　npm 发布还在等待确认。请用 Node.js 22.13+ 和 npm 在空目录运行。把 `--example` 换成 `"./game.zip"` 就能接入自己的游戏。
+
+~~~sh
+npx -y --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006.tar.gz --example
+~~~
+
+npm 包上架前，后续命令中的 `npx -y lightfold-cli@0.44.0` 或 `lightfold` 请替换成上面以 `.tar.gz` 结尾的完整命令前缀。
+
 **0.44.0 需要 Node.js 22.13+ 和 npm。** 首次运行会下载 [lightfold-cli](https://www.npmjs.com/package/lightfold-cli)。本机试用无需账号。随商业游戏分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
 
 ## 一行接入

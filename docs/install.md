@@ -1,5 +1,7 @@
 # 安装和排错
 
+> npm 发布待确认，请先用 [GitHub 版](../README.md)。 · Pending npm publication. Use the [GitHub build](../README.en.md).
+
 首次接入在新目录运行 `npx -y lightfold-cli@0.44.0 --example`，或将 `--example` 换成游戏路径。需要 Node.js 22.13+ 和可访问 npm 的网络。抖音报表工具需要 Node.js 24。官方工具单独安装。npm 包名是 `lightfold-cli`，命令名是 `lightfold`。同名的 `lightfold` 包属于另一个项目。
 
 全局安装用 `npm install -g lightfold-cli@0.44.0`。Node.js 项目用 `npm install lightfold-cli@0.44.0`。在 PowerShell 中可使用 `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --json` 以标准输入传 JSON。

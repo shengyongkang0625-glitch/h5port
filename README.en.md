@@ -1,90 +1,140 @@
 # Lightfold
 
-[中文](README.md) · [Platform coverage](README.md#channels) · [Report a compatibility issue](docs/feedback.md)
+[中文](README.md) · [Channels](docs/channels.md) · [Runtime SDK](docs/rewards.md) · [Migration](docs/migration.md)
 
-**Compare the first frames of one HTML5 game across TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy.** Lightfold builds local packages and shows which checks still need attention. You can start without a platform account or a configuration file.
+Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-## Install in one line
-
-**[0.23.0-rc.2 · Public preview](https://github.com/shengyongkang0625-glitch/lightfold/releases/tag/v0.23.0-rc.2)** · Use Node.js 24 (minimum 22.13) and npm. Install directly from GitHub Releases. No Git client or sign-in required.
+**0.36.1 is a local build.** Run this in the source checkout with Node.js 22.13 or later. Douyin reporting requires Node.js 24. The first install downloads dependencies. Catalog queries require no platform account.
 
 ~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/releases/download/v0.23.0-rc.2/lightfold-0.23.0-rc.2.tgz
+npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 ~~~
 
-`lightfold --version` should print `0.23.0-rc.2`. [Install without global access or troubleshoot](docs/install.md) · [Upgrade](docs/install.md#upgrade) · [Usage and licenses](NOTICE.md)
+For the examples below, run `npm install -g --ignore-scripts .` here or substitute `node bin/lightfold.mjs` for `lightfold`. See [installation](docs/install.md#english) and [first steps](docs/quick-start.md#english).
 
-<details>
-<summary>Preview the sample report or verify the archive</summary>
+## Discover native APIs
 
-[Download the trial ZIP](https://github.com/shengyongkang0625-glitch/lightfold/releases/download/v0.23.0-rc.2/Lightfold-0.23.0-rc.2-trial.zip), extract it and open `preview/compare.en.html` for the sample report. To install locally, [check the digest](docs/install.md) in the folder containing `START-HERE.md`, then run `npm install -g ./lightfold-0.23.0-rc.2.tgz --ignore-scripts`.
+The [catalog](docs/catalog.md) contains 866 definitions from 20 sources. The CLI can call 286 methods, including 254 reads, 9 preflights and 23 operations requiring explicit execution.
 
-</details>
-
-## Check your own build
-
-Run this next to your ZIP, standalone HTML file or web build directory. Replace the example path with yours. If the HTML depends on other files, pass the whole folder containing `index.html`. **`--verify` runs the game in desktop Chrome.** Use it only for trusted games. Omit it to package without running the game.
+**Call a platform with the CLI alone.** Discover [21 release and build operations](docs/write-dispatch.md#english) for TapTap, WeChat mini games, Douyin mini games, Bilibili Toy and Douyin Site. Install the official tools outside the game directory. This example plans a Toy preview locally.
 
 ~~~sh
-lightfold init "./game.zip" --verify --en
+lightfold schema --plannable --json
+lightfold schema bilibili.toy.update --json
+lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Open **`compare.en.html`** at the printed path to inspect the first frames, download successful builds and review any failed checks. This example creates `game-port/` and leaves your input intact. The command does not upload, submit or publish your game.
+Only replace `--dry-run` with `--execute` after approval. If `maySubmit` is true, obtain separate review authorization before adding `--confirm-submit`. The provider can accept the request without approving or releasing the game. The 0.36 write tests used offline substitutes.
 
-**No game handy?** Run the built-in [Canvas sample](starter/harbor.html) to reproduce the four captures below.
+Across two offline integrations in OpenGame and EasyGame, adding the tested actions took 237 net new lines with Lightfold versus 270 with direct CLI calls, including shared application checks. Renames still require adapter maintenance and new required information still needs caller input. An existing WeChat CI integration added 33 lines and retained some differences. See [measurement limits](docs/maintenance.md#english).
 
 ~~~sh
-lightfold init --example --verify --en
+lightfold schema taptap --search h5 --callable --json
+lightfold schema taptap.package-management.list-h5-packages --json
+lightfold api taptap.package-management.list-h5-packages --root ./game-port --input '{"page":2,"page_size":1}' --dry-run --json
+lightfold schema bilibili.toy --installed --json
+lightfold api bilibili.toy.plaza.list --input '{"category":"GAME","size":2}' --json
+lightfold schema douyin --callable --json
 ~~~
 
-![Beacon Bay, a standalone Canvas input captured locally from four packages](docs/assets/first-frames.png)
+The TapTap plan requires a bound project. The Toy command calls the public plaza. `douyin.bridge` denotes interactive feed projects. Douyin mini-games keep their existing `toutiao` identifier.
 
-The sample uses the same importer as your game. The captures come from local Chrome and simulated mini game hosts. Check gameplay on real devices before release. The English summary and report cover local packaging. Most advanced diagnostics and guides are in Chinese.
+### Third-party integration
 
-## Test a tap in the sample
-
-The sample includes one local input check in `harbor-port/tap.json`. From the directory where you ran `init`, use these commands. Both check for a new Canvas label after a tap. Look for `passed` and “TAP TO LIGHT”. This exercises input in the local browser and simulator.
+Select a local check by provider. Lightfold verifies the receipt, byte count and SHA-256. 233 checks ZIP structure, MiniTool checks the file. Toy has no ZIP check.
 
 ~~~sh
-lightfold smoke --root harbor-port --to taptap,bilibili --journey tap.json --json
-lightfold play-mini --root harbor-port --to wechat,toutiao --journey tap.json --json
+lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json
+lightfold inspect-artifact redminitool --file /absolute/game.zip --json
 ~~~
-
-This route belongs to the sample. For a different game, see the [route format](docs/play-mini.md). Keep routes inside the generated project directory.
-
-## Recheck an existing project
-
-After an [upgrade](docs/install.md#upgrade), switch your scripts to `lightfold` and use the existing project. No new import is needed. Lightfold keeps `h5port.json`, `.h5port`, `window.H5Port` and existing save keys for compatibility. For a trusted game, run the following commands.
 
 ~~~sh
-cd game-port  # use the project path from init
-lightfold check --verify --en
+lightfold schema --callable --risk read --search identity --json
+lightfold schema --callable --risk preflight --search h5-zip --json
+lightfold schema redminitool.preview --json
 ~~~
 
-Each run has its own folder under `delivery/`. Exit code 2 indicates missing checks or partial results. Keep the successful ZIPs. The report compares colors against the first rendered web target. For equal-sized frames, it also highlights a region to inspect for local changes. Motion can trigger warnings. A small misplaced button can go undetected.
+Use `providers[].identityMethod` to find identity checks and `accepts.field` to pass a ZIP. Inspect `output`, `outputCoverage` and `inputSources` before connecting calls. The caller chooses the next operation and obtains permission. See the [integration example](docs/integration.md#english).
 
-### Reading the first report
+### Xiaohongshu MiniTool and mini games
 
-- **Four captures with warnings.** Compare the player, buttons and progress indicators against the original at the same touch viewport. Moving enemies and particles can differ across capture times.
-- **External resources.** Check `externalHosts` in the local `report.json` beside the HTML report. These are static clues. They do not establish that the game made a network request.
-- **Engine limitations.** Read `items[].warnings` in that file. For example, the LayaAir 1.x mini game adapter covers an experimental 2D subset. A visible first frame says little about shaders, dynamic classes or 3D. Keep the full report private.
-- **`缺少 miniprogram-ci`.** WeChat’s build tool is missing. Local packaging and screenshots can still run.
-- **Missing `toy`.** The Bilibili Toy CLI may be missing from PATH. Run `lightfold data tools` to inspect it. Local builds and first frames work without it.
+Check a raw H5 ZIP without creating a Lightfold project. See [tool installation](docs/catalog.md#小红书) for the pinned CLI versions. Replace the example with an absolute path.
 
-## From local builds to operations
+~~~sh
+lightfold schema xhs --callable --json
+lightfold api redminitool.docs.get --input '{"topic":"h5.zip"}' --json
+lightfold api redminitool.upload-check --input '{"file":"/absolute/path/game.zip"}' --json
+lightfold schema xmc --json
+~~~
 
-Douyin reporting requires Node.js 24.
+Omit `--dry-run` to run the offline validator. Look for `executed: true`, `data.scope: "file-only"` and `data.sha256`. On `INLINE_SCRIPT`, move executable inline code into a local file and reference it with `<script src="./boot.js"></script>`. Account operations require a managed native project and an existing file session.
 
-| Goal | Command inside the project | What to look for |
-| --- | --- | --- |
-| Inspect platform tools | `lightfold data tools` | Installed tools and prerequisites. A tool can be installed without a logged-in account. |
-| Identify your game | `lightfold connect --discover --to taptap,toutiao` | Existing authorized accounts only. Check the exact title and application ID before `lightfold connect --interactive`. |
-| Run official checks | `lightfold publish --official` | ZIP checks, offline compilation and missing permissions. For a trusted, bound Douyin build, add `--ide --to toutiao`. Preflight does not upload. |
-| Test rewards locally | `lightfold ads verify` | Check skipped, failed and completed ad callbacks and in-game use. Preserve a free path if evidence is missing. No paid ad is served. |
-| Inspect events | `lightfold data check` then `lightfold data --source preview --days 1` | Today's local SDK events. A launch alone does not establish a complete session. |
-| Review live reports | `lightfold data --online --days 7 --html report.html` | Two seven-day windows ending yesterday in Beijing. Inspect skipped channels. Missing revenue stays unknown. |
-| Review daily operations | `lightfold duty . --online --out ../daily` | Keep reports outside the game directory. Read-only checks for bound games. The weekly view needs real daily archives. |
+The two MiniTool writes available through `api` are [`redminitool.upload` for ZIP packages and `redminitool.preview` for phone previews](docs/catalog.md#english). Supply the native project with `--root`. Use `--dry-run` for local argument checks. Replace it with `--execute` after approval for each operation. A preview returns a local QR code path. Neither operation edits the listing, submits it for review or publishes it.
 
-Local mini game conversion is best suited to self-contained Canvas games. Dynamic code, remote assets, advanced DOM and GPU features may need changes. An official preflight does not establish platform acceptance. Ad eligibility, real payouts and settlement require separate evidence. [All 14 build targets and their limits](README.md#channels).
+The [mini-game guide](https://miniapp.xiaohongshu.com/doc/DC102989) says onboarding is unavailable. Only help and version run through `xmc`.
 
-For feedback, inspect `compatibility.txt` first and share only the lines you intend to disclose. Never send your game archive, credentials or business reports.
+### Bilibili mini games, Poki, 233, Alipay mini games and Quick Game
+
+Start with `schema`. To run the last command with an installed Poki CLI, drop `--dry-run` and keep `validateOnly`. This validates a sample earnings query locally without contacting the reporting API.
+
+~~~sh
+lightfold schema bili-sgame --json
+lightfold schema poki.cli.data --callable --json
+lightfold schema leyuan --callable --json
+lightfold schema alipay --json
+lightfold schema quickgame.qg.build --json
+lightfold schema --risk preflight --callable --json
+lightfold api poki.cli.data.run --input '{"name":"game-earnings","teamId":"demo-team","gameId":"demo-game","lastDays":7,"validateOnly":true}' --dry-run --json
+~~~
+
+`bili-sgame` and `bilibili.toy` use separate identities. Alipay and Quick Game builds require native project directories. The 233 checker takes a ZIP. Inspect `rootMode`, `auth` and `callable` for each method. See [tool versions and limits](docs/catalog.md#english).
+
+### WeChat and Douyin mini games
+
+Try these offline commands with the sample AppID. Use the method's `auth`, `rootMode` and `input` fields to choose a credential source and supply the required parameters.
+
+~~~sh
+lightfold schema wechat --callable --json
+lightfold schema toutiao --callable --json
+lightfold schema toutiao.dymg.game.game-list --json
+lightfold api toutiao.dymg.game.game-list --input '{"pageIndex":1,"pageSize":20}' --dry-run --json
+lightfold api wechat.api.open-api-mgnt.get-api-quota --input '{"appId":"wx0123456789abcdef","cgi_path":"/datacube/getgameanalysisdata"}' --dry-run --json
+~~~
+
+Use `wechat.helper` for local workspace checks and `wechat.ci` for an offline compile. The IDE (`toutiao.ide`) and reporting CLI (`toutiao.dymg`, Node.js 24.x) have independent sessions. Account queries omit `--root`. Both HTTPS adapters require an existing app-bound server token. See the [calling convention](docs/catalog.md#english).
+
+## Existing shortcuts
+
+The previous catalog retains 14 build targets and 15 native read operations across six providers. Shortcut queries require platform authorization. Supply all IDs as strings or pass a trusted project directory with `--root`. Keep credentials outside the game and command line. Reports default to seven days through yesterday in UTC+8.
+
+~~~sh
+lightfold native --json
+lightfold schema taptap.versions --json
+# Replace both IDs and authenticate before running this query
+lightfold native taptap versions --dev-id DEV_ID --app-id APP_ID --json
+~~~
+
+Install the Lightfold directory as a local dependency for project imports.
+
+~~~js
+import { capabilities, schema, query } from 'lightfold-cli'
+const inventory = capabilities()
+const spec = schema('taptap', 'versions')
+const versions = await query('taptap', 'versions', { devId, appId })
+~~~
+
+Publish plans include `blockers[]` with `code`, `fields` and `message`. Check for `MISSING_TOOL`, `INVALID_TARGET` and `UPLOAD_KEY_REQUIRED`. Official checks also report `account`, `check` and `eligible`. Local `data` queries end yesterday for live records and today for preview records. Set the same `--end` and `--days` for comparisons.
+
+The JS API preserves action-specific data. Exceptions include `code` and optional `fields`. CLI `--json` writes one result to stdout. Exit 0 means completion, 1 means invalid input or failure, and 2 signals a blocked or partial result.
+
+~~~sh
+lightfold ./game.zip --en
+lightfold check --root ./game-port --verify --en
+lightfold publish --root ./game-port --to taptap --json
+~~~
+
+ZIP files, standalone HTML and folders containing index.html are accepted. The default targets are TapTap, WeChat Games, Douyin Games (`toutiao`) and Bilibili Toy. `douyin` is a separate interactive feed. Each import writes channel packages and a JSON manifest. Optional `--verify` executes trusted game code in local Chrome for screenshots.
+
+Use `lightfold schema COMMAND` for available options. `publish` plans by default. `publish --official` preflights a supported project. An authorized upload needs a separate `--execute` with an explicit target and may replace a development build. There is no automatic review submission or launch. Keep preview data separate from live data. Missing revenue is unknown.
+
+[Data](docs/data.md) · [License](NOTICE.md)

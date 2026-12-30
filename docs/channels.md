@@ -2,6 +2,8 @@
 
 14 个构建目标中，7 个采用网页入口，6 个是小游戏或快游戏，另有 1 个是抖音小站输入工程。8 个外部平台有上传调用路径，自有服务可接收 ZIP，5 个由人工完成后续交接。各端接入深度不同。仅在自己的作品上完成授权、官方预检并核对开发版回执后，才能确认该作品上传成功。
 
+小红书小工具和小游戏通过[动态目录](catalog.md#小红书)接入。用 `lightfold schema xhs --json` 查能力，小工具可直接检查原始 H5 ZIP。
+
 ### 网页与推荐流
 
 | 标识 | 工具与配置 | 能到达的阶段 | 原生查询与变现 |
@@ -16,6 +18,8 @@
 | douyin | [抖音小站](https://creator.douyin.com/doubridge/portal/guide)，cover 为项目相对路径 PNG/JPG 竖图，≤10 MiB。复用任务填 taskId | 本地仅有纯推荐流输入工程。官方工具授权后补 SDK、check、pack、无头单击自检、上传和首屏样式检查，网页另行投稿 | `native douyin status` 查询任务，实际交互须另验证。禁止广告和外部采集。已投稿作品不能原地换包 |
 
 ### 小游戏与快游戏
+
+[动态目录](catalog.md)覆盖微信、抖音小游戏及[新增五个平台](catalog.md#五个平台的调用边界)。B 站小游戏仅在接口目录中列出，构建目标 `bilibili` 仍为 Toy。表内 `native` 为旧快捷查询。以下开发版上传方式继续走独立入口。
 
 | 标识 | 工具与配置 | 能到达的阶段 | 广告和运营 |
 |---|---|---|---|
@@ -38,11 +42,4 @@ npm install --prefix "$PWD" -D @quick-game/cli@1.9.0
 npm install --prefix "$PWD" -D @poki/cli@0.3.0
 ~~~
 
-已登录的官方账号可能有多款游戏。逐个核对目标 ID，避免切错主体。所有 ID 都建议使用 JSON 字符串。`doctor` 判断本地配置和工具，不推断登录、资质、配额、合同或广告填充。`check --official` 对人工渠道可能只支持本地 build，检查范围见返回的 check 字段。
-
-### 从现有游戏迁移
-
-1. 普通浏览器游戏先接 HTML 目标。把广告代码从业务逻辑中移到统一奖励入口。构建器会按目标选择桥接实现，无法替开发者彻底清理原包已有的第三方脚本。
-2. 可移植 Canvas 仅需提供一个不依赖 DOM 或导入语句的自包含 JS 文件。顶层 canvas 指向 source 内文件名，定义 `function startGame(canvas, port, env)`。示例取 env.width、height、dpr、safe 和 touch(fn)，并提供 env.redraw 回调。此路径只复制玩法文件，不会自动收集外部素材。
-3. 大型游戏按引擎导出。用 `"wechat":{"appId":"wx…","adUnitId":"adunit-…","project":"build/wechatgame"}` 指定工程目录，游戏入口引用生成的 `h5port.js`。Lightfold 为兼容已有工程保留这个桥接文件名。需要分包、素材或引擎运行库时优先选这条路。不能把凭证、私有配置或 source map 放进产物。
-4. 先通过实际宿主验证屏幕、音频、后台恢复、卡顿和错误路径。普通浏览器试玩只证明 Web 路径。平台资格、游戏内容审核、支付和广告资质应以后台结果为准。
+已登录的官方账号可能有多款游戏。逐个核对目标 ID，避免切错主体。所有 ID 都建议使用 JSON 字符串。`doctor` 判断本地配置和工具，不推断登录、资质、配额、合同或广告填充。`check --official` 对人工渠道可能只支持本地构建或返回 unavailable。检查范围见返回的 level 和 check 字段。

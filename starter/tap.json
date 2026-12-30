@@ -1,6 +1,0 @@
-{
-  "width": 390,
-  "height": 844,
-  "steps": [{ "tap": [280, 340], "wait": 400 }],
-  "expect": { "canvasText": "TAP TO LIGHT" }
-}

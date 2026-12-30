@@ -1,0 +1,66 @@
+{
+  "version": {},
+  "auth status": {},
+  "help formats": {},
+  "help permissions": {},
+  "help shapes": {},
+  "help workflows": {},
+  "help updates": {},
+  "audiences list": {},
+  "media-kit types": {},
+  "data describe": {},
+  "data tables": {},
+  "data table": {},
+  "data column": {},
+  "data metrics": {},
+  "data metric": {},
+  "data recipes": {},
+  "data provenance": {},
+  "data recipe": {},
+  "data query": { "preflight": true },
+  "data freshness": {},
+  "data run": { "projectFields": { "teamId": "teamId", "gameId": "gameId" } },
+  "categories list": {},
+  "games engines": {},
+  "games list": { "projectFields": { "teamId": "teamId" } },
+  "games get": { "projectFields": { "gameId": "gameId" } },
+  "limits get": { "projectFields": { "gameId": "gameId" } },
+  "versions list": { "projectFields": { "gameId": "gameId" } },
+  "versions get": {},
+  "versions current": { "projectFields": { "gameId": "gameId" } },
+  "versions files": { "projectFields": { "gameId": "gameId" } },
+  "version-activations list": {
+    "projectFields": { "gameId": "gameId" },
+    "fields": "game_id,version_id,activated_at,deactivated_at"
+  },
+  "reviews list": {
+    "projectFields": { "gameId": "gameId" },
+    "fields": "status,queue_time,seen_by_developer,report_submitted_at,created_at,updated_at"
+  },
+  "player-feedback-questions list": {
+    "projectFields": { "gameId": "gameId" },
+    "fields": "game_id,team_id,status,start_date,end_date,feedback_message_types,feedback_count,created_at,updated_at"
+  },
+  "game-change-requests list": {
+    "projectFields": { "gameId": "gameId" },
+    "fields": "game_id,status,title,created_at"
+  },
+  "chat-suggestion-requests list": {
+    "projectFields": { "gameId": "gameId" },
+    "fields": "game_id,status,created_at"
+  },
+  "game-ab-tests list": { "projectFields": { "gameId": "gameId" } },
+  "game-ab-tests get": { "projectFields": { "gameId": "gameId" } },
+  "thumbnail-ab-tests list": { "projectFields": { "gameId": "gameId" } },
+  "thumbnail-ab-tests get": { "projectFields": { "gameId": "gameId" } },
+  "player-fit-tests list": { "projectFields": { "gameId": "gameId" } },
+  "player-fit-tests get": { "projectFields": { "gameId": "gameId" } },
+  "playtest-requests list": { "projectFields": { "gameId": "gameId" } },
+  "game-events list": { "projectFields": { "gameId": "gameId" } },
+  "game-event-funnels list": { "projectFields": { "gameId": "gameId" } },
+  "game-event-funnels get": { "projectFields": { "gameId": "gameId" } },
+  "media-kit list": { "projectFields": { "gameId": "gameId" }, "fields": "game_id,asset_type,status,filename,size" },
+  "realtime users": { "projectFields": { "gameId": "gameId" } },
+  "realtime c2p": { "projectFields": { "gameId": "gameId" } },
+  "realtime errors": {}
+}

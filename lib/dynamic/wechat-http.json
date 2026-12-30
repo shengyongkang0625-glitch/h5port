@@ -1,0 +1,1554 @@
+{
+  "version": "2026-12-30",
+  "methods": [
+    {
+      "path": [
+        "access-token",
+        "get-access-token"
+      ],
+      "description": "获取接口调用凭据",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "GET",
+        "path": "/cgi-bin/token"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/access-token/api_getaccesstoken.md",
+      "unsupported": "需要 AppSecret 并签发接口凭据，可能影响已有凭据。"
+    },
+    {
+      "path": [
+        "access-token",
+        "get-stable-access-token"
+      ],
+      "description": "获取稳定版接口调用凭据",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/cgi-bin/stable_token"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/access-token/api_getstableaccesstoken.md",
+      "unsupported": "需要 AppSecret，强制刷新可能使已有凭据失效。"
+    },
+    {
+      "path": [
+        "login",
+        "code2-session"
+      ],
+      "description": "小程序登录凭证校验",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "GET",
+        "path": "/sns/jscode2session"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/login/api_code2session.md",
+      "unsupported": "会使用登录凭证并返回玩家标识和会话密钥。"
+    },
+    {
+      "path": [
+        "login",
+        "check-session-key"
+      ],
+      "description": "检验登录态",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/checksession"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/login/api_checksessionkey.md",
+      "unsupported": "需要玩家标识和会话签名。"
+    },
+    {
+      "path": [
+        "login",
+        "reset-user-session-key"
+      ],
+      "description": "重置登录态",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/resetusersessionkey"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/login/api_resetusersessionkey.md",
+      "unsupported": "会重置玩家会话密钥。"
+    },
+    {
+      "path": [
+        "wxa-sec-check",
+        "media-check-async"
+      ],
+      "description": "多媒体内容安全识别",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/media_check_async"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_mediacheckasync.md",
+      "unsupported": "会提交玩家标识和媒体地址，异步发起审核。"
+    },
+    {
+      "path": [
+        "wxa-sec-check",
+        "game-msg-sec-check"
+      ],
+      "description": "文本内容安全识别",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/content_spam/msg_sec_check"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamemsgseccheck.md",
+      "unsupported": "会向微信提交玩家标识和文本进行审核。"
+    },
+    {
+      "path": [
+        "wxa-sec-check",
+        "media-check"
+      ],
+      "description": "图片内容安全识别",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/content_spam/media_check_sync"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamesecurity.mediacheck.md",
+      "unsupported": "会向微信提交玩家标识和图片地址进行审核。"
+    },
+    {
+      "path": [
+        "data",
+        "remove-user-storage"
+      ],
+      "description": "删除已上报KV数据",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/remove_user_storage"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/data/api_storage.removeuserstorage.md",
+      "unsupported": "会删除指定玩家的存储数据。"
+    },
+    {
+      "path": [
+        "data",
+        "set-user-interactive-data"
+      ],
+      "description": "写用户关系链互动数据存储",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/setuserinteractivedata"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/data/api_storage.setuserinteractivedata.md",
+      "unsupported": "会写入玩家互动数据。"
+    },
+    {
+      "path": [
+        "data",
+        "set-user-storage"
+      ],
+      "description": "上报用户数据",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/set_user_storage"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/data/api_storage.setuserstorage.md",
+      "unsupported": "会上报玩家存储数据。"
+    },
+    {
+      "path": [
+        "updatable-message",
+        "create-activity-id"
+      ],
+      "description": "创建activity_id",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "GET",
+        "path": "/cgi-bin/message/wxopen/activityid/create"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_createactivityid.md",
+      "unsupported": "会创建消息活动标识。"
+    },
+    {
+      "path": [
+        "updatable-message",
+        "set-updatable-msg"
+      ],
+      "description": "修改动态消息",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/cgi-bin/message/wxopen/updatablemsg/send"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_setupdatablemsg.md",
+      "unsupported": "会变更已分享消息的状态或内容。"
+    },
+    {
+      "path": [
+        "qr-code",
+        "get-qr-code"
+      ],
+      "description": "获取小程序码",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/getwxacode"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getqrcode.md",
+      "unsupported": "会生成小程序码并返回二进制内容。"
+    },
+    {
+      "path": [
+        "qr-code",
+        "get-unlimited-qr-code"
+      ],
+      "description": "获取不限制的小程序码",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/getwxacodeunlimit"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getunlimitedqrcode.md",
+      "unsupported": "会生成小程序码并返回二进制内容。"
+    },
+    {
+      "path": [
+        "qr-code",
+        "create-qr-code"
+      ],
+      "description": "获取小程序二维码",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/cgi-bin/wxaapp/createwxaqrcode"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_createqrcode.md",
+      "unsupported": "会生成二维码并返回二进制内容。"
+    },
+    {
+      "path": [
+        "url-scheme",
+        "query-scheme"
+      ],
+      "description": "查询scheme码",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/queryscheme"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-scheme/api_queryscheme.md",
+      "unsupported": "可能返回跳转路径和查询参数，无法确认其中是否包含私密数据。"
+    },
+    {
+      "path": [
+        "url-scheme",
+        "generate-scheme"
+      ],
+      "description": "获取加密scheme码",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/generatescheme"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-scheme/api_generatescheme.md",
+      "unsupported": "会创建可用于跳转的 Scheme。"
+    },
+    {
+      "path": [
+        "url-link",
+        "generate-url-link"
+      ],
+      "description": "获取加密URLLink",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/generate_urllink"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-link/api_generateurllink.md",
+      "unsupported": "会生成可用于跳转的 URL Link。"
+    },
+    {
+      "path": [
+        "url-link",
+        "query-url-link"
+      ],
+      "description": "查询加密URLLink",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/query_urllink"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-link/api_queryurllink.md",
+      "unsupported": "可能返回跳转路径和查询参数，无法确认其中是否包含私密数据。"
+    },
+    {
+      "path": [
+        "data-analysis",
+        "get-game-analysis-data"
+      ],
+      "description": "查询小游戏分析指标，包括访问、活跃、注册与留存",
+      "details": "analysis.getGameAnalysisData 仅限小游戏开发者服务端调用，不支持第三方代调用或云调用。data_list 包含 timestamp、time_label、可选的 metric_value 等，缺值不能按零处理。次日和七日留存分别偏移 1 天和 6 天。接口表与指南对 group_list 的元素类型说明不一致，暂不开放分组。指标、维度与时间限制见 https://developers.weixin.qq.com/minigame/dev/guide/open-ability/data-analysis.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "description": "按接入指南选取指标 ID。活跃人数 1000001:5，访问次数 1000001:6，注册人数 1000011:3，注册次日和七日留存分别为 1000021:3、1000021:5。",
+            "pattern": "[0-9]+:[0-9]+"
+          },
+          "granularity": {
+            "type": "integer",
+            "description": "1、5、60 表示分钟数，24、7、30 分别表示自然日、自然周、自然月。可用粒度取决于指标。",
+            "enum": [
+              1,
+              5,
+              60,
+              24,
+              7,
+              30
+            ]
+          },
+          "start_time": {
+            "type": "integer",
+            "description": "起点的 Unix 秒时间戳，按北京时间对齐到粒度起点。"
+          },
+          "end_time": {
+            "type": "integer",
+            "description": "终点的 Unix 秒时间戳，按北京时间对齐到下一周期起点。自然日、周、月只查一个周期，分钟和小时最多查 24 小时。"
+          },
+          "filter_list": {
+            "type": "array",
+            "description": "按一个或多个维度筛选，同一维度只传一次。可用维度取决于指标。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dimension": {
+                  "type": "string",
+                  "description": "指标支持的维度 ID。",
+                  "pattern": "[0-9]+"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "该维度的筛选值，部分维度动态取值。"
+                }
+              },
+              "required": [
+                "dimension",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "metric",
+          "granularity",
+          "start_time",
+          "end_time"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getgameanalysisdata"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/data-analysis/api_analysis.getgameanalysisdata.md"
+    },
+    {
+      "path": [
+        "cloudbase",
+        "create-send-sms-task"
+      ],
+      "description": "创建发短信任务",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/tcb/createsendsmstask"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_createsendsmstask.md",
+      "unsupported": "会创建短信发送任务。"
+    },
+    {
+      "path": [
+        "cloudbase",
+        "cloudbase-report-api"
+      ],
+      "description": "云开发上报接口",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/tcb/cloudbasereport"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_cloudbasereportapi.md",
+      "unsupported": "会向云开发服务上报数据。"
+    },
+    {
+      "path": [
+        "cloudbase",
+        "describe-sms-records"
+      ],
+      "description": "查询短信记录",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/tcb/describesmsrecords"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_describesmsrecords.md",
+      "unsupported": "涉及手机号和短信发送记录。"
+    },
+    {
+      "path": [
+        "cloudbase",
+        "describe-extension-upload-info"
+      ],
+      "description": "查询云开发扩展文件上传信息",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/tcb/describeextensionuploadinfo"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_describeextensionuploadinfo.md",
+      "unsupported": "可能返回带签名的临时上传地址和密钥。"
+    },
+    {
+      "path": [
+        "cloudbase",
+        "get-cloud-base-statistics"
+      ],
+      "description": "查询云开发短信营销统计",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/tcb/getstatistics"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_getcloudbasestatistics.md",
+      "unsupported": "短信营销统计文档只列出第三方平台代调用凭据，未核实开发者直连权限。"
+    },
+    {
+      "path": [
+        "gamematch",
+        "create-match-rule"
+      ],
+      "description": "创建对局匹配规则",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/business/gamematch/creatematchrule"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.creatematchrule.md",
+      "unsupported": "会创建新的游戏匹配规则。"
+    },
+    {
+      "path": [
+        "gamematch",
+        "delete-match-rule"
+      ],
+      "description": "删除对局匹配规则",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/business/gamematch/deletematchrule"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.deletematchrule.md",
+      "unsupported": "会删除游戏匹配规则。"
+    },
+    {
+      "path": [
+        "gamematch",
+        "get-all-match-rule"
+      ],
+      "description": "查询小游戏对局匹配规则和启用状态",
+      "details": "gamematch.getAllMatchRule 仅支持小游戏开发者服务端调用，不支持第三方代调用或云调用。无业务参数。match_rule_list 列出 match_id、open_state、队伍配置及帧同步房间配置。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/business/gamematch/getallmatchrule"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.getallmatchrule.md"
+    },
+    {
+      "path": [
+        "gamematch",
+        "set-match-id-open-state"
+      ],
+      "description": "修改对局规则打开状态",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/business/gamematch/setmatchopenstate"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.setmatchidopenstate.md",
+      "unsupported": "会改变玩家可用的匹配规则。"
+    },
+    {
+      "path": [
+        "gamematch",
+        "update-match-rule"
+      ],
+      "description": "修改对局匹配规则",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/business/gamematch/updatematchrule"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.updatematchrule.md",
+      "unsupported": "会修改对局匹配规则。"
+    },
+    {
+      "path": [
+        "internet",
+        "get-user-encrypt-key"
+      ],
+      "description": "获取用户encryptKey",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/business/getuserencryptkey"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/internet/api_getuserencryptkey.md",
+      "unsupported": "会返回玩家加密密钥。"
+    },
+    {
+      "path": [
+        "lock-step",
+        "create-game-room"
+      ],
+      "description": "创建帧同步游戏房间",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/createwxagameroom"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.creategameroom.md",
+      "unsupported": "会创建对局房间，涉及玩家标识。"
+    },
+    {
+      "path": [
+        "lock-step",
+        "get-game-frame"
+      ],
+      "description": "分片拉取对局游戏帧",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/getwxagameframe"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.getgameframe.md",
+      "unsupported": "需要房间访问凭据，涉及对局帧内容。"
+    },
+    {
+      "path": [
+        "lock-step",
+        "get-game-identity-info"
+      ],
+      "description": "获取对局玩家位次信息",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/getwxagameidentityinfo"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.getgameidentityinfo.md",
+      "unsupported": "需要房间访问凭据，涉及玩家信息。"
+    },
+    {
+      "path": [
+        "lock-step",
+        "get-game-room-info"
+      ],
+      "description": "获取指定房间信息",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/getwxagameroominfo"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.getgameroominfo.md",
+      "unsupported": "需要房间访问凭据，可能返回房间内玩家信息。"
+    },
+    {
+      "path": [
+        "safety-control-capability",
+        "get-user-risk-rank"
+      ],
+      "description": "获取用户安全等级",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/getuserriskrank"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/safety-control-capability/api_getuserriskrank.md",
+      "unsupported": "涉及玩家标识、网络地址和个人风险评级。"
+    },
+    {
+      "path": [
+        "safety-control-capability",
+        "get-cheat-data"
+      ],
+      "description": "获取小游戏外挂分级标签数据",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxa/game/content_spam/get_cheat_data"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/safety-control-capability/api_getcheatdata.md",
+      "unsupported": "涉及玩家标识和外挂分级标签。"
+    },
+    {
+      "path": [
+        "subscribe-message",
+        "send-message"
+      ],
+      "description": "发送订阅消息",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/cgi-bin/message/subscribe/send"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/subscribe-message/api_sendmessage.md",
+      "unsupported": "会向指定玩家发送订阅消息。"
+    },
+    {
+      "path": [
+        "midas-payment",
+        "get-balance"
+      ],
+      "description": "查询游戏币余额",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/getbalance"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/midas-payment/game_currency/api_pay_v2.getbalance.md",
+      "unsupported": "需要支付签名，涉及玩家余额。"
+    },
+    {
+      "path": [
+        "midas-payment",
+        "pay"
+      ],
+      "description": "扣除游戏币",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/pay"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/midas-payment/game_currency/api_pay_v2.pay.md",
+      "unsupported": "会扣除玩家的游戏币。"
+    },
+    {
+      "path": [
+        "midas-payment",
+        "cancel-pay"
+      ],
+      "description": "退回扣除游戏币",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/cancelpay"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/midas-payment/game_currency/api_pay_v2.cancelpay.md",
+      "unsupported": "会退回玩家已扣除的游戏币。"
+    },
+    {
+      "path": [
+        "midas-payment",
+        "present"
+      ],
+      "description": "给用户赠送游戏币",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/present"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/midas-payment/game_currency/api_pay_v2.present.md",
+      "unsupported": "会变更玩家游戏币余额。"
+    },
+    {
+      "path": [
+        "midas-payment",
+        "query-order"
+      ],
+      "description": "查询订单状态",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "description": "目录仅记录用途与路径，未收录调用参数。"
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/game/queryorderinfo"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/midas-payment/order/api_pay_v2.queryorder.md",
+      "unsupported": "需要支付签名，涉及玩家订单和支付信息。"
+    },
+    {
+      "path": [
+        "publisher",
+        "get-adunit-list"
+      ],
+      "description": "查询小游戏流量主广告位清单",
+      "details": "get_adunit_list 需要已开通流量主的游戏凭据。按页读取，base_resp.ret 为 0 表示成功，total_num 为总条数。ad_unit 列出广告位 ID、名称、类型、尺寸和状态等，返回的 appid 可用于核对归属。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "页码，从 1 开始。",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "每页条数，最多 90 条。",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "ad_slot": {
+            "type": "string",
+            "description": "广告位类型名称。此处支持指南列出的 WEAPP 类型，省略时不按类型筛选。",
+            "enum": [
+              "SLOT_ID_WEAPP_BANNER",
+              "SLOT_ID_WEAPP_REWARD_VIDEO",
+              "SLOT_ID_WEAPP_INTERSTITIAL",
+              "SLOT_ID_WEAPP_VIDEO_FEEDS",
+              "SLOT_ID_WEAPP_VIDEO_BEGIN",
+              "SLOT_ID_WEAPP_BOX",
+              "SLOT_ID_WEAPP_COVER",
+              "SLOT_ID_WEAPP_TEMPLATE"
+            ]
+          },
+          "ad_unit_id": {
+            "type": "string",
+            "description": "单个广告位 ID。按广告位查询时只传此项即可。",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "page",
+          "page_size"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/publisher/stat",
+        "action": "get_adunit_list"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md"
+    },
+    {
+      "path": [
+        "publisher",
+        "publisher-adpos-general"
+      ],
+      "description": "按日期和广告位类型查询小游戏流量主广告汇总",
+      "details": "publisher_adpos_general 需要已开通流量主的游戏凭据。按页读取，base_resp.ret 为 0 表示成功，total_num 为总条数。最多 90 天。list 包含日期、类型和广告数据，summary 为汇总，income 与 ecpm 单位为分。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "页码，从 1 开始。",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "每页条数，最多 90 条。",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "start_date": {
+            "type": "string",
+            "description": "开始日期，YYYY-MM-DD。微信仅保留 2016 年起的数据。",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，YYYY-MM-DD。",
+            "format": "date"
+          },
+          "ad_slot": {
+            "type": "string",
+            "description": "广告位类型名称。此处支持指南列出的 WEAPP 类型，省略时不按类型筛选。",
+            "enum": [
+              "SLOT_ID_WEAPP_BANNER",
+              "SLOT_ID_WEAPP_REWARD_VIDEO",
+              "SLOT_ID_WEAPP_INTERSTITIAL",
+              "SLOT_ID_WEAPP_VIDEO_FEEDS",
+              "SLOT_ID_WEAPP_VIDEO_BEGIN",
+              "SLOT_ID_WEAPP_BOX",
+              "SLOT_ID_WEAPP_COVER",
+              "SLOT_ID_WEAPP_TEMPLATE"
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "start_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/publisher/stat",
+        "action": "publisher_adpos_general"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md"
+    },
+    {
+      "path": [
+        "publisher",
+        "publisher-adunit-general"
+      ],
+      "description": "按广告位查询小游戏流量主广告细分数据",
+      "details": "publisher_adunit_general 需要已开通流量主的游戏凭据。按页读取，base_resp.ret 为 0 表示成功，total_num 为总条数。最多 90 天。list 包含 ad_unit_id、ad_unit_name 和嵌套的 stat_item，后者含日期、曝光、点击、收入和 ecpm 等。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "页码，从 1 开始。",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "每页条数，最多 90 条。",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "start_date": {
+            "type": "string",
+            "description": "开始日期，YYYY-MM-DD。微信仅保留 2016 年起的数据。",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，YYYY-MM-DD。",
+            "format": "date"
+          },
+          "ad_slot": {
+            "type": "string",
+            "description": "广告位类型名称。此处支持指南列出的 WEAPP 类型，省略时不按类型筛选。",
+            "enum": [
+              "SLOT_ID_WEAPP_BANNER",
+              "SLOT_ID_WEAPP_REWARD_VIDEO",
+              "SLOT_ID_WEAPP_INTERSTITIAL",
+              "SLOT_ID_WEAPP_VIDEO_FEEDS",
+              "SLOT_ID_WEAPP_VIDEO_BEGIN",
+              "SLOT_ID_WEAPP_BOX",
+              "SLOT_ID_WEAPP_COVER",
+              "SLOT_ID_WEAPP_TEMPLATE"
+            ]
+          },
+          "ad_unit_id": {
+            "type": "string",
+            "description": "单个广告位 ID。按广告位查询时只传此项即可。",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "start_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/publisher/stat",
+        "action": "publisher_adunit_general"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md"
+    },
+    {
+      "path": [
+        "publisher",
+        "publisher-settlement"
+      ],
+      "description": "查询小游戏流量主结算收入及主体信息",
+      "details": "publisher_settlement 需要已开通流量主的游戏凭据。按页读取，base_resp.ret 为 0 表示成功，total_num 为总条数。返回与日期范围有重叠的完整结算区间。body 为主体名称，settlement_list 包含结算状态、单号与金额等。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "页码，从 1 开始。",
+            "minimum": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "每页条数，最多 90 条。",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "start_date": {
+            "type": "string",
+            "description": "开始日期，YYYY-MM-DD。微信仅保留 2016 年起的数据。",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，YYYY-MM-DD。",
+            "format": "date"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "start_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/publisher/stat",
+        "action": "publisher_settlement"
+      },
+      "docs": "https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md",
+      "unsupported": "包含结算主体及财务明细，通用入口不返回这些数据。"
+    },
+    {
+      "path": [
+        "visit-retain",
+        "get-daily-retain"
+      ],
+      "description": "查询小游戏日访问留存",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然日，ref_date 格式为 YYYYMMDD。visit_uv_new 和 visit_uv 分别为新增与活跃留存，key 可为 0 至 7、14、30。0 对应基数，后续 value 为留存人数。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，当天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同一天，最晚为昨天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappiddailyretaininfo"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-retain/api_getdailyretain.md"
+    },
+    {
+      "path": [
+        "visit-retain",
+        "get-monthly-retain"
+      ],
+      "description": "查询小游戏月访问留存",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然月，ref_date 格式为 YYYYMM。visit_uv_new 和 visit_uv 分别为新增与活跃留存，key 可为 0、1。0 对应基数，后续 value 为留存人数。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，自然月的第一天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同月最后一天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappidmonthlyretaininfo"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-retain/api_getmonthlyretain.md"
+    },
+    {
+      "path": [
+        "visit-retain",
+        "get-weekly-retain"
+      ],
+      "description": "查询小游戏周访问留存",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然周，ref_date 格式为 YYYYMMDD-YYYYMMDD。visit_uv_new 和 visit_uv 分别为新增与活跃留存，key 可为 0 至 4。0 对应基数，后续 value 为留存人数。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，自然周的周一，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同周的周日，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappidweeklyretaininfo"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-retain/api_getweeklyretain.md"
+    },
+    {
+      "path": [
+        "visit-trend",
+        "get-daily-visit-trend"
+      ],
+      "description": "查询小游戏日访问趋势",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然日，ref_date 格式为 YYYYMMDD。list 含打开次数、访问量、访问人数、新用户数和停留时长等。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，当天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同一天，最晚为昨天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappiddailyvisittrend"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-trend/api_getdailyvisittrend.md"
+    },
+    {
+      "path": [
+        "visit-trend",
+        "get-monthly-visit-trend"
+      ],
+      "description": "查询小游戏月访问趋势",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然月，ref_date 格式为 YYYYMM。list 含打开次数、访问量、访问人数、新用户数和停留时长等。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，自然月的第一天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同月最后一天，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappidmonthlyvisittrend"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-trend/api_getmonthlyvisittrend.md"
+    },
+    {
+      "path": [
+        "visit-trend",
+        "get-weekly-visit-trend"
+      ],
+      "description": "查询小游戏周访问趋势",
+      "details": "微信通用数据分析接口标明支持小游戏，需游戏的访问凭据。每次查询一个自然周，ref_date 格式为 YYYYMMDD-YYYYMMDD。list 含打开次数、访问量、访问人数、新用户数和停留时长等。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "begin_date": {
+            "type": "string",
+            "description": "开始日期，自然周的周一，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "结束日期，同周的周日，格式为 YYYYMMDD。",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "begin_date",
+          "end_date"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/datacube/getweanalysisappidweeklyvisittrend"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/data-analysis/visit-trend/api_getweeklyvisittrend.md"
+    },
+    {
+      "path": [
+        "operation",
+        "get-scene-list"
+      ],
+      "description": "查询微信访问来源场景列表",
+      "details": "支持小游戏开发者凭据，无业务参数。scene 数组中 name 为来源名称，value 为场景值。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxaapi/log/get_scene"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/operation/api_getscenelist.md"
+    },
+    {
+      "path": [
+        "operation",
+        "get-version-list"
+      ],
+      "description": "查询微信客户端版本列表",
+      "details": "支持小游戏开发者凭据，无业务参数。cvlist 中 type 为 1 表示客户端，2 表示服务直达，client_version_list 为对应版本列表。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/wxaapi/log/get_client_version"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/operation/api_getversionlist.md"
+    },
+    {
+      "path": [
+        "open-api-mgnt",
+        "get-api-domain-ip"
+      ],
+      "description": "获取微信 API 服务器 IP 列表",
+      "details": "支持小游戏开发者凭据，无业务参数。ip_list 包含服务器地址或网段。微信建议每天更新。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/cgi-bin/get_api_domain_ip"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/openApi-mgnt/api_getapidomainip.md"
+    },
+    {
+      "path": [
+        "open-api-mgnt",
+        "get-callback-ip"
+      ],
+      "description": "获取微信推送服务器 IP 列表",
+      "details": "支持小游戏开发者凭据，无业务参数。ip_list 包含服务器地址或网段。微信建议每天更新。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "GET",
+        "path": "/cgi-bin/getcallbackip"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/openApi-mgnt/api_getcallbackip.md"
+    },
+    {
+      "path": [
+        "open-api-mgnt",
+        "get-api-quota"
+      ],
+      "description": "查询微信 API 当日额度、已用次数及频率限制",
+      "details": "使用与目标接口所属账号相符的调用凭据。quota 返回 daily_limit、used、remain。rate_limit 和 component_rate_limit 分别表示普通调用与代调用频率限制。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cgi_path": {
+            "type": "string",
+            "description": "目标接口的绝对路径，如 /datacube/getgameanalysisdata。只传路径，省略域名和查询参数，不支持 sns 类接口。",
+            "pattern": "(?:/(?!sns(?:/|$))[a-zA-Z0-9_-]+)+"
+          }
+        },
+        "required": [
+          "cgi_path"
+        ]
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/cgi-bin/openapi/quota/get"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/openApi-mgnt/api_getapiquota.md"
+    },
+    {
+      "path": [
+        "operation",
+        "get-domain-info"
+      ],
+      "description": "查询小游戏服务器域名和业务域名配置",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "查询业务域名或服务器域名，省略时查询全部。",
+            "enum": [
+              "getbizdomain",
+              "getserverdomain"
+            ]
+          }
+        },
+        "required": []
+      },
+      "output": null,
+      "risk": "read",
+      "http": {
+        "method": "POST",
+        "path": "/wxa/getwxadevinfo"
+      },
+      "docs": "https://developers.weixin.qq.com/miniprogram/dev/server/API/operation/api_getdomaininfo.md",
+      "unsupported": "官方参数表仅列出第三方平台代调用凭据，未核实游戏开发者直接查询权限。"
+    }
+  ]
+}

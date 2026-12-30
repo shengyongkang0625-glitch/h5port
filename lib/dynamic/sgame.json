@@ -1,0 +1,17 @@
+{
+  "package": "bili-sgame-cli",
+  "version": "2.1.27",
+  "source": "https://registry.npmjs.org/bili-sgame-cli/-/bili-sgame-cli-2.1.27.tgz",
+  "entrySha256": "1102f10a461308587acb646dd4edb3f6ef0f95d2c40025246c1539c89fca31a3",
+  "commanderSha256": "c576f6cd13f2eafa5506266b69520dcc5b3e86edbfb7bdbd01e7353eebef01f1",
+  "helpSha256": {
+    "help": "3814c27e2a3d19b75b1c51b18bca703e28a02d7b3bd9000821e26045adad20b0",
+    "login": "a27917ca1a3d9e182987906106dfe66874056bd6246663bd1c28beb4974dbe99",
+    "logout": "d4ff9d831e3f81a3b727b81d9a53a85a5b831e8a6586f0fddfb7115641ad454c",
+    "serve": "89cb322d81441a28155bdece4fb98b7a06548d67f9ebfb7a317e247a5000a3e5",
+    "upload": "1be5a5363c2c7f0b7c70aff5941eb06bfb4909a4eb1a6a8bdf530796cdcbd3b2",
+    "unity": "1a10fe1464a74ef311b212e212022136ce51b5c102bccdc46663443b90e58fb8",
+    "unity-v2": "7ce3e7c56729dfa9ecd12ca1fd32bec5c2190b55fb8b1d59e302a5d47ebeaa3f",
+    "unity-v3": "f75e72a055b0ae6bdf939cbc336cfdd28073f6151935f0a784953f98309789ab"
+  }
+}

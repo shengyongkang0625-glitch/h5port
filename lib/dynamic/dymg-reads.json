@@ -1,0 +1,95 @@
+{
+  "game:game-list": {
+    "method": "GET",
+    "path": "game/query_game_list",
+    "account": true,
+    "query": ["pageIndex", "pageSize"]
+  },
+  "insight:ranking-list": { "method": "POST", "path": "insight/query_game_rank", "account": true },
+  "insight:element-list": { "method": "POST", "path": "insight/query_hot_elements", "account": true },
+  "insight:theme-list": { "method": "POST", "path": "insight/query_hot_topics", "account": true },
+  "analytics:behavior-query": { "method": "POST", "path": "user/query_user_behavior" },
+  "analytics:realtime-query": { "method": "POST", "path": "user/query_realtime_user" },
+  "analytics:retention-query": { "method": "POST", "path": "user/query_user_retention" },
+  "analytics:source-query": { "method": "POST", "path": "user/query_user_source" },
+  "analytics:profile-query": { "method": "POST", "path": "user/query_user_portrait" },
+  "analytics:device-query": { "method": "POST", "path": "user/query_user_terminal" },
+  "growth:metric-query": { "method": "POST", "path": "growth/query_growth_spread_sheet" },
+  "revenue:traffic-status": { "method": "GET", "path": "ad/query_traffic_status" },
+  "revenue:placement-list": { "method": "GET", "path": "ad/query_placement" },
+  "revenue:ad-income-query": { "method": "POST", "path": "ad/query_income_overview" },
+  "revenue:ad-income-detail": { "method": "POST", "path": "ad/query_income_detail" },
+  "revenue:payment-income-query": { "method": "POST", "path": "payment/query_income" },
+  "publisher:task-list": {
+    "method": "GET",
+    "path": "publisher/query_task",
+    "query": [
+      "asc",
+      "biddingMethod",
+      "endDate",
+      "limit",
+      "mediaType",
+      "offset",
+      "startDate",
+      "taskCategory",
+      "taskId",
+      "taskType",
+      "webStatus"
+    ]
+  },
+  "publisher:task-detail-query": {
+    "method": "GET",
+    "path": "publisher/query_task_daily",
+    "query": ["limit", "offset", "rangeEnd", "rangeStart", "taskId"]
+  },
+  "publisher:promotion-query": {
+    "method": "GET",
+    "path": "publisher/query_promotion_trend",
+    "query": ["endDate", "leftType", "mediaType", "rightType", "startDate"]
+  },
+  "publisher:promotion-detail-list": {
+    "method": "GET",
+    "path": "publisher/query_promotion_detail",
+    "query": ["endDate", "mediaType", "pageNo", "pageSize", "startDate"]
+  },
+  "publisher:faction-incentive-list": {
+    "method": "POST",
+    "path": "publisher/query_faction_incentive",
+    "query": [
+      "bidTypes",
+      "contentTypes",
+      "factionId",
+      "orderField",
+      "orderType",
+      "pageNum",
+      "pageSize",
+      "statMonths",
+      "taskIDs",
+      "taskStatuses",
+      "taskTypes"
+    ]
+  },
+  "ability:rank-list-query": { "method": "GET", "path": "ability/query_game_rank_components" },
+  "ability:share-template-query": {
+    "method": "GET",
+    "path": "ability/query_share_setting",
+    "query": ["appIdStr", "newTemplate"],
+    "queryTarget": "appIdStr"
+  },
+  "performance:performance-diagnosis-query": {
+    "method": "POST",
+    "path": "performance/query_performance_diagnosis"
+  },
+  "performance:startup-performance-query": {
+    "method": "POST",
+    "path": "performance/query_launch_performance"
+  },
+  "performance:runtime-performance-query": {
+    "method": "POST",
+    "path": "performance/query_runtime_performance"
+  },
+  "performance:network-performance-query": {
+    "method": "POST",
+    "path": "performance/query_network_performance"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "wechat": {
+    "gamematch get-all-match-rule": {
+      "method": "POST",
+      "path": "/wxa/business/gamematch/getallmatchrule",
+      "shape": "match_rule_list"
+    },
+    "data-analysis get-game-analysis-data": {
+      "method": "POST",
+      "path": "/datacube/getgameanalysisdata",
+      "shape": "data_list",
+      "period": "granularity"
+    },
+    "visit-retain get-daily-retain": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappiddailyretaininfo",
+      "shape": "visit_uv_new|visit_uv",
+      "period": "daily"
+    },
+    "visit-retain get-monthly-retain": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappidmonthlyretaininfo",
+      "shape": "visit_uv_new|visit_uv",
+      "period": "monthly"
+    },
+    "visit-retain get-weekly-retain": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappidweeklyretaininfo",
+      "shape": "visit_uv_new|visit_uv",
+      "period": "weekly"
+    },
+    "visit-trend get-daily-visit-trend": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappiddailyvisittrend",
+      "shape": "list",
+      "period": "daily"
+    },
+    "visit-trend get-monthly-visit-trend": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappidmonthlyvisittrend",
+      "shape": "list",
+      "period": "monthly"
+    },
+    "visit-trend get-weekly-visit-trend": {
+      "method": "POST",
+      "path": "/datacube/getweanalysisappidweeklyvisittrend",
+      "shape": "list",
+      "period": "weekly"
+    },
+    "operation get-scene-list": {
+      "method": "GET",
+      "path": "/wxaapi/log/get_scene",
+      "shape": "scene"
+    },
+    "operation get-version-list": {
+      "method": "GET",
+      "path": "/wxaapi/log/get_client_version",
+      "shape": "cvlist"
+    },
+    "open-api-mgnt get-api-domain-ip": {
+      "method": "GET",
+      "path": "/cgi-bin/get_api_domain_ip",
+      "shape": "ip_list"
+    },
+    "open-api-mgnt get-callback-ip": {
+      "method": "GET",
+      "path": "/cgi-bin/getcallbackip",
+      "shape": "ip_list"
+    },
+    "open-api-mgnt get-api-quota": {
+      "method": "POST",
+      "path": "/cgi-bin/openapi/quota/get",
+      "shape": "quota"
+    },
+    "publisher get-adunit-list": {
+      "method": "GET",
+      "path": "/publisher/stat",
+      "action": "get_adunit_list",
+      "shape": "ad_unit"
+    },
+    "publisher publisher-adpos-general": {
+      "method": "GET",
+      "path": "/publisher/stat",
+      "action": "publisher_adpos_general",
+      "shape": "list",
+      "period": "ad",
+      "checkOwner": "publisher get-adunit-list"
+    },
+    "publisher publisher-adunit-general": {
+      "method": "GET",
+      "path": "/publisher/stat",
+      "action": "publisher_adunit_general",
+      "shape": "list",
+      "period": "ad",
+      "checkOwner": "publisher get-adunit-list"
+    }
+  },
+  "toutiao": {
+    "url-link query-quota": {
+      "method": "POST",
+      "path": "/mgplatform/api/apps/url_link/query_quota",
+      "shape": "data"
+    },
+    "ad income query": {
+      "method": "POST",
+      "path": "/mgplatform/api/apps/ad/income/query",
+      "common": true,
+      "shape": "items|Items",
+      "flatPage": true,
+      "pagedIncome": true
+    },
+    "ad balance query": {
+      "method": "POST",
+      "path": "/mgplatform/api/apps/ad/balance/query",
+      "common": true,
+      "shape": "items|Items"
+    },
+    "ad gift query": {
+      "method": "POST",
+      "path": "/mgplatform/api/apps/ad/gift/query",
+      "common": true,
+      "shape": "items|Items"
+    }
+  }
+}

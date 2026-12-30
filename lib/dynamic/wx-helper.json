@@ -1,0 +1,269 @@
+{
+  "package": "@weadmin/minigame-helper",
+  "version": "0.1.57",
+  "source": "https://gamemp.weixin.qq.com/doc/minigame-helper/guide/skillhub-install.html",
+  "contract": "https://api.skillhub.cn/api/v1/skills/weixin-minigame-helper/file?path=references/onboarding/references/api-reference.md&version=1.0.8",
+  "sha256": {
+    "cli/index.js": "bf284094c5cc652f540a1f8d510223b8781cab10a2b0adcd072abc63718a06ae",
+    "cli/runtime.js": "56bfa76976a51b833286ba78136c551cb6bcf784bb522f8184a30147bd0b8708"
+  },
+  "commands": {
+    "preview start": {
+      "description": "启动或重载游戏预览",
+      "risk": "write",
+      "properties": { "project": { "type": "string" }, "onboarding": { "type": "boolean" } }
+    },
+    "preview logs": {
+      "description": "查询当前预览的控制台日志",
+      "risk": "read",
+      "unsupported": "原始日志可能包含玩家资料、凭据或游戏内部信息",
+      "properties": { "lines": { "type": "integer" }, "filter": { "type": "string" } }
+    },
+    "preview screenshot": {
+      "description": "截取游戏画布并保存图片",
+      "risk": "write",
+      "properties": {
+        "fresh": { "type": "boolean" },
+        "onboarding": { "type": "boolean" },
+        "format": { "type": "string", "enum": ["image/png", "image/jpeg"] },
+        "quality": { "type": "number" }
+      }
+    },
+    "preview burst": {
+      "description": "开始连续抓取画布帧",
+      "risk": "write",
+      "properties": {
+        "mode": { "type": "string", "enum": ["timed", "manual"] },
+        "duration-ms": { "type": "integer" },
+        "fps": { "type": "integer" }
+      }
+    },
+    "preview burst-stop": {
+      "description": "结束指定的连续抓帧会话",
+      "risk": "write",
+      "properties": { "session-id": { "type": "string" } },
+      "required": ["session-id"]
+    },
+    "preview stop": { "description": "停止当前游戏预览", "risk": "write" },
+    "device preview": {
+      "description": "生成真机预览码，需上传密钥并传输游戏包",
+      "risk": "write",
+      "properties": { "project": { "type": "string" } }
+    },
+    "device configure": {
+      "description": "向小游戏助手导入代码上传密钥",
+      "risk": "high-risk-write",
+      "properties": {
+        "project": { "type": "string" },
+        "appId": { "type": "string" },
+        "keyFile": { "type": "string" }
+      },
+      "required": ["appId", "keyFile"]
+    },
+    "release upload": {
+      "description": "使用上传密钥向微信平台上传开发版",
+      "risk": "high-risk-write",
+      "properties": {
+        "project": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["version"]
+    },
+    "onboarding open": {
+      "description": "打开上线面板，可能同步当前步骤",
+      "risk": "write",
+      "properties": { "project": { "type": "string" } }
+    },
+    "onboarding status": {
+      "description": "查询上线进度、材料和推荐步骤",
+      "risk": "read",
+      "unsupported": "完整状态包含账号、材料和本地项目路径"
+    },
+    "onboarding save": {
+      "description": "合并并保存上线草稿",
+      "risk": "write",
+      "properties": { "patch": { "type": "object" } },
+      "required": ["patch"]
+    },
+    "onboarding sync": {
+      "description": "同步面板步骤，可能回填备案信息或合并资质材料",
+      "risk": "write",
+      "properties": { "activeStep": { "type": "string" } }
+    },
+    "onboarding analyze-game": { "description": "分析源码并可能回填备案信息", "risk": "write" },
+    "onboarding analyze-qualification": { "description": "分析并保存资质附件和类目", "risk": "write" },
+    "onboarding validate": {
+      "description": "校验当前游戏的本地上线步骤，仅返回 passed，不代表微信审核结果",
+      "risk": "read",
+      "properties": {
+        "stepKey": {
+          "type": "string",
+          "enum": ["login-register", "game-record", "qualification", "version-review"]
+        }
+      },
+      "required": ["stepKey"]
+    },
+    "onboarding advance": {
+      "description": "校验并推进已解锁的上线步骤",
+      "risk": "write",
+      "properties": {
+        "stepKey": { "type": "string" },
+        "confirmedAppId": { "type": "string", "description": "登录绑定、微信认证时必需" },
+        "weixinAuthSource": { "type": "string", "enum": ["browser", "user"] }
+      },
+      "required": ["stepKey"]
+    },
+    "onboarding enter-review": {
+      "description": "核对微信绑定及游戏信息后进入版本提审步骤",
+      "risk": "write",
+      "properties": { "confirmedAppId": { "type": "string" }, "gameInfoConfirmed": { "type": "boolean" } },
+      "required": ["confirmedAppId"]
+    },
+    "onboarding select-project": {
+      "description": "切换助手工作区的当前游戏",
+      "risk": "write",
+      "properties": { "gamePath": { "type": "string" } },
+      "required": ["gamePath"]
+    },
+    "onboarding active-project": {
+      "description": "检查当前游戏及 game.json 是否存在，仅返回 hasActiveGame 和 hasGameJson",
+      "risk": "read"
+    },
+    "onboarding projects": {
+      "description": "扫描工作区内的候选小游戏",
+      "risk": "read",
+      "unsupported": "结果包含工作区目录和其他项目的本地路径"
+    },
+    "status": {
+      "description": "检查独立助手工作区的预览状态，仅返回 running",
+      "risk": "read"
+    },
+    "preview open": { "description": "准备独立助手预览面板", "risk": "write" },
+    "serve": { "description": "启动独立工作区服务", "risk": "write" },
+    "stop": { "description": "停止独立工作区服务并释放端口", "risk": "write" },
+    "onboarding api get_app_info": { "description": "查询并回填绑定小游戏的信息", "risk": "write" },
+    "onboarding api submit_game_record": {
+      "description": "上传签署文件和截图并提交小游戏备案",
+      "risk": "high-risk-write",
+      "properties": { "payload": { "type": "object" } }
+    },
+    "onboarding api get_icpe_sign_summary": {
+      "description": "查询并缓存备案签署摘要",
+      "risk": "write",
+      "properties": { "networkType": { "description": "仅兼容旧调用，按当前状态计算" } }
+    },
+    "onboarding api get_game_intro": {
+      "description": "查询并回填备案类目、玩法章节与材料",
+      "risk": "write"
+    },
+    "onboarding api upload_blob": {
+      "description": "上传本地材料并获取文件标识",
+      "risk": "high-risk-write",
+      "properties": { "localPath": { "type": "string" } },
+      "required": ["localPath"]
+    },
+    "onboarding api download_blob": {
+      "description": "下载或解析上线材料",
+      "risk": "unknown",
+      "unsupported": "可能下载材料或返回敏感文件地址",
+      "properties": {
+        "blobId": { "type": "string" },
+        "isPdf": { "type": "boolean" },
+        "bizType": {},
+        "domain": { "type": "string" }
+      },
+      "required": ["blobId"]
+    },
+    "onboarding api verify_release": {
+      "description": "核对指定版本的首次发布条件",
+      "risk": "unknown",
+      "unsupported": "依赖助手当前绑定，未确认状态同步和回执披露范围",
+      "properties": { "version": { "type": "string" } }
+    },
+    "onboarding api confirm_version_review": {
+      "description": "记录人工核实的版本审核结论",
+      "risk": "write",
+      "properties": {
+        "confirmedAppId": { "type": "string" },
+        "version": { "type": "string" },
+        "reviewStatus": { "type": "string", "enum": ["approved", "rejected"] }
+      },
+      "required": ["confirmedAppId", "version", "reviewStatus"]
+    },
+    "onboarding api get_dev_version_list": {
+      "description": "获取并保存可提审开发版列表，含上传者标识",
+      "risk": "write",
+      "unsupported": "会写入本地上线状态，列表还含上传者 openid"
+    },
+    "onboarding api submit_version_by_agent": {
+      "description": "向微信提交所选开发版审核",
+      "risk": "high-risk-write",
+      "properties": {
+        "version_key": { "type": "string" },
+        "version_update_desc": { "type": "string" },
+        "update_desc": { "type": "string", "description": "旧版更新说明字段" },
+        "urgent": { "type": "boolean" },
+        "game_engine": { "type": "string" },
+        "network_type": { "type": "integer", "description": "由助手按登记状态填写" },
+        "whats_new_info": { "type": "object" },
+        "set_urgent_info": { "type": "object" }
+      },
+      "required": ["version_key", "version_update_desc"]
+    },
+    "onboarding api get_qc_info": { "description": "查询资质要求并恢复已保存的材料", "risk": "write" },
+    "onboarding api get_gov_record_info": {
+      "description": "查询备案、资质及提审状态并更新本地步骤",
+      "risk": "write"
+    },
+    "onboarding api initialize_progress": {
+      "description": "从平台恢复或更新绑定游戏的上线进度",
+      "risk": "write"
+    },
+    "onboarding api get_wx_verify_info": {
+      "description": "查询当前绑定游戏的微信认证状态",
+      "risk": "unknown",
+      "unsupported": "按助手当前绑定查询，未确认目标 AppID、认证数据和回填范围"
+    },
+    "onboarding api confirm_game_type": {
+      "description": "保存用户确认的单机或标准游戏类型",
+      "risk": "write",
+      "properties": {
+        "confirmedAppId": { "type": "string" },
+        "gamePath": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["offline", "standard"] }
+      },
+      "required": ["confirmedAppId", "gamePath", "gameType"]
+    },
+    "onboarding api set_optional_step": {
+      "description": "记录单机游戏的可选步骤决定",
+      "risk": "write",
+      "properties": {
+        "confirmedAppId": { "type": "string" },
+        "gamePath": { "type": "string" },
+        "stepKey": { "type": "string", "enum": ["weixin-auth", "miniapp-record"] },
+        "decision": { "type": "string", "enum": ["skip", "handle"] }
+      },
+      "required": ["confirmedAppId", "gamePath", "stepKey", "decision"]
+    },
+    "onboarding api begin_qualification_update": {
+      "description": "进入已通过资质的修改流程",
+      "risk": "write",
+      "properties": { "confirmedAppId": { "type": "string" } },
+      "required": ["confirmedAppId"]
+    },
+    "onboarding api submit_qc_info": {
+      "description": "上传资质材料并提交资质审核",
+      "risk": "high-risk-write",
+      "properties": { "confirmedAppId": { "type": "string", "description": "更新已有资质时必需" } }
+    },
+    "onboarding api get_privacy_agreement": {
+      "description": "读取并回填隐私保护指引草稿",
+      "risk": "write"
+    },
+    "onboarding api reset_onboarding": {
+      "description": "清空当前 AppID 的上线步骤与材料，保留登录绑定",
+      "risk": "high-risk-write"
+    }
+  }
+}

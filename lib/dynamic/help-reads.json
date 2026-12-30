@@ -1,0 +1,35 @@
+{
+  "bilibili": {
+    "whoami": { "identity": true },
+    "plaza categories": { "public": true },
+    "plaza list": {
+      "public": true,
+      "constraints": { "page": { "minimum": 1 }, "size": { "minimum": 1, "maximum": 50 } }
+    },
+    "plaza weekly": {
+      "public": true,
+      "constraints": { "page": { "minimum": 1 }, "size": { "minimum": 0 }, "edition": { "minimum": 0 } }
+    },
+    "plaza official-videos": {
+      "public": true,
+      "keywords": ["广场"],
+      "constraints": { "page": { "minimum": 1 }, "limit": { "minimum": 1, "maximum": 50 } }
+    },
+    "mylist": { "constraints": { "page": { "minimum": 1 }, "size": { "minimum": 1 } } },
+    "stats": {
+      "target": "id",
+      "constraints": {
+        "days": { "minimum": 1, "maximum": 90 },
+        "start": { "format": "date" },
+        "end": { "format": "date" }
+      },
+      "dateRange": { "start": "start", "end": "end", "maxDays": 90, "excludes": "days" }
+    },
+    "video list": { "target": "toy-id" }
+  },
+  "douyin": {
+    "auth status": { "identity": true },
+    "list": {},
+    "status": { "target": "task", "omit": ["dir"] }
+  }
+}

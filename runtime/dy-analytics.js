@@ -1,6 +1,6 @@
 // Optional Douyin event dimensions. The session token, receipt and save never leave this adapter.
 {
-  const gameplay = ['game_ready', 'game_start', 'serve', 'match_win', 'match_loss', 'game_finish', 'game_error', 'lobby_enter']
+  const gameplay = ['game_ready', 'game_start', 'game_finish', 'game_error', 'lobby_enter']
   const incentives = ['reward_offer', 'reward_unavailable', 'reward_click', 'ad_request', 'ad_show', 'ad_reward', 'ad_skip', 'ad_error', 'reward_grant']
   const counts = Object.create(null)
   const previous = track

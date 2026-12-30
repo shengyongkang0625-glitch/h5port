@@ -8,7 +8,7 @@ import { home, archive, hash } from '../lib/core.mjs'
 import { readBundle } from '../lib/import.mjs'
 import { scripts } from '../lib/convert.mjs'
 import { staticGlobalFallback } from '../lib/modules.mjs'
-import { dimensions } from '../lib/explore.mjs'
+import { dimensions } from '../lib/easy.mjs'
 
 const html =
   '<title>小岛</title><canvas width="960" height="540"></canvas><script>const pen=document.querySelector("canvas").getContext("2d");pen.fillRect(20,20,300,150)</script>'
@@ -45,13 +45,13 @@ test('多层目录 ZIP 一次出四包。保留原件和各包摘要，重复接
   assert.equal(r.uploaded, false)
   assert.equal(r.submitted, false)
   assert.equal(r.published, false)
-  assert.ok(r.next.every((s) => s.includes("'小 岛-port'") && !s.includes('--execute')))
+  assert.ok(!('next' in r))
   assert.deepEqual(JSON.parse(fs.readFileSync(file(r.root, r.manifest))), r)
   for (const row of r.items) {
     const bytes = fs.readFileSync(file(r.root, row.package))
     assert.equal(hash(bytes), row.sha256)
     assert.equal(row.startup.status, 'not-run')
-    assert.equal(row.account, 'unchecked')
+    assert.ok(!('review' in row))
     const entry = row.kind === 'mini' ? 'game.js' : 'index.html'
     assert.ok(readBundle(bytes, entry).has(entry))
   }
@@ -92,15 +92,19 @@ test('选择中文渠道、绑定、预览，已有工程不依赖手工改配�
   assert.equal(run(1, ...args, '--dev-id', '111', '--app-id', 'not-an-id').ok, false)
   assert.equal(run(0, ...args).items[0].bound, false)
   const ok = run(0, ...args, '--dev-id', '111', '--app-id', '222')
-  assert.match(ok.recheck, /check --verify/)
+  assert.deepEqual(ok.changed, ['taptap'])
+  assert.equal(ok.authorization, 'unverified')
   assert.equal(run(0, ...args).items[0].bound, true)
   const plan = run(2, 'publish', '--root', r.root, '--to', 'TapTap,抖音')
   assert.equal(plan.mode, 'plan')
   assert.equal(plan.results[1].channel, 'toutiao')
   assert.equal(plan.results[1].status, 'blocked')
+  const { issues, blockers } = plan.results[1]
+  assert.ok(blockers.some((b) => b.code === 'INVALID_TARGET' && b.fields.includes('appId')))
+  assert.deepEqual(blockers.map((b) => b.message), issues)
   assert.deepEqual(fs.readdirSync(file('dist')), ['index.html'])
 })
-test('局部失败保留可用包，全阻断时也有对照页，不伪报首屏验证', (t) => {
+test('局部失败保留可用包，全阻断时保留错误详情，不伪报首屏验证', (t) => {
   const { file, run } = env(t)
   fs.writeFileSync(file('test.html'), html.replace('const pen', 'eval("hello");const pen'))
   const r = run(2, 'init', 'test.html')
@@ -111,10 +115,10 @@ test('局部失败保留可用包，全阻断时也有对照页，不伪报首�
   assert.equal(failed.verificationRequested, true)
   assert.equal(failed.summary.rendered, 0)
   assert.ok(failed.items.every((i) => i.startup.status === 'not-run'))
-  assert.match(fs.readFileSync(file(r.root, failed.comparison), 'utf8'), /未出包/)
+  assert.ok(failed.items.every((i) => i.status === 'blocked' && i.reason))
   assert.ok(fs.existsSync(file(r.root, r.manifest)))
 })
-test('拒绝不安全输入或参数，空缺入口不污染目录，常规 init 仍然可用', (t) => {
+test('拒绝不安全输入或参数，空缺入口不污染目录，无来源时不创建脚手架', (t) => {
   const { file, run } = env(t)
   fs.mkdirSync(file('source'))
   fs.writeFileSync(file('source', 'untouched.js'), 'ok')
@@ -157,8 +161,8 @@ test('拒绝不安全输入或参数，空缺入口不污染目录，常规 init
       ),
     ),
   )
-  run(0, 'init', 'old')
-  assert.ok(fs.existsSync(file('old', 'h5port.json')))
+  run(1, 'init', 'old')
+  assert.ok(!fs.existsSync(file('old')))
 })
 test('仅求全局对象的打包器字面量回退可以替换，保留其他动态代码拒绝', () => {
   const expressions = [
@@ -180,7 +184,6 @@ test('仅求全局对象的打包器字面量回退可以替换，保留其他�
         'src/settings.json',
         Buffer.from('{"screen":{"designResolution":{"width":600,"height":1080}}}'),
       ),
-      { bundles: true },
     ).orientation,
     'portrait',
   )
@@ -214,7 +217,7 @@ test(
     assert.notEqual(r.manifest, again.manifest)
     for (const report of [r, again]) {
       assert.equal(report.verifiedLocally, true)
-      assert.ok(fs.existsSync(file(r.root, report.comparison)))
+      assert.ok(fs.existsSync(file(r.root, report.manifest)))
       for (const i of report.items) assert.ok(fs.statSync(file(r.root, i.startup.screenshot)).size > 200)
     }
   },
@@ -246,10 +249,35 @@ test('舞台尺寸优先于网页模板和引擎示例，网址标题回退到�
   const { file, run } = env(t)
   const code =
     '<title>www.engine.example</title><meta screenorientation="landscape"><canvas width="960" height="512"></canvas><script>/* Laya.init(2020,1080) */ Laya.init(380,800,Laya.WebGL)</script>'
-  const view = dimensions(make(code), { bundles: true })
+  const view = dimensions(make(code))
   assert.deepEqual(view.size, [380, 800])
   fs.writeFileSync(file('射击.html'), code)
   const r = run(0, 'init', '射击.html', '--to', 'TapTap')
   assert.equal(r.game, '射击')
   assert.equal(r.orientation, 'portrait')
+})
+
+test('direct paths and --example use local intake without executing game code by default', (t) => {
+  const { file, run } = env(t)
+  fs.writeFileSync(file('小 岛.zip'), archive(make()))
+  fs.writeFileSync(file('single.HTML'), html)
+  fs.mkdirSync(file('Web Build'))
+  fs.writeFileSync(file('Web Build','index.html'), html)
+  for (const arg of ['小 岛.zip', file('single.HTML'), './Web Build', '--example']) {
+    const r = run(0, arg)
+    assert.equal(r.command, 'init')
+    assert.deepEqual(r.summary, { requested: 4, built: 4, blocked: 0, rendered: 0 })
+    assert.equal(r.verificationRequested, false)
+    assert.equal(r.online || r.uploaded || r.submitted || r.published, false)
+  }
+})
+
+test('shortcuts reject missing paths, extra inputs, legacy scaffold and publishing flags', (t) => {
+  const { file, run } = env(t)
+  fs.writeFileSync(file('game.html'), html)
+  for (const args of [['./absent'], ['game.html', 'game.html'], ['./abc', '--source', '.'],
+    ['game.html', '--execute'], ['game.html','--example'], ['publish', '--example']]) {
+    assert.equal(run(1, ...args).ok, false)
+  }
+  assert.deepEqual(fs.readdirSync(file()), ['game.html'])
 })

@@ -1,0 +1,727 @@
+{
+  "version": "2026-12-30",
+  "methods": [
+    {
+      "path": [
+        "url-link",
+        "query-quota"
+      ],
+      "description": "查询Link配额",
+      "native": "AppsUrlLinkQueryQuota",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/url_link/query_quota"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/link/query-link-quota",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read"
+    },
+    {
+      "path": [
+        "group-tag",
+        "set-user-group-tag"
+      ],
+      "description": "设置用户群标签",
+      "native": "SetUserGroupTag",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/group_tag/set_user_group_tag"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "share",
+        "create-activity-id"
+      ],
+      "description": "生成活动ID",
+      "native": "ShareCreateActivityId",
+      "http": {
+        "method": "GET",
+        "path": "/mgplatform/api/apps/share/create_activity_id"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "check-session-key"
+      ],
+      "description": "checkSessionKey",
+      "native": "AppsCheckSessionKey",
+      "http": {
+        "method": "GET",
+        "path": "/mgplatform/api/apps/check_session_key"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "涉及玩家或链接信息，或尚未核实调用契约。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "jscode2session"
+      ],
+      "description": "code2Session",
+      "native": "AppsJscode2session",
+      "http": {
+        "method": "GET",
+        "path": "/mgplatform/api/apps/jscode2session"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "remove-user-storage"
+      ],
+      "description": "removeUserStorage",
+      "native": "AppsRemoveUserStorage",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/remove_user_storage"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "reset-session-key"
+      ],
+      "description": "resetSessionKey",
+      "native": "AppsResetSessionKey",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/reset_session_key"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "set-user-storage"
+      ],
+      "description": "setUserStorage",
+      "native": "AppsSetUserStorage",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/set_user_storage"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "apps",
+        "stable-token"
+      ],
+      "description": "genStableAccessToken",
+      "native": "AppsStableToken",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/stable_token"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "url-link",
+        "generate"
+      ],
+      "description": "生成Link",
+      "native": "AppsUrlLinkGenerate",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/url_link/generate"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "url-link",
+        "query-info"
+      ],
+      "description": "查询Link",
+      "native": "AppsUrlLinkQueryInfo",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/url_link/query_info"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "涉及玩家或链接信息，或尚未核实调用契约。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "v2",
+        "token"
+      ],
+      "description": "getAccessToken",
+      "native": "AppsV2Token",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/v2/token"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "high-risk-write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "group-tag",
+        "get-user-group-tag"
+      ],
+      "description": "查询用户群标签",
+      "native": "GetUserGroupTag",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/group_tag/get_user_group_tag"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "涉及玩家或链接信息，或尚未核实调用契约。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "gift",
+        "receive-reward"
+      ],
+      "description": "游戏礼包",
+      "native": "GiftReceiveReward",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/gift/receive_reward"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "reply",
+        "reply-user-text"
+      ],
+      "description": "回复文字格式的客服消息",
+      "native": "ReplyReplyUserText",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/reply/reply_user_text"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "schema",
+        "generate"
+      ],
+      "description": "生成Schema",
+      "native": "SchemaGenerate",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/schema/generate"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "schema",
+        "query-info"
+      ],
+      "description": "查询Schema",
+      "native": "SchemaQueryInfo",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/schema/query_info"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "涉及玩家或链接信息，或尚未核实调用契约。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "schema",
+        "query-quota"
+      ],
+      "description": "查询Schema配额",
+      "native": "SchemaQueryQuota",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/schema/query_quota"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "涉及玩家或链接信息，或尚未核实调用契约。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "share",
+        "unbind-union-group"
+      ],
+      "description": "公会群解绑",
+      "native": "ShareUnbindUnionGroup",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/share/unbind_union_group"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "share",
+        "update-dynamic-message"
+      ],
+      "description": "更新动态消息",
+      "native": "ShareUpdateDynamicMessage",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/share/update_dynamic_message"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "subscribe-notification",
+        "developer",
+        "v1",
+        "notify"
+      ],
+      "description": "订阅消息",
+      "native": "V1Notify",
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/subscribe_notification/developer/v1/notify"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "write",
+      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
+      "inputKnown": false
+    },
+    {
+      "path": [
+        "ad",
+        "income",
+        "query"
+      ],
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/ad/income/query"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/traffic-master-advertising-data",
+      "description": "流量主广告数据查询",
+      "details": "使用服务端已有令牌填充 Common，调用方只提供 appId 和业务字段。 按官方请求示例，Page 中的页码和每页大小将同步到请求顶层。仅需传入 Page。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "Page": {
+            "type": "object",
+            "properties": {
+              "page_no": {
+                "type": "integer",
+                "minimum": 1,
+                "format": "int32"
+              },
+              "page_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "description": "单页上限 500"
+              }
+            },
+            "required": [
+              "page_no",
+              "page_size"
+            ],
+            "additionalProperties": false
+          },
+          "ad_type": {
+            "type": "string",
+            "enum": [
+              "banner",
+              "interstitial",
+              "video"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "AD",
+              "Star",
+              "Pop",
+              "Nature"
+            ]
+          },
+          "host_app": {
+            "type": "string",
+            "enum": [
+              "toutiao",
+              "toutiao_lite",
+              "douyin",
+              "douyin_lite",
+              "xigua",
+              "fanqie",
+              "pipixia",
+              "hongguo",
+              "novel",
+              "fanqie_music",
+              "qishui"
+            ]
+          },
+          "os": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android",
+              "open_harmony"
+            ]
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "Page"
+        ],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read"
+    },
+    {
+      "path": [
+        "ad",
+        "balance",
+        "query"
+      ],
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/ad/balance/query"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/ad-balance",
+      "description": "广告金账户余额查询",
+      "details": "使用服务端已有令牌填充 Common，调用方只提供 appId 和业务字段。",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read"
+    },
+    {
+      "path": [
+        "ad",
+        "gift",
+        "query"
+      ],
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/ad/gift/query"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/ad-gift",
+      "description": "广告金赠送金额查询",
+      "details": "使用服务端已有令牌填充 Common，调用方只提供 appId 和业务字段。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "Page": {
+            "type": "object",
+            "properties": {
+              "page_no": {
+                "type": "integer",
+                "minimum": 1,
+                "format": "int32"
+              },
+              "page_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "按官方示例，本地限制每页最多 100 条"
+              }
+            },
+            "required": [
+              "page_no",
+              "page_size"
+            ],
+            "additionalProperties": false
+          },
+          "income_type": {
+            "type": "string",
+            "enum": [
+              "IAA",
+              "IAP",
+              "IAALimitTime"
+            ]
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "Page"
+        ],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read"
+    },
+    {
+      "path": [
+        "ad",
+        "transfer",
+        "query"
+      ],
+      "http": {
+        "method": "POST",
+        "path": "/mgplatform/api/apps/ad/transfer/query"
+      },
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/ad-transfer",
+      "description": "广告金转充流水查询",
+      "details": "使用服务端已有令牌填充 Common，调用方只提供 appId 和业务字段。",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "Page": {
+            "type": "object",
+            "properties": {
+              "page_no": {
+                "type": "integer",
+                "minimum": 1,
+                "format": "int32"
+              },
+              "page_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "按官方示例，本地限制每页最多 100 条"
+              }
+            },
+            "required": [
+              "page_no",
+              "page_size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "additionalProperties": false
+      },
+      "output": null,
+      "risk": "read",
+      "unsupported": "含转充目标账户及主体身份，不向上层调用方返回。"
+    }
+  ]
+}

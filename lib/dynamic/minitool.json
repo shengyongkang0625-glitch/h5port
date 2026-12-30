@@ -1,0 +1,22 @@
+{
+  "minitool-cli": {
+    "version": "0.2.4",
+    "sha256": "913d96d9cea30a4f366742e1e71fa296afc7fa6a0755485d5db173611d0c4e66"
+  },
+  "minitool-core": {
+    "version": "0.1.10",
+    "sha256": "8a361d634ccee1c422f34dedfd9031567bf53431b4b6d60b708343d390353e6e"
+  },
+  "minitool-cli-config": {
+    "version": "0.1.8",
+    "sha256": "480eb44c99f1dc29a911c4b95c535de239169e1bcfcc5f3d0f35d11680c38725"
+  },
+  "minitool-cli-auth": {
+    "version": "0.1.8",
+    "sha256": "1758246de987017e6a367a2a434fad65ffa0295aa816dc47ac6fe31f48051083"
+  },
+  "endpoints": {
+    "version": "0.0.14",
+    "sha256": "b075d38d22ff79083bdc34b6a7293257e2bb78e15b8310ab53839792ea1d84f7"
+  }
+}

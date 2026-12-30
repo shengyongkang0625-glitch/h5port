@@ -1,0 +1,5 @@
+{
+  "status": { "booleans": ["running"] },
+  "onboarding active-project": { "booleans": ["hasActiveGame", "hasGameJson"] },
+  "onboarding validate": { "booleans": ["passed"], "flags": { "stepKey": "step-key" } }
+}

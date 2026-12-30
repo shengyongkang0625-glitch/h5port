@@ -1,0 +1,376 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { PNG } from 'pngjs'
+import { home } from '../lib/core.mjs'
+import { catalog, dispatchWrite, prepareWrite } from '../lib/api.mjs'
+import { decodeWrite } from '../lib/dynamic/write-cli.mjs'
+
+function offline(t) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lf-write-test-')))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const tools = path.join(dir, 'bin'),
+    work = path.join(dir, 'caller'),
+    game = path.join(dir, 'game')
+  for (const p of [tools, work, game]) fs.mkdirSync(p)
+  const marker = path.join(dir, 'marker')
+  function script(file, source) {
+    fs.writeFileSync(path.join(tools, file), '#!' + process.execPath + '\n' + source, { mode: 0o700 })
+  }
+  function call(method, input, flags = [], env = {}) {
+    const proc = spawnSync(
+      process.execPath,
+      [path.join(home, 'bin/lightfold.mjs'), 'api', method, '--input', '-', '--json', ...flags],
+      {
+        env: { PATH: tools, HOME: dir, TMPDIR: dir, ...env },
+        cwd: work,
+        input: JSON.stringify(input),
+        encoding: 'utf8',
+        timeout: 10000,
+      },
+    )
+    assert.ifError(proc.error)
+    assert.equal(proc.stderr, '')
+    assert.doesNotMatch(proc.stdout, /sensitive-test|private-fixture|data:image|iVBORw0KGgo/)
+    const out = JSON.parse(proc.stdout)
+    assert.equal(proc.status, out.ok ? 0 : 1)
+    return out
+  }
+  return { dir, tools, work, game, marker, script, call }
+}
+
+test('the CLI refuses hidden or misplaced submit approval before probing any binary', (t) => {
+  const { call, game, script, marker } = offline(t)
+  for (const n of ['toy', 'taptap-cli', 'douyin-interact-bridge-cli', 'minigame-helper'])
+    script(n, 'require("fs").writeFileSync(' + JSON.stringify(marker) + ',"bad")')
+  for (const [name, input] of [
+    ['toy.create', { path: game, yes: true }],
+    ['toy.update', { path: game, id: '101', yes: true }],
+    ['taptap.cli.submit-review', { app_id: '2', developer_id: '1', data_file: 'draft.json' }],
+    [
+      'wechat.helper.onboarding.api.submit_version_by_agent',
+      { workspace: game, version_key: '7', version_update_desc: 'draft' },
+    ],
+    ['douyin.bridge.upload', { dir: game, task: '123' }],
+  ]) {
+    assert.equal(call(name, input).code, 'EXECUTE_REQUIRED')
+    assert.equal(call(name, input, ['--dry-run']).maySubmit, true)
+    assert.equal(call(name, input, ['--execute']).code, 'CONFIRM_SUBMIT_REQUIRED')
+    assert.equal(call(name, { ...input, confirmSubmit: true }, ['--execute']).code, 'INVALID_ARGUMENT')
+    assert.equal(call(name, input, ['--dry-run', '--confirm-submit']).code, 'INVALID_ARGUMENT')
+  }
+  assert.equal(call('toy.create', { path: game }, ['--execute', '--confirm-submit']).code, 'INVALID_ARGUMENT')
+  assert.equal(
+    call('toy.create', { path: game, yes: true }, ['--execute', '--confirm-submit', '--confirm-submit']).code,
+    'INVALID_ARGUMENT',
+  )
+  assert.equal(call('toy.whoami', {}, ['--confirm-submit']).code, 'INVALID_ARGUMENT')
+  assert.equal(fs.existsSync(marker), false)
+})
+
+test('WeChat CI forwards native options, including false and empty values, without changing old calls', async () => {
+  const project = { appid: 'wx0123456789abcdef', projectPath: '/game' }
+  const common = {
+    setting: { useProjectConfig: true, minifyWXSS: false, minify: true },
+    threads: 0,
+    useCOS: false,
+    version: '1.2.3',
+  }
+  const preview = {
+    scene: 1011,
+    searchQuery: '',
+    pagePath: '',
+    bigPackageSizeSupport: false,
+    qrcodeFormat: 'base64',
+  }
+  const dest = { qrcodeOutputDest: '/out/qr' }
+  for (const [method, options] of [
+    ['preview', dest],
+    ['upload', { version: '1.0.0' }],
+    ['preview', { ...dest, ...common, ...preview }],
+    ['upload', common],
+  ]) {
+    const sdk = {
+      Project: class {
+        constructor(info) {
+          assert.deepEqual(info, {
+            ...project,
+            ignores: undefined,
+            type: 'miniGame',
+            privateKeyPath: 'fixture',
+          })
+        }
+      },
+      [method]({ project, onProgressUpdate, ...args }) {
+        assert.ok(project instanceof sdk.Project)
+        assert.equal(typeof onProgressUpdate, 'function')
+        return args
+      },
+    }
+    const args = await dispatchWrite(
+      'wechat.ci.' + method,
+      { ...project, ...options },
+      {
+        sdk,
+        privateKeyPath: 'fixture',
+        execute: true,
+      },
+    )
+    assert.deepEqual(args, {
+      setting: undefined,
+      robot: undefined,
+      desc: undefined,
+      ...(method === 'preview' ? { qrcodeFormat: 'image' } : {}),
+      ...options,
+    })
+  }
+  const invalid = { code: 'INVALID_ARGUMENT' }
+  for (const bad of [
+    { setting: { useProjectConfig: 1 } },
+    { setting: { other: true } },
+    { threads: -1 },
+    { threads: 1.5 },
+    { useCOS: 'false' },
+    { version: '' },
+    { qrcodeFormat: 'terminal' },
+    { scene: 0 },
+    { scene: '1011' },
+    { pagePath: 1 },
+    { searchQuery: 'a\nb' },
+    { bigPackageSizeSupport: 1 },
+    { privateKeyPath: 'fixture' },
+  ])
+    assert.throws(() => prepareWrite('wechat.ci.preview', { ...project, ...dest, ...bad }), invalid)
+  for (const [k, v] of Object.entries({ ...preview, ...dest }))
+    assert.throws(() => prepareWrite('wechat.ci.upload', { ...project, ...common, [k]: v }), invalid)
+  const spec = await catalog('wechat.ci.preview')
+  assert.deepEqual(spec.input.properties.qrcodeFormat.enum, ['image', 'base64'])
+  assert.match(spec.input.properties.version.description, /0\.0\.1/)
+  assert.ok(spec.preconditions.includes('new-qr-destination'))
+})
+
+test('the installed CLI entry isolates WeChat, refuses stale QR files and redacts all SDK chatter', (t) => {
+  const { dir, tools, game, marker, call } = offline(t)
+  for (const f of ['game.js', 'game.json']) fs.writeFileSync(path.join(game, f), '{}')
+  const pkg = path.join(dir, 'sdk')
+  const png = PNG.sync.write({ width: 1, height: 1, data: Buffer.alloc(4, 255) })
+  const uri = 'data:image/jpeg;base64,' + png.toString('base64')
+  const race = path.join(dir, 'race.txt')
+  for (const sub of ['bin', 'dist']) fs.mkdirSync(path.join(pkg, sub), { recursive: true })
+  const file = path.join(pkg, 'bin', 'miniprogram-ci.js')
+  fs.writeFileSync(file, '', { mode: 0o700 })
+  fs.symlinkSync(file, path.join(tools, 'miniprogram-ci'))
+  fs.writeFileSync(
+    path.join(pkg, 'package.json'),
+    JSON.stringify({ name: 'miniprogram-ci', version: '2.1.31', main: 'dist/index.js' }),
+  )
+  fs.writeFileSync(
+    path.join(pkg, 'dist', 'index.js'),
+    `
+ const fs=require('fs')
+ module.exports={Project:class {constructor(options){
+  if(process.env.LIGHTFOLD_WECHAT_KEY_PATH||process.env.PRIVATE_TEST||process.argv.join(' ').includes('private-fixture'))throw Error('unexpected leak')
+  if(!fs.existsSync(options.privateKeyPath))throw Error()
+ }},
+ upload({desc}){
+   console.log('sensitive-test');console.error('sensitive-test')
+   fs.appendFileSync(${JSON.stringify(marker)},'x')
+   if(desc==='fatal')throw Object.assign(Error('sensitive-test'),{code:'ECONNRESET'})
+   if(desc==='ip')throw Object.assign(Error('sensitive-test'),{errCode:-10008,errMsg:'invalid ip: 192.0.2.70'})
+   return {subPackageInfo:[{name:'main',size:92,token:'sensitive-test'}]}
+ }, preview({qrcodeOutputDest,qrcodeFormat,desc,scene,searchQuery,pagePath,bigPackageSizeSupport}){
+   const uri=${JSON.stringify(uri)}
+   console.log(uri)
+   if(desc==='race')fs.writeFileSync(${JSON.stringify(race)},'keep')
+   if(desc==='valid'&&(scene!==1011||searchQuery!=='a=b&c=d'||pagePath!==''||!bigPackageSizeSupport))throw Error()
+   if(desc==='symlink')return fs.symlinkSync(${JSON.stringify(race)},qrcodeOutputDest)
+   const bad={
+     prefix:uri.replace('jpeg','png'), trailing:uri+'!', truncated:uri.slice(0,35),
+     junk:'data:image/jpeg;base64,YWJj', jpeg:'data:image/jpeg;base64,/9j/2Q=='
+   }
+   fs.writeFileSync(qrcodeOutputDest,bad[desc]??(qrcodeFormat==='base64'?uri:Buffer.from(uri.split(',')[1],'base64')))
+   return {qrcode:uri}
+ }}
+ `,
+  )
+  const input = { appid: 'wx0123456789abcdef', projectPath: game }
+  const key = path.join(dir, 'private-fixture.pem')
+  fs.writeFileSync(key, 'fixture')
+  const env = { LIGHTFOLD_WECHAT_KEY_PATH: key, PRIVATE_TEST: 'sensitive-test' }
+  const upload = (desc, options = env) =>
+    call('wechat.ci.upload', { ...input, desc, version: '1.0.1' }, ['--execute'], options)
+  assert.equal(upload('test', {}).code, 'CREDENTIAL_REQUIRED')
+  const a = upload('test')
+  assert.equal(a.receipt.state, 'dispatched')
+  assert.deepEqual(a.data, { subPackageInfo: [{ name: 'main', size: 92 }] })
+  const ip = upload('ip')
+  assert.equal(ip.receipt.state, 'rejected')
+  assert.equal(ip.providerCode, -10008)
+  assert.match(ip.error, /invalid ip: 192\.0\.2\.70/)
+  const b = upload('fatal')
+  assert.equal(b.providerCode, 'ECONNRESET')
+  assert.equal(b.receipt.state, 'unknown')
+  assert.equal(b.receipt.automaticRetry, false)
+  const dest = path.join(dir, 'preview.png')
+  const preview = () => call('wechat.ci.preview', { ...input, qrcodeOutputDest: dest }, ['--execute'], env)
+  assert.equal(preview().ok, true)
+  assert.deepEqual(fs.readFileSync(dest), png)
+  assert.equal(preview().code, 'INVALID_ARGUMENT')
+  const base64 = (desc) =>
+    call(
+      'wechat.ci.preview',
+      {
+        ...input,
+        desc,
+        qrcodeOutputDest: path.join(dir, desc + '.txt'),
+        qrcodeFormat: 'base64',
+        scene: 1011,
+        searchQuery: 'a=b&c=d',
+        pagePath: '',
+        bigPackageSizeSupport: true,
+      },
+      ['--execute'],
+      env,
+    )
+  const valid = base64('valid')
+  assert.equal(valid.receipt.state, 'dispatched')
+  assert.deepEqual(valid.data, {})
+  const out = path.join(dir, 'valid.txt')
+  assert.equal(fs.readFileSync(out, 'utf8'), uri)
+  if (process.platform !== 'win32') assert.equal(fs.statSync(out).mode & 0o777, 0o600)
+  assert.equal(base64('valid').code, 'INVALID_ARGUMENT')
+  assert.equal(base64('race').code, 'OUTCOME_UNKNOWN')
+  assert.equal(fs.readFileSync(race, 'utf8'), 'keep')
+  for (const mode of ['prefix', 'trailing', 'truncated', 'junk', 'jpeg', 'symlink']) {
+    const failed = base64(mode)
+    assert.equal(failed.code, 'OUTCOME_UNKNOWN')
+    assert.equal(failed.receipt.state, 'unknown')
+    assert.equal(fs.existsSync(path.join(dir, mode + '.txt')), false)
+  }
+  fs.writeFileSync(path.join(game, 'project.config.json'), '{"appid":"other"}')
+  assert.equal(upload('test').code, 'TARGET_CONFLICT')
+  assert.equal(fs.readFileSync(marker, 'utf8'), 'xxx')
+})
+
+test('TapTap native shortcuts and OpenAPI responses keep distinct IDs and reject incomplete results', async () => {
+  const h5 = await catalog('taptap.cli.upload-h5-package'),
+    mini = await catalog('taptap.cli.upload-mini-app-package')
+  const decode = (m, data) => decodeWrite(m, { status: 0, out: JSON.stringify({ ok: true, data }) }, {})
+  const native = { artifactId: 125, h5PackageId: 201, h5VersionId: 219, boundMainPackage: false }
+  assert.deepEqual(decode(h5, { ...native, privateKey: 'sensitive-test' }), native)
+  assert.throws(() => decode(h5, { artifactId: 125 }))
+  assert.throws(() => decode(mini, native))
+  assert.deepEqual(decode(mini, { taskId: 't-1', miniAppArtifactId: 21 }), {
+    taskId: 't-1',
+    miniAppArtifactId: 21,
+  })
+  const qr = await catalog('taptap.package-management.get-mini-app-artifact-preview-url')
+  assert.deepEqual(
+    decode(qr, { status: 'completed', result: { artifact_id: 125, qrcode_uri: 'taptap://demo' } }),
+    { artifact_id: 125, qrcode_uri: 'taptap://demo' },
+  )
+  assert.throws(() => decode(qr, { status: 'accepted', result: { artifact_id: 125 } }))
+  const review = await catalog('taptap.cli.submit-review')
+  assert.deepEqual(
+    decode(review, { status: 'completed', result: { version_id: 125, audit_id: 33, status: 'pending' } }),
+    { version_id: 125, audit_id: 33, status: 'pending' },
+  )
+})
+
+test('post-page handoff requires a clean URL and an unambiguous response even on exit 7', async () => {
+  const m = await catalog('douyin.bridge.publish')
+  const attempt = (body, status = 7) => decodeWrite(m, { out: JSON.stringify(body), status }, {})
+  const publish_url = 'https://example.invalid/post/123'
+  assert.deepEqual(attempt({ publish_url }), { publish_url })
+  for (const status of [0, 7]) {
+    for (const body of [
+      {},
+      { error: 'denied' },
+      { ok: false },
+      { skipped: true },
+      { dry_run: true },
+      { status: 'failed' },
+    ]) {
+      assert.throws(() => attempt({ ...body, ...(Object.keys(body).length ? { publish_url } : {}) }, status))
+    }
+    for (const url of [
+      'https://a:b@example.invalid/',
+      'file:///tmp/game',
+      publish_url + '?ticket=1',
+      publish_url + '?access_key=a',
+      publish_url + '?return=%3Ftoken%3D1',
+      publish_url + '#signature=hi',
+    ])
+      assert.throws(() => attempt({ publish_url: url }, status))
+  }
+  assert.throws(() => attempt({ publish_url }, 4), { code: 'AUTH_REQUIRED' })
+  const toy = await catalog('toy.create')
+  assert.throws(() =>
+    decodeWrite(toy, { status: 0, out: JSON.stringify({ preview_url: publish_url }) }, { maySubmit: true }),
+  )
+  assert.throws(() =>
+    decodeWrite(
+      toy,
+      { status: 0, out: JSON.stringify({ id: 12, status: 'submitted', code: '500' }) },
+      { maySubmit: true },
+    ),
+  )
+})
+
+test('CLI schema describes receipts apart from payloads and handles ambiguous write results conservatively', async () => {
+  const m = await catalog('toutiao.ide.upload')
+  const decode = (body) => decodeWrite(m, { status: 0, out: JSON.stringify(body) }, {})
+  assert.equal(m.cli.receipt.path, 'receipt.state')
+  assert.equal(m.cli.receipt.success, 'dispatched')
+  assert.equal((await catalog('douyin.bridge.publish')).cli.receipt.success, 'handoff')
+  assert.deepEqual(m.cli.receipt.failure, ['rejected', 'unknown'])
+  assert.equal(m.output.properties.link.pattern, '^https://')
+  const link = 'https://example.invalid/preview'
+  assert.deepEqual(decode({ ok: true, data: { link, extra: 'private-fixture' } }), { link })
+  for (const code of ['LOGIN_REQUIRED', 'AUTH_REQUIRED']) {
+    assert.throws(() => decode({ code, link }), { code: 'AUTH_REQUIRED' })
+    assert.throws(() => decode({ ok: true, data: { link, error: { code } } }), { code: 'AUTH_REQUIRED' })
+  }
+  for (const bad of [
+    { code: 'FAILED', link },
+    { status: 'failed', link },
+    { errcode: 1, link },
+    { link: 1 },
+    { link: 'https:////invalid' },
+    { link: 'http://example.invalid/' },
+    { link: link + '?next=%3Faccess_token%3Dx' },
+    { filePath: 'leftover.png' },
+    { debugQrCodeSchema: 'not-an-upload' },
+  ]) {
+    assert.throws(() => decode({ data: bad }))
+  }
+  const toy = await catalog('bilibili.toy.update')
+  const update = (id, status = 'pending') =>
+    decodeWrite(toy, { status: 0, out: JSON.stringify({ id, status }) }, { maySubmit: true }, { id: '00123' })
+  assert.equal(update('00123').id, '00123')
+  assert.throws(() => update('123'), { code: 'OUTCOME_UNKNOWN' })
+  assert.throws(() => update('00123', '  '), { code: 'OUTCOME_UNKNOWN' })
+})
+
+test('IDE flags can change without a new skill version, and drift must stop before upload', (t) => {
+  const { script, marker, call, game } = offline(t)
+  script(
+    'douyinide',
+    `
+const args = process.argv.slice(2)
+require('fs').appendFileSync(${JSON.stringify(marker)}, args.join(' ')+'\\n')
+if(args[0]==='--help')console.log('Skills directory  v0.0.1\\n[project-action]\\n  upload\\n    上传代码 — 按项目路径上传，支持版本、更新说明和测试通道')
+else if(args[1]==='-h')console.log('Usage: douyinide upload [options]\\nOptions:\\n  --changed <value>')
+else throw Error('unexpected write')
+`,
+  )
+  const result = call('toutiao.ide.upload', { path: game, 'app-version': '1.0.0', channel: 'test' }, [
+    '--execute',
+  ])
+  assert.equal(result.code, 'SCHEMA_CHANGED')
+  assert.equal(result.receipt.state, 'rejected')
+  assert.equal(fs.readFileSync(marker, 'utf8'), '--help\nupload -h\n')
+})

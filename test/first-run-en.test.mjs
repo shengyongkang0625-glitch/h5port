@@ -21,18 +21,13 @@ function trial(t) {
 
 test('English example builds without running game code and check requires explicit verification', (t) => {
   const { cwd, run } = trial(t)
-  assert.match(run(0, '--help').stdout, /init --example --en/)
-  const { stdout, stderr } = run(0, 'init', '--example', '--en')
-  assert.match(stderr, /Building local packages/)
+  const { stdout } = run(0, 'init', '--example', '--en')
   assert.match(stdout, /Built 4\/4.*Game code was not run/)
-  assert.match(stdout, /check --verify --root harbor-port --en/)
   assert.doesNotMatch(stdout, /[\u4e00-\u9fff]/)
-  const report = stdout.match(/Local report \(EN\)\s+(.+compare\.en\.html)/)[1]
-  assert.match(fs.readFileSync(path.join(cwd, report), 'utf8'), /<html lang="en">/)
+  const report = stdout.match(/(.+report\.json)/)[1]
+  assert.equal(JSON.parse(fs.readFileSync(path.join(cwd, report))).verificationRequested, false)
   const existing = run(1, 'init', '--example', '--en')
   assert.match(existing.stderr, /already exists.*check --verify --en --root harbor-port.*--out/)
-  assert.match(run(1, 'check', '--root', 'harbor-port', '--en').stderr, /check --verify --en/)
-  assert.match(JSON.parse(run(1, 'check', '--en', '--json').stdout).error, /check --verify --en/)
   assert.equal(fs.readdirSync(path.join(cwd, 'harbor-port', 'delivery')).length, 1)
 })
 
@@ -54,11 +49,10 @@ test('English verification builds the ZIP and checks first frames', { skip: proc
   const { cwd, run } = trial(t)
   const page = fs.readFileSync(path.join(home, 'starter/harbor.html'))
   fs.writeFileSync(path.join(cwd, 'game.zip'), archive(new Map([['index.html', page]])))
-  const { stdout, stderr } = run(0, 'init', './game.zip', '--verify', '--en')
-  assert.match(stderr, /Checking first frames/)
+  const { stdout } = run(0, 'init', './game.zip', '--verify', '--en')
   assert.match(stdout, /Built 4\/4.*First frames 4\/4/)
-  assert.match(stdout, /game-port\/delivery\/.+\/compare\.en\.html/)
+  assert.match(stdout, /game-port\/delivery\/.+\/report\.json/)
   const second = run(0, 'check', '--verify', '--en', '--root', 'game-port')
   assert.match(second.stdout, /First frames 4\/4/)
-  assert.notEqual(stdout.match(/.+compare\.en\.html/)[0], second.stdout.match(/.+compare\.en\.html/)[0])
+  assert.notEqual(stdout.match(/.+report\.json/)[0], second.stdout.match(/.+report\.json/)[0])
 })

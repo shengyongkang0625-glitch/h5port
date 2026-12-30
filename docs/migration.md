@@ -1,0 +1,81 @@
+# 0.36.0 → 0.36.1
+
+- 重新读取 `wechat.ci.preview`、`wechat.ci.upload` 的 Schema 和契约摘要。支持更多编译和预览参数，结果可包含 `pluginInfo`。已有图片预览仍是默认值。预览输出前置条件由 `new-png-destination` 改为 `new-qr-destination`。
+- CLI 只向未占用的绝对路径写入校验后的预览文件。SDK 可能已经创建远端预览，保存失败返回 `unknown` 时先核实结果。不要自动重试。详见[单次调用](write-dispatch.md)。
+
+# 0.35.0 → 0.36.0
+
+- 21 个发行和本机构建接口的详情增加 `cli.receipt`。请刷新缓存的契约摘要。命令名、执行开关、提审确认和读取接口范围均保留。
+- 抖音 IDE 执行前额外核对子命令帮助。同一版本修改帮助也可能得到 `SCHEMA_CHANGED`。先核实本机工具，禁止跳过检查或自动重试。
+- `link` 和 `preview_url` 只接受经过滤的 HTTPS 字符串。窗口预览单独读取 `debugQrCodeSchema`。错误码和链接同时出现、Toy 更新回执 ID 冲突或缺失必要字段时，不再判为成功。检查 `receipt.state`，已发出的请求可能产生远端结果。
+
+# 0.34.0 → 0.35.0
+
+- 原有 18 个宿主契约现支持直接从 CLI 执行，另开放 3 个抖音小站本地转换或打包动作。用 `schema --plannable` 单独查看。目录总数不变，`--callable` 增至 286 项。请刷新契约摘要。
+- 仅查看时传 `--dry-run`。CLI 的 `--execute` 会调用官方工具，可能产生实际写入。可能提审的命令还需 `--confirm-submit`。不得把上版失败的命令批量重放。详见[单次调用](write-dispatch.md)。
+- 既有 JS 的 `invoke` 不会因升级自动改走官方写入，显式注入的宿主仍可用。CLI 新增的投影回执与原来的 JS 宿主回执不同。
+
+# 0.33.0 → 0.34.0
+
+- 用 `schema --plannable` 查找 18 条[宿主执行契约](write-dispatch.md)。CLI 对这些动作仅接受离线计划。既有 `--callable` 和小红书的授权范围保持不变。
+- 13 条旧目录记录新增经核准的宿主映射，输入收窄为已支持的字段，另补 5 条记录。请重新获取方法详情。分开处理传输状态与平台结果。
+- Node 主包和零依赖辅助包均提供 `prepareWrite` 与 `dispatchWrite`。原有微信模块导出保持可用。
+
+# 0.32.0 → 0.33.0
+
+- 新增 `inspect-artifact` 和 Node 接口 `inspectArtifact`，按平台与文件类型选择唯一的本地预检。原有 `schema` 和 `api` 调用不变。详见[接入示例](integration.md)。
+- 微信离线编译的 `excludedExtensions` 输出声明修正为按扩展名计数的对象，与既有返回值一致。使用该方法的调用方应重新获取方法摘要。
+- 微信 SDK 兼容辅助模块仅用于 Node 宿主。使用方继续自行安装微信 SDK 并控制执行权限。
+
+# 0.31.3 → 0.32.0
+
+- 预演返回 `executed: false`、`resultPath: null`，预期结果路径移至 `plannedResultPath`。已执行调用的 `data` 和结果路径保持不变。
+- 方法详情的 `contractSha256` 包含 Lightfold 的输出契约和权限等字段。原 `catalogSha256` 保留上游快照的含义。缓存调用契约请使用前者。
+- 三条新增只读身份查询通过 `providers[].identityMethod` 发现。检查 `authenticated`，抖音小站还要检查 `accessGranted`。缺工具、格式异常和缺登录须分别处理。
+- 所有可调用接口提供输出结构。开放对象只说明已知字段，保留未声明的官方字段。详见[第三方接入](integration.md)。
+
+# 0.31.2 → 0.31.3（本地补丁）
+
+`redminitool.upload-check` 和 `redminitool.upload` 都会检查 ZIP 入口。内联可执行脚本会触发 `INLINE_SCRIPT`。移至包内 JS 后重新核对摘要。小工具读取现在区分 `API_REJECTED`、`INVALID_RESPONSE` 和 `REQUEST_FAILED`。查询失败时保留未知状态。
+
+# 0.31.1 → 0.31.2（本地补丁）
+
+原有读取和预检调用不变。`schema --callable` 现在包含 2 项高风险写入。只做查询的脚本请用 `--callable --risk read`。
+
+新增可执行的[小工具 ZIP 上传和手机预览](catalog.md#上传与手机预览)共用 `api`。两项均须用 `--root` 指定原生项目，并在本机预演 `--dry-run` 和明确授权后的 `--execute` 之间二选一。省略两者返回 `EXECUTE_REQUIRED`。`invoke` 对应 `dryRun: true` 或 `execute: true`。预览不提审、不发布。线上结果未知时不自动重试。
+
+# 0.30 → 0.31
+
+`schema xhs` 新增[小红书小工具与小游戏](catalog.md#小红书)。现有工程、渠道 ID 和构建目标不变。小工具文件校验接受绝对路径，账号查询使用 `--root` 指定原生项目。未开启托管时停止账号操作。目录过滤器 `--search` 新增匹配来源名称和工具名。
+
+# 0.29 → 0.30
+
+保留原有方法和构建目标，无需改动游戏配置。`schema bilibili` 会同时列出 Toy 和 B 站小游戏。只检查某一类时用 `schema bilibili.toy` 或 `schema bili-sgame`，避免未安装另一款工具影响退出码。按 `providers[].prefix` 区分 CLI 与文档来源。`native` 和 `channels` 的原有动作保留，新增 `discovery` 提示完整目录。`preflight` 包括编译、包结构和查询校验，结果字段因方法而异。详见[接口目录](catalog.md)。
+
+# 0.28 → 0.29
+
+保留原有方法名、15 个快捷查询及工程绑定。一个渠道现在能对应多个工具，读取 `providers` 时使用 `prefix` 做唯一键，`channel` 仍为游戏渠道。跨来源目录可能返回 `origin: "mixed"`。只想发起查询的调用方请同时使用 `--callable --risk read`，本地编译单独标为 `preflight`。新增入口见[动态目录](catalog.md)。
+
+# 0.27 → 0.28
+
+新增 [动态目录和只读调用](catalog.md)。保留旧命令、工程绑定和查询结果，没有数据库迁移。`lightfold schema --json` 的 `queries` 仍为旧版 15 个快捷查询，新增 `providers`、`total` 供调用方发现完整目录。Toy 和抖音小站官方方法分别使用 `bilibili.toy`、`douyin.bridge` 前缀，旧 `bilibili.stats` 和 `douyin.status` 仍可使用。
+
+# 0.26 → 0.27
+
+保留 `native --json`、`capabilities()`、`query()` 和平台原生返回值。新增 `schema` 查看接口。无需迁移原始游戏包。已有项目先保留原目录，避免用新包直接覆盖旧包。
+
+| 0.26 入口 | 0.27 边界 |
+|---|---|
+| `init`、`check --verify` 的 HTML 比较页及评分 | 读取 `report.json` 和可选 PNG。截图、日志与结果供调用方分析 |
+| `playtest`、`explore`、`earn`、`ads verify --apply` | 游戏自行接入 SDK，`smoke`、`play-mini` 接受外部指定的动作。删除自动寻路、业务插装和代发奖励 |
+| `create`、`ship`、`copyright`、`listing`、`ai` | 游戏创建、材料与编排移交外部工具。核心保留 `init`、`build`、`check`、`publish` |
+| `hub dy-auth`、`hub accounts` | `dy-auth status`、`connect --discover`、`access`、`data tools` |
+| `hub`、`duty`、`portfolio`、`recommend`、`estimate`、`ops` | 移除工作台、调度、活动策略及分析建议。调用方按工程使用 `native`、`data`、`reviews`、`history` |
+| `ads income`、`money`、`clearing`、`data --html` | 使用 `data`、`settle`、`audit-income`、`income-proof` 读取数据及核对差额 |
+| `serve`、`demo`、`collect`、`depot` | 不再提供常驻命令或模拟经营环境。由调用方提供网关 |
+
+新构建的 SDK 仅保留广告开关，不再读取公告或积分倍率。旧工程依赖这两个字段时，应先迁移到自己的配置服务。发球和比赛胜负等特定玩法事件由游戏自行上报，抖音适配器只转发通用事件。
+
+已移除的命令会失败，不会生成替代工程。旧数据库中的历史回执和业务表不会主动删除。旧自动奖励配置不能沿用广告开启凭据。请保留原项目，先关闭本地开关，再用未插装原包在独立目录接入手写 SDK 并重新核验。升级前的旧包与 API 仍有不同的权限边界。
+
+The CLI keeps the 0.26 native JSON response shape. Read the manifest and optional screenshots in place of the old comparison page. Move announcements, score multipliers and game-specific events into your own code before rebuilding. External callers own orchestration, dashboards, scheduling, gameplay and reward policy. Existing automatic reward proofs cannot enable ads in the new core. Keep the original project and recheck a fresh SDK integration in a separate directory.

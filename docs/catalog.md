@@ -1,0 +1,254 @@
+# Lightfold 0.36.1 · 官方接口目录
+
+`schema` 查目录、参数和调用限制。`api` 只接受已登记的完整方法名。显式执行涵盖[发行与构建](write-dispatch.md)及[小红书小工具上传与手机预览](#上传与手机预览)。账号操作复用官方工具已有的本机身份。Lightfold 不会自动登录、打开授权网页或更新工具。
+
+| 平台 | 官方目录来源 | 版本 | 收录 | 允许调用 |
+|---|---|---|---:|---:|
+| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.128，取自 CLI 2026.12.25 | 329 | 89 |
+| B 站 Toy | [toy --help-json](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | v0.9.2 | 29 | 10 |
+| 抖音互动小站 | [douyin-interact-bridge-cli --help-json](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md) | 1.3.1 | 28 | 10 |
+| 微信助手 `wechat.helper` | [minigame-helper](https://gamemp.weixin.qq.com/doc/minigame-helper/guide/skillhub-install.html) 及 [Skill 契约](https://api.skillhub.cn/api/v1/skills/weixin-minigame-helper/file?path=references/onboarding/references/api-reference.md&version=1.0.8) | 0.1.57 | 45 | 4 |
+| 微信编译 `wechat.ci` | [miniprogram-ci](https://github.com/wechat-miniprogram/miniprogram-ci-dist) | 2.1.31 | 3 | 3 |
+| 微信服务端 `wechat.api` | [小游戏 API](https://developers.weixin.qq.com/minigame/dev/api-backend/index.md) 和[广告数据](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/ad/ad-data-interface.md)等 | 文档快照 | 60 | 16 |
+| 抖音小游戏 `toutiao.dymg` | [dymg](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/user-ops/game-management/aipluginpackageforaifullchaincollaboration) | 0.10.0 | 34 | 27 |
+| 抖音 IDE `toutiao.ide` | [douyinide](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/dev-tools/developer-instrument/ai/ide-skill) | CLI 帮助 v0.0.1，IDE 4.5.7 | 39 | 5 |
+| 抖音服务端 `toutiao.api` | [小游戏 OpenAPI SDK](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview) 和[广告数据](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/advertising-monetization-data/traffic-master-advertising-data) | 文档快照 | 25 | 4 |
+| B 站小游戏 `bilibili.sgame` | [bili-sgame-cli](https://miniapp.bilibili.com/small-game-doc/guide/cli) | 2.1.27 | 9 | 2 |
+| B 站小游戏 `bilibili.sgame-api` | [服务端登录](https://miniapp.bilibili.com/small-game-doc/open/login/)及[支付](https://miniapp.bilibili.com/small-game-doc/sgame-recharge.html)等 | 文档 | 7 | 0 |
+| Poki `poki.cli` | [@poki/cli](https://developers.poki.com/guide/cli) 的完整 JSON 帮助 | 0.3.0 | 154 | 83 |
+| 233 乐园 `leyuan.cli` | [233 官方 Node 工具](https://wstatic-01-ali.233leyuan.com/common/skills/creator/releases/0.2.38/233-skill.md) | 0.2.38 | 41 | 7 |
+| 233 乐园 `leyuan.api` | [支付服务端](https://doc.233leyuan.com/SDK/server_access.html) | v2 | 1 | 0 |
+| 支付宝小游戏 `alipay.minidev` | [minidev](https://www.npmjs.com/package/minidev) 小游戏命令 | 2.2.5 | 7 | 2 |
+| 支付宝小游戏 `alipay.api` | [充值状态](https://opendocs.alipay.com/mini-game/9d7eec62_alipay.user.gamecenter.payment.querystatus?pathHash=9005e670)和[虚拟币交易](https://opendocs.alipay.com/mini-game/fd25658e_alipay.user.gamepaycoin.tradeorder.query?scene=common&pathHash=a9652980) | 1.0 | 2 | 0 |
+| 快游戏联盟 `quickgame.qg` | [@quick-game/cli](https://www.npmjs.com/package/@quick-game/cli) | 1.9.0 | 7 | 3 |
+| 小红书小工具 `xiaohongshu.minitool` | [redminitool](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/install.md) 与 [minitool-core](https://www.npmjs.com/package/@skillbuilder/minitool-core) | 0.2.4 / 0.1.10 | 36 | 19（13 读取、4 预检、2 写入） |
+| 小红书小游戏 `xiaohongshu.xmc` | [xhs-mp-cli](https://miniapp.xiaohongshu.com/doc/DC459669) 共用工具 | 2.1.6 | 8 | 2 |
+| 小红书小游戏 `xiaohongshu.api` | [登录及服务端接口](https://miniapp.xiaohongshu.com/doc/DC216918) | 文档 | 2 | 0 |
+
+用 `schema --plannable` 筛选 [21 个可在 CLI 直接调用的发行与构建动作](write-dispatch.md)。这 21 项已计入下列总数。
+
+按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、866 条记录，286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
+
+工具需安装在受信任的工程外目录。目录本身不授予平台权限。用 `providers[].prefix` 区分同渠道的不同来源。
+
+## 第三方调用
+
+[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 329 项含 325 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 286 条可调用方法，82 条沿用原生输出定义，60 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
+
+## 从目录到调用
+
+~~~sh
+lightfold schema --json
+lightfold schema --search 版本 --callable --json
+lightfold schema taptap.package-management --risk read --json
+lightfold schema taptap.package-management.list-h5-packages --json
+lightfold schema bilibili.toy --installed --callable --json
+lightfold schema douyin.bridge.status --json
+~~~
+
+默认读取随包快照。方法详情的 `reason` 说明权限判断，`catalogSha256` 标识规范化后的官方目录，不含 Lightfold 的调用许可清单。`--installed` 读取官方帮助或核验固定工具版本与文件指纹，不访问报表。服务端方法来自文档，始终标记 `origin: "documented"`。跨平台查询出现缺工具等情况时保留其他平台结果，检查 `providers[].code`。服务或平台详情的 `providers[].total` 为过滤前数量，顶层 `total` 为过滤后条数。方法的 `risk` 与 `callable` 是不同判断，查询密钥也可能标注为 read。只筛选可执行的读取接口请用 `--callable --risk read`。
+
+~~~sh
+lightfold api taptap.package-management.list-h5-packages --root ./game-port --input '{"page":2,"page_size":1}' --dry-run --json
+lightfold api bilibili.toy.plaza.categories --json
+lightfold api douyin.bridge.list --json
+lightfold api douyin.bridge.status --input '{"task":"TASK_ID"}' --dry-run --json
+~~~
+
+- `api --dry-run` 只在本机校验参数并输出计划，常见签名链接会脱敏。读取和预检去掉该选项即可执行，仅 `EXECUTE_REQUIRED` 允许 CLI 用 `--execute` 写入。结果字段 `executed` 标明是否已执行。业务数据只查询指定页。账号、作品和广告归属核验可能另有只读请求。
+- 用 `--input` 提供 JSON 对象或 `--input -` 读取标准输入。参数键以 `input.properties` 为准。长整型 ID 可用十进制字符串。不要把密钥或令牌作为输入。
+- `rootMode: binding` 且指定 `--root` 时，Lightfold 从已绑定的 Lightfold 工程读取 `projectFields` 列出的绑定字段，调用方仅传其他参数。没有工程可直接传完整目标 ID。混用两种来源会被拒绝。无目标的目录查询无需 `--root`。
+- 成功结果的 `data` 保存官方结果或核验摘要，省略工具通知并过滤常见凭据字段。按 `resultPath` 读取业务数据。新发行调用直接读取 `data`。TapTap 查询通常为 `data.data.result`，其 `output` 对应 `data.data`。dymg 为 `data.data`，其他新方法为 `data`。字段完整度见 `outputCoverage`。只有执行成功时才有结果，预演的 `resultPath` 为 null。即使查询成功，某个指标仍可能不可用。请保留平台缺失值和错误标记。
+- 失败时读取 `code`、`fields`、可选的 `providerCode` 和 `providerExit`。错误不转发终端原文。命令退出 1 表示调用失败，退出 2 表示部分结果。请在可信环境内处理平台数据，不要自动将原始回执写入公开日志。
+
+| 状态 | 调用方处理 |
+|---|---|
+| READ_ALLOWED | 允许尝试只读查询。仍要检查工具、授权及业务返回 |
+| PREFLIGHT_ALLOWED | 仅执行指定的编译、ZIP 结构或查询校验。核对各工具的回执 |
+| RUNTIME_MISMATCH | 切换到 dymg 要求的 Node.js 24.x |
+| EXECUTE_REQUIRED | 需单独批准的操作标有 `requiresExecute: true`。用 `--dry-run` 预演，或在明确授权后用 `--execute` |
+| LOCAL_FILE_CHANGED | ZIP 与确认的摘要不符，未上传。重新检查文件并确认摘要 |
+| PREVIEW_CREATED | 预览已创建，但本机二维码生成或保存失败。不要重复创建 |
+| CONFIRM_SUBMIT_REQUIRED | 计划可能送审，需单独批准后加 `--confirm-submit` |
+| OUTCOME_UNKNOWN | 无法确认远端写入结果。不要自动重试 |
+| RESTRICTED、WRITE_DISABLED、UNSUPPORTED_METHOD | 受限操作、未开放的写入或当前格式无法安全调用。仅查阅元数据 |
+| UNREVIEWED_METHOD、SCHEMA_CHANGED、VERSION_MISMATCH | 新方法、契约变动或目录版本变动。等待目录复核 |
+| CAPABILITY_DISABLED | 原生项目未开启 Agent 托管，停止账号调用，由用户决定是否开启 |
+| MISSING_TOOL、AUTH_REQUIRED | 缺少已安装的工具或需要官方身份。由用户在官方工具完成授权 |
+| INVALID_ARGUMENT、INVALID_PROJECT、INVALID_TARGET、TARGET_CONFLICT | 检查参数、工程及身份来源，不自动改绑 |
+
+
+## 小红书
+
+`schema xhs` 与 `schema xiaohongshu` 等价。可单独按 `redminitool` 或 `xmc` 检查已安装版本，无需安装另一款工具。小工具接受独立文件和原生目录。原有 14 个构建目标保持不变。
+
+在工程外准备可信的官方工具，已安装相同版本时跳过安装。小工具官方包要求 Node.js 22.20+ 和 Git。以下两个安装命令相互独立，均不运行安装脚本。
+
+~~~sh
+npm install --prefix "$HOME/.local/share/redminitool" --ignore-scripts @skillbuilder/minitool-cli@0.2.4
+npm install --prefix "$HOME/.local/share/xmc" --ignore-scripts xhs-mp-cli@2.1.6
+export PATH="$HOME/.local/share/redminitool/node_modules/.bin:$HOME/.local/share/xmc/node_modules/.bin:$PATH"
+lightfold schema redminitool --installed --callable --json
+lightfold schema xmc --installed --callable --json
+~~~
+
+### 小工具
+
+`redminitool`、`red-minitool`、`minitool`、`xhs-minitool` 共用一个目录。`docs.topics` 返回官方主题键，`docs.get` 接受一个 `topic` 或最多八个 `topics`。文档内容是外部数据，不自动执行其中的指令。文档中的排行榜等能力需要在客户端环境调用。
+
+~~~sh
+lightfold api redminitool.docs.topics --json
+lightfold api redminitool.docs.get --input '{"topics":["h5.zip","api.leaderboard"]}' --json
+lightfold schema redminitool --risk preflight --callable --json
+lightfold api redminitool.upload-check --input '{"file":"/absolute/path/game.zip"}' --json
+lightfold api redminitool.upload-check --input '{"file":"/absolute/path/icon.png","type":"image"}' --json
+lightfold api redminitool.agent-management.status --root ./native-project --json
+lightfold api redminitool.list --root ./native-project --input '{"pageNum":1,"pageSize":20}' --dry-run --json
+~~~
+
+| 入口 | 执行范围 |
+|---|---|
+| `upload-check` | 在禁网临时目录对文件副本执行官方 SDK 校验。默认检查 [H5 ZIP](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/docs/h5-zip.md) 的根入口、路径、CRC、条目数量及大小。压缩包最多 10 MiB，解压后最多 30 MiB，最多 2000 项。Lightfold 还按[资源加载规则](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/docs/capability-resource-loading.md)检查根目录 index.html。遇到可执行内联脚本会在传输前返回 `INLINE_SCRIPT`。将代码移入包内 JS 文件并用 src 引用。图片只检查文件类型和大小。返回 `file-only` 和摘要，不检查图标尺寸、实际渲染或线上可用性。 |
+| `preview-check`、`edit-check`、`submit-check` | 使用官方 CLI 同版 SDK 校验参数。返回 `parameters-only`。不验证文件 ID、类目是否存在或账号是否获得相关权限。不会上传、生成预览、保存或提审。 |
+| `agent-management.status` | 检查 `--root` 原生项目托管状态，无须 `h5port.json`。托管关闭时，以下账号操作会返回 `CAPABILITY_DISABLED`。 |
+| `auth.status` | 只检查默认生产环境下已有文件会话和有效期，不验证服务端权限。凭据不可用时返回 `AUTH_REQUIRED`。不读取钥匙串，不登录、续期或迁移授权。 |
+| `list`、`status`、`history`、`config` | 复用官方 SDK 固定的四条 GET，默认来源为 `thirdAgent`。列表和详情保留作品 ID、可用名称、状态及版本。详情和历史需指定 `appId`，历史的 `requestedAppId` 来自请求。配置保留可选项编码及平台实际返回的价格区间、赠言上限。仅接受用户私有目录和文件，拒绝自定义账号目录、环境、来源或服务地址。 |
+
+`--dry-run` 仅检查 Lightfold 参数并返回计划。去掉它后，四个 `-check` 方法只调用离线校验器。macOS 需要 sandbox-exec，Linux 需要 bubblewrap 及可用的命名空间隔离。缺少隔离时停止执行。不会通过收集登录信息绕过托管限制。
+
+#### 首次扫码与只读核验
+
+先用 `agent-management.status` 确认目录。用户明确授权后，在该原生项目目录用官方 `redminitool agent-management on` 开启本机托管。登录使用官方 `redminitool login --json`。0.2.4 的扫码范围同时含 `base_info` 和 `skill_publish`，需要用户接受该范围，终端授权码仅输入小红书官方页面。默认文件会话由官方工具保存在本机。Lightfold 不代为开启托管、登录或续期。
+
+~~~sh
+lightfold api redminitool.auth.status --root ./native-project --json
+lightfold api redminitool.list --root ./native-project --json
+lightfold api redminitool.config --root ./native-project --json
+~~~
+
+`auth.status` 成功只说明本机会话有效，须再检查服务端读取结果。托管按本机项目开启，`list` 返回当前创作者在 `thirdAgent` 来源可见的作品。空列表是有效结果，不会创建作品。用已核实的作品 ID 查询 `status` 与 `history`。作品发布状态和版本审核状态含义不同。账号配置中的可选能力不能证明具体作品已经启用。
+
+#### 上传与手机预览
+
+小红书小工具仅开放以下两项高风险写入。用 `--root` 指定已开启托管且有有效文件会话的原生项目。每次调用必须在 `--dry-run` 和 `--execute` 中二选一。前者只在本机检查参数，后者需要用户对本次操作明确授权。两者都不传会返回 `EXECUTE_REQUIRED`。Node.js 调用 `invoke` 时，对应选项为 `dryRun: true` 或 `execute: true`。
+
+| 方法 | `--input` 参数 | 执行结果 |
+|---|---|---|
+| `redminitool.upload` | `type` 仅支持默认值 `pkg`。用 `file` 指定 `.zip` 绝对路径，`expectedSha256` 必填，取自同一文件的 `upload-check` 结果 `data.sha256` | 返回 `data.fileId` 和 `data.md5` 供预览使用 |
+| `redminitool.preview` | `pkgFileId` 和 `md5` 分别取自上传结果 `data.fileId` 和 `data.md5`。可选 `appName`、`version`、`iconFileId` | `data.qrCodePath` 指向本机私有临时 PNG，用小红书客户端扫码。输出不含预览链接 |
+
+将上表的参数分别存为 JSON 对象后，可在本机预演。
+
+~~~sh
+lightfold api redminitool.upload --root ./native-project --input - --dry-run --json < upload.json
+lightfold api redminitool.preview --root ./native-project --input - --dry-run --json < preview.json
+~~~
+
+预览回执可能含 `data.previewAppId`。查询 `status` 和 `history` 时以 `list` 确认的作品 `appId` 为准。如果平台拒绝查询，执行器返回 `API_REJECTED`，不能据此推断作品状态或历史版本数量。生成二维码不代表真机已验证。线上结果未知时不自动重试。`api` 不开放资料编辑（`edit`）、提审（`submit`）或发布。
+
+### 小游戏
+
+[官方说明](https://miniapp.xiaohongshu.com/doc/DC102989)目前标注暂不支持接入。`xmc` 仅执行本地帮助、版本查询。预览会上传代码，没有独立的离线编译入口。[签发令牌](https://miniapp.xiaohongshu.com/doc/DC917802)和[登录凭证兑换](https://miniapp.xiaohongshu.com/doc/DC473950)只列契约，后者虽为 GET，却会消耗一次性登录码。两者均禁止调用和预演。
+
+## 五个平台的调用边界
+
+0.30 新增的五个平台合计 228 项定义。其中 93 项允许读取，4 项允许预检。读取包括本机帮助、数据字典和版本号。它们不代表账号授权、线上收入或发布成功。新增的 10 项服务端定义均只供查阅，包含签发凭据、一次性登录、支付和玩家身份相关接口。不要把凭据、订单号或玩家标识传给 Lightfold。
+
+~~~sh
+lightfold schema bili-sgame --installed --json
+lightfold api bilibili.sgame.help --input '{"command":"serve"}' --json
+lightfold schema bilibili.sgame-api.order.query --json
+lightfold api poki.cli.data.tables --json
+lightfold api poki.cli.data.run --input '{"name":"game-earnings","teamId":"demo-team","gameId":"demo-game","lastDays":7,"validateOnly":true}' --json
+lightfold api leyuan.cli.bundle-check --input "{\"zip\":\"$PWD/game.zip\"}" --json
+lightfold api leyuan.cli.status --root ./h5 --json
+lightfold api alipay.minidev.build --root ./alipay-game --json
+lightfold api quickgame.qg.build --root ./quick-game --json
+~~~
+
+- **B 站小游戏**　`schema bili-sgame` 返回 CLI 和服务端定义。只查工具用 `bili-sgame-cli`。允许实际执行版本、帮助和七个公开子命令的帮助。官方 [serve 调试流程](https://miniapp.bilibili.com/small-game-doc/source/cli-auth) 会上传，禁止执行。没有独立的公开纯编译入口。Toy 绑定不可用于小游戏。
+- **Poki**　从 183 个帮助节点中去掉 29 个分组。18 张表、15 个指标、17 个模板可查，其中 13 个游戏级模板允许通过 `data.run` 请求。传已授权的 `teamId`、`gameId` 或使用 `--root`。本地校验的 `meta.contacted_api` 为 false，`executable` 为 unknown。自定义 `data.query` 只接受内联 JSON 字符串，强制本地校验。可将 `data.recipe` 使用 `queryOnly: true` 返回的 `data` 传给 `JSON.stringify` 构造 `query`，用 `data.column` 核对聚合。读取线上版本用 `poki.cli.versions.list`，不可依赖本机当前默认作品。
+- **233 乐园**　`bundle-check` 需要绝对路径，结果检查 `data.bundle` 和 `data.scope`。只确认 ZIP 根目录及文件规则。原生 `check` 会更新工具，禁用。`status` 指向有 index.html 的 H5 目录。即使 `grantPresent` 为 true，也需检查 `accessUnexpired`。作品列表 `leyuan.cli.game.list` 仅返回首批最多 100 项。读取分享素材状态和组件开关使用列表的 `code` 作为 `gameCode`。仅使用已有访问令牌，不转交刷新令牌，不读取 SDK 密钥。
+- **支付宝小游戏**　`build` 只接受含 game.js 和 game.json 的原生工程，检查实际编译输出。需要 macOS、sandbox-exec 和已缓存的官方 Lancer 0.0.6。上传版本查询 `alipay.minidev.app.get-uploaded-version` 使用 minidev 现有身份和明确的 `appId` 或 Lightfold 工程绑定。上游返回 0.0.0 时报告 `VERSION_UNCONFIRMED`。预览与真机调试会上传，均禁用。
+- **快游戏联盟**　`qg --help` 只列出 init，使用 `schema quickgame` 查其他入口。预检复制可信原生工程的 src 目录，需要 game.js、manifest.json、图标及联盟版本 1300。 macOS 使用 sandbox-exec，Linux 构建需 bubblewrap。只检查新生成的调试 RPK 及声明的分包，核对包名、版本和构建类型。不会保留调试包、调用正式签名或登录厂商后台。[联盟文档](https://gamedoc.aiservhub.com/)中的统一数据与运营仍标为待支持。
+
+官方工具独立安装，使用工程外可信 PATH。233 优先检查用户目录的 `.233-agent/233`。缺少外部工具时也可识别受信任的 `~/.h5port/tools` 本机版本缓存。目录和调用不会安装或更新工具。预检只处理可信项目，禁网隔离不可用时会报错。声明为 `native-project` 的方法需要原生目录，`binding` 才使用 h5port.json，`none` 不接受 `--root`。
+
+## 小游戏调用
+
+`wechat` 对应微信小游戏，`toutiao` 对应抖音小游戏，`douyin.bridge` 保持互动小站含义。下面的命令由调用方按需选择，各工具授权相互独立。
+
+~~~sh
+lightfold schema wechat --callable --risk read --json
+lightfold schema toutiao --installed --json
+lightfold schema wechat.api --search getgameanalysisdata --json
+lightfold schema toutiao.api.ad.income.query --json
+lightfold api wechat.helper.onboarding.active-project --input '{"workspace":"/absolute/path/to/game"}' --json
+lightfold api wechat.ci.get-compiled-result --root ./wechat-native --json
+lightfold api toutiao.ide.check-ide-status --json
+lightfold api toutiao.ide.get-user-appids --json
+lightfold api toutiao.dymg.game.game-list --input '{"pageIndex":1,"pageSize":20}' --json
+lightfold api toutiao.dymg.revenue.traffic-status --root ./game-port --dry-run --json
+lightfold api wechat.api.open-api-mgnt.get-api-quota --root ./game-port --input '{"cgi_path":"/datacube/getgameanalysisdata"}' --dry-run --json
+lightfold api toutiao.api.ad.income.query --root ./game-port --input '{"start_date":"2026-01-01","end_date":"2026-01-02","Page":{"page_no":1,"page_size":20}}' --dry-run --json
+~~~
+
+| 入口 | 参数和授权 |
+|---|---|
+| 微信助手读取 | `rootMode=none`。用 `input.workspace` 指定绝对路径。PATH 首项需为核验过的 `@weadmin/minigame-helper` 标准入口。关闭更新，首次在原生游戏上做 onboarding 检查用临时副本。只返回布尔值。`passed:false` 表示本地条件未满足。 |
+| 微信离线编译 | `rootMode=native-project`。传入有 game.js、game.json 和 project.config.json 的原生工程。仅编译副本，跳过助手状态目录。缺少系统禁网隔离时拒绝标为编译成功。 |
+| 抖音 IDE 读取 | `rootMode=none`。PATH 中使用 douyinide。保留在线、登录过期与版本字段，应用只返回 ID、类型、沙盒标记。首次可能需要在 IDE 确认客户端。 |
+| dymg | 需要 Node.js 24.x 及 dymg 的既有授权。账号级查询省略 `--root`，游戏查询用 `appId` 或 `--root`。令牌需要刷新时停止。仅使用经过指纹核对的工具缓存或既有受信路径。 |
+| 服务端 API | `rootMode=binding`。提供 `appId` 或已绑定的 Lightfold 工程。已有服务端凭据由进程环境或工程外凭据清单注入，禁止写入命令行、源码或游戏配置。 |
+
+缺少编译和报表工具时，可以另行运行 `lightfold connect --setup --to wechat,toutiao` 准备官方缓存，该操作会下载工具。目录和通用执行器不会自行安装。微信助手和抖音 IDE 由各自的官方渠道安装。
+
+服务端直连只接受已有凭据。微信使用 `H5PORT_WX_APP_ID`、`H5PORT_WX_TOKEN`，抖音使用 `H5PORT_TT_APP_ID`、`H5PORT_TT_TOKEN`。可提供相应的 `H5PORT_WX_EXPIRES_AT` 或 `H5PORT_TT_EXPIRES_AT`。使用 `--root` 时，已设置的 `H5PORT_REPORT_KEYS` 优先指向工程外、仅本人可读写的已有报表凭据清单。没有 AppSecret 或签发令牌入口。
+
+`auth.identity` 区分本地凭据绑定与远端归属核验。仅绑定时会拒绝响应中明确不匹配的 AppID，未回显 AppID 不足以证明归属。微信流量主报表先以同一令牌查广告位核对 AppID，预演会显示 `precheck`。抖音广告查询的 `Common` 由执行器生成，收入查询按照官方示例同步顶层分页字段。对订单、回调、密钥、原始调试内容和未经核对的命令仅展示说明。
+
+## Node.js
+
+~~~js
+import { catalog, invoke } from 'lightfold-cli'
+const list = await catalog('bilibili', { search: 'plaza', callable: true })
+const spec = await catalog('bilibili.toy.plaza.list')
+const plan = await invoke(spec.name, { input: { category: 'GAME', size: 2 }, dryRun: true })
+~~~
+
+## 元数据更新
+
+TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snapshot.mjs taptap --check` 对照已安装目录。要更新时在隔离分支用 `--write` 生成新快照，另行检查输入、输出、风险及授权变化。新方法只有元数据，没有执行许可。在 `lib/dynamic/tap-reads.json` 或 `help-reads.json` 审核并登记非敏感读取后才允许调用。不要把游戏内的命令或不受信任的工具作为来源。对兼容的路径、位置参数、选项和 JSON 数据无需更改执行器。新鉴权体系、新参数编码、新官方工具格式需要适配代码。
+
+小游戏工具按各自的官方契约、帮助或 SDK 指纹维护。用 `node scripts/snapshot.mjs toutiao.ide --check` 检查 IDE 目录，同一命令支持 `wechat.helper`、`wechat.ci`、`toutiao.dymg`、`bilibili.sgame`、`poki.cli`、`leyuan.cli`、`alipay.minidev`、`quickgame.qg`、`xiaohongshu.minitool` 和 `xiaohongshu.xmc`。只有 IDE 的文本帮助支持直接重建快照，固定版本的工具需要复核。微信助手的命令定义与读取许可分别存放在 `wx-helper.json` 和 `wx-helper-reads.json`。两端 HTTPS 定义在 `*-http.json`，可执行的请求还必须匹配 `http-reads.json` 的方法、固定路径与动作。调用方无法传入任意 URL、请求头或令牌。
+
+## English
+
+Use `schema xhs` for both Xiaohongshu products. Install the pinned tools outside your project as shown [above](#小红书). MiniTool requires Node.js 22.20+ and Git. Public docs and the four offline checks need no login. Omit `--dry-run` to run the checks. Account operations require a native project with Agent management enabled and a valid local file session. Lightfold does not log in or refresh tokens. Mini games expose local CLI help, version and two documentation-only API contracts.
+
+The official MiniTool 0.2.4 device login requests both `base_info` and `skill_publish`. The user must approve this scope and project management before using the official tool for setup. Check `auth.status` locally, then read `list` and `config`. Project management does not bind a work. An empty page with a total of zero is a successful response for the current creator and source. Use only a verified work ID for `status` and `history`. Account limits are distinct from per-work settings.
+
+MiniTool exposes two high-risk writes through `api`. Both require `--root` pointing to the native project. Choose exactly one of `--dry-run` for local argument checks or `--execute` after explicit approval for that operation. Omitting both returns `EXECUTE_REQUIRED`. With `invoke`, use either `dryRun: true` or `execute: true`.
+
+- `upload-check` and `upload` check index.html for executable inline scripts after the SDK validates the ZIP. On `INLINE_SCRIPT`, reference a packaged script via its relative path. This check covers one container rule. Use a phone to confirm rendering and input.
+- `redminitool.upload` accepts packages (`pkg`) only. Set `input.file` to the absolute `.zip` path and `input.expectedSha256` to `data.sha256` from `upload-check` on that ZIP.
+- `redminitool.preview` takes `input.pkgFileId` and `input.md5` from the upload's `data.fileId` and `data.md5`. Optional fields are `appName`, `version` and `iconFileId`. Scan the private temporary PNG at `data.qrCodePath` in Xiaohongshu. Output omits the preview URL. Keep any `data.previewAppId` separate from the work's `appId` used for status and history.
+
+Unknown remote outcomes are never retried automatically. Listing edits, review submission and publishing are unavailable through `api`.
+
+The five platforms added in 0.30 include 228 definitions, with 93 permitted reads and four preflights. Ten server methods are documentation-only. The counts include local help, metadata and validation. Use `--installed` for tool checks. The CLI looks outside the game directory and supports an existing private tool cache. No tool or credential is installed or refreshed by discovery.
+
+- Bilibili mini games use `schema bili-sgame`. Only CLI version and help are available for execution. Official `serve` uploads a build. Keep Toy credentials separate.
+- Poki exposes 18 tables, 15 metrics and 17 templates. Thirteen game-level templates can be used with `data.run`. Use `validateOnly: true` for offline validation. `data.query` always validates locally. Pass the query as a JSON string. A successful validation does not verify account access or revenue.
+- 233 needs an absolute H5 ZIP path for `bundle-check`. It only checks the archive structure. An expired grant blocks game queries. The first page of `game.list` contains up to 100 games.
+- Alipay mini games require macOS and cached Lancer 0.0.6 for local compilation. `0.0.0` from version lookup yields `VERSION_UNCONFIRMED`.
+- Quick Game builds a temporary debug RPK from src, checks the package and any declared subpackages, then discards it. macOS uses sandbox-exec. Linux requires bubblewrap for builds. Store and account APIs depend on the device vendor.
+
+See [CLI release calls](write-dispatch.md#english) for 21 operations requiring explicit execution. Use `schema PROVIDER --callable --json` for all callable methods, add `--risk read` for reads only, and use `schema FULL_NAME --json` for constraints and project fields. The default inventory is offline. `--installed` inspects a trusted native CLI on PATH. For HTTP, `origin: "documented"` means the bundled service contract. Several providers may share a channel. Key providers by `prefix`. A read classification alone never grants access. New and changed methods require review.
+
+Provide one JSON object via `--input` or stdin with `--input -`. Use string IDs for large integers. Supply explicit IDs or bind them from `--root`. Local `--dry-run` validates the arguments without launching an official tool. Real queries verify the installed contract first. Use `resultPath` to locate the provider response, including pagination and unavailable metrics. Inspect `code`, `fields` and optional provider codes on failure. The previous 15 shortcut actions retain their original response shapes.
+
+
+For mini games, inspect `rootMode` and `auth`. Use an absolute `input.workspace` for the WeChat helper. The `wechat.ci` preflight takes a native WeChat game directory and compiles a copy with networking disabled. Douyin IDE and dymg account queries omit `--root`. Per-game queries take either an explicit `appId` or a Lightfold project via `--root`. The dymg CLI requires Node.js 24.x and a separate, unexpired session.
+
+HTTPS reads require matching `H5PORT_WX_APP_ID` and `H5PORT_WX_TOKEN`, or `H5PORT_TT_APP_ID` and `H5PORT_TT_TOKEN`. A protected `H5PORT_REPORT_KEYS` file may be used with a bound project. No credential is issued or refreshed. A local ID binding alone does not prove remote ownership. WeChat ad reports first verify inventory ownership. A failed local validation, expired credential or unavailable metric must remain distinguishable from zero.

@@ -1,6 +1,7 @@
 // Pointer Lock lives inside the emulated document. No host cursor or browser
 // permission is involved. Ordinary touches stay with the game until it locks.
-module.exports = function touchLook(document, emit, now, W, H, arrows = false) {
+module.exports = function touchLook(document, emit, now, W, H, mode = false) {
+  const arrows = mode === true || mode === 'wasd'
   const stats = { locked: false, moves: 0, shots: 0, lookX: 0, lookY: 0 }
   const fingers = new Map()
   const held = new Set()
@@ -8,7 +9,8 @@ module.exports = function touchLook(document, emit, now, W, H, arrows = false) {
     unlocking = false
   const r = Math.min(arrows ? 21 : 28, W / 14, H / 17)
   const cx = r * (arrows ? 3.15 : 4)
-  const names = arrows
+  const cursor = mode === true
+  const names = cursor
     ? ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
     : ['KeyW', 'KeyA', 'KeyS', 'KeyD']
   let cy, fire, escape, pads
@@ -69,14 +71,14 @@ module.exports = function touchLook(document, emit, now, W, H, arrows = false) {
       held.add(code)
       if (code !== 'Escape') stats.moves++
     } else held.delete(code)
-    const keyCode = arrows
+    const keyCode = cursor
       ? [38, 37, 40, 39][names.indexOf(code)]
       : code === 'Escape'
         ? 27
         : code.charCodeAt(3)
     emit(target || document, down ? 'keydown' : 'keyup', {
       code,
-      key: arrows || code === 'Escape' ? code : code.slice(3).toLowerCase(),
+      key: cursor || code === 'Escape' ? code : code.slice(3).toLowerCase(),
       which: keyCode,
       keyCode,
       repeat: false,

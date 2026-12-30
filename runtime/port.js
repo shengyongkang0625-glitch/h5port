@@ -1,12 +1,6 @@
 // Embedded in the channel build. The compiler strips optional transports and ad providers.
 function createPort(c, host) {
   const ops = Object.assign({}, c.ops)
-  const now = Date.now()
-  const activity = c.campaigns.find((e) => e.starts <= now && now < e.ends)
-  if (activity) {
-    ops.announcement = activity.note
-    ops.multiplier = activity.multiplier
-  }
   let track = () => {},
     ready = Promise.resolve(),
     canReward = () => false
@@ -39,7 +33,8 @@ function createPort(c, host) {
     let receipt
     const deny = (reason) => ({ granted: false, reason, receipt })
     if (
-      !['revive', 'double', 'item'].includes(intent) ||
+      typeof intent !== 'string' ||
+      !/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(intent) ||
       typeof key !== 'string' ||
       !/^[a-zA-Z0-9_.:-]{1,128}$/.test(key) ||
       typeof commit !== 'function'

@@ -1,0 +1,822 @@
+{
+  "version": "0.0.1",
+  "methods": [
+    {
+      "path": [
+        "check-ide-status"
+      ],
+      "group": "ide",
+      "description": "读取抖音 IDE 在线状态、登录是否过期、skill 版本。过滤当前用户和目录。",
+      "nativeHelp": "读取开发者工具状态 — 获取在线状态、登录态、当前用户及 skill 版本与目录",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      }
+    },
+    {
+      "path": [
+        "close-project-window"
+      ],
+      "group": "ide",
+      "description": "关闭项目窗口 — 关闭指定项目窗口，不退出整个开发者工具",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "get-project-windows-info"
+      ],
+      "group": "ide",
+      "description": "查询项目窗口 — 获取已打开的项目窗口及其 ID",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "需要工程上下文或可能包含本机路径和调试内容"
+    },
+    {
+      "path": [
+        "login"
+      ],
+      "group": "ide",
+      "description": "登录开发者工具 — 启动 IDE；未登录时由用户在工具中完成登录",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "logout"
+      ],
+      "group": "ide",
+      "description": "退出当前账号 — 注销 IDE 登录信息",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "open-project-window"
+      ],
+      "group": "ide",
+      "description": "打开或导入项目 — 按本地路径、类型和 full/lite 模式开窗，默认 lite；未在列表中的项目会一并导入",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "quit"
+      ],
+      "group": "ide",
+      "description": "退出工具 — 关闭整个 IDE 及所有项目窗口",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "start-ide"
+      ],
+      "group": "ide",
+      "description": "启动开发者工具 — 通过系统启动器打开当前 CLI 所属的 IDE；失败时返回最新版下载地址",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "import-minicode"
+      ],
+      "group": "project-manager",
+      "description": "导入代码片段 — --url <url>，加入项目列表，不打开项目窗口；离线时自动启动 IDE",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "share-minicode"
+      ],
+      "group": "project-manager",
+      "description": "分享代码片段 — --path <path> [--expire <毫秒时间戳>]，0 或省略表示不过期；离线时自动启动 IDE",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "project-list"
+      ],
+      "group": "project-manager",
+      "description": "列出已导入项目 — 读取项目路径、名称和类型，不要求 IDE 在线",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "需要工程上下文或可能包含本机路径和调试内容"
+    },
+    {
+      "path": [
+        "build-npm"
+      ],
+      "group": "project-action",
+      "description": "构建 npm — 按项目路径构建小程序 NPM 依赖，不支持小游戏",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "create-preview-qrcode"
+      ],
+      "group": "project-action",
+      "description": "按路径预览 — 生成小程序或小游戏预览链接，可保存二维码；无需开窗",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "preview"
+      ],
+      "group": "project-action",
+      "description": "当前窗口预览 — 生成指定窗口的预览二维码或推送 schema，可在 IDE 展示",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "simulator-compile"
+      ],
+      "group": "project-action",
+      "description": "重新编译 — 强制重新编译指定项目窗口",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "simulator-refresh"
+      ],
+      "group": "project-action",
+      "description": "刷新模拟器 — 刷新或重载指定窗口的模拟器",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "upload"
+      ],
+      "group": "project-action",
+      "description": "上传代码 — 按项目路径上传，支持版本、更新说明和测试通道",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "get-user-appids"
+      ],
+      "group": "runtime",
+      "description": "查询账号下可见的 AppID、项目类型和沙盒标记。省略名称和账号信息。",
+      "nativeHelp": "查询 App ID — 获取当前账号有权限的小程序和小游戏 App ID",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      }
+    },
+    {
+      "path": [
+        "miniapp-get-console-messages"
+      ],
+      "group": "runtime",
+      "description": "读取 console — 获取指定模拟器的控制台消息",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "需要工程上下文或可能包含本机路径和调试内容"
+    },
+    {
+      "path": [
+        "miniapp-get-simulator-network"
+      ],
+      "group": "runtime",
+      "description": "读取 network — 获取指定模拟器的网络请求信息",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "需要工程上下文或可能包含本机路径和调试内容"
+    },
+    {
+      "path": [
+        "miniapp-image-screenshot"
+      ],
+      "group": "runtime",
+      "description": "截取模拟器画面 — 保存 PNG，返回文件路径、图像尺寸和坐标缩放信息",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-runtime-info"
+      ],
+      "group": "runtime",
+      "description": "读取运行时信息 — 读取小程序页面栈、当前页面或系统信息，不支持小游戏",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "simulator-add-compile-mode"
+      ],
+      "group": "compile",
+      "description": "新增编译模式 — 设置启动页面、query、场景及模拟更新类型",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "simulator-delete-compile-mode"
+      ],
+      "group": "compile",
+      "description": "删除编译模式 — 按模式 ID 删除指定模式",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "simulator-get-compile-mode-scenes"
+      ],
+      "group": "compile",
+      "description": "查询编译场景 — 获取当前项目可用的场景值",
+      "risk": "read",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "需要工程上下文或可能包含本机路径和调试内容"
+    },
+    {
+      "path": [
+        "simulator-set-compile-mode"
+      ],
+      "group": "compile",
+      "description": "切换编译模式 — 按模式 ID 设置；省略 ID 时恢复默认模式",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-execute-js"
+      ],
+      "group": "automation",
+      "description": "运行时执行 — 在模拟器中执行 JavaScript，可等待返回的 Promise",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-get-attributes"
+      ],
+      "group": "automation",
+      "description": "读取元素属性 — 使用最新页面快照中的 backendId 定位元素",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-get-computed-style"
+      ],
+      "group": "automation",
+      "description": "读取元素样式 — 获取指定 backendId 元素的计算样式",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-get-current-page-data"
+      ],
+      "group": "automation",
+      "description": "读取页面数据 — 获取当前小程序页面的数据",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-input"
+      ],
+      "group": "automation",
+      "description": "输入内容 — 向已聚焦的输入目标发送文本、按键或编辑命令",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-navigate"
+      ],
+      "group": "automation",
+      "description": "页面导航 — 支持跳转、重定向、切换 tab、返回及重新启动",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-page-action"
+      ],
+      "group": "automation",
+      "description": "页面实例操作 — 读取/修改当前页面 data、调用 Page 方法、读取滚动位置，不支持小游戏",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-scroll"
+      ],
+      "group": "automation",
+      "description": "滚动页面 — 按水平和垂直距离滚动",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-snapshot"
+      ],
+      "group": "automation",
+      "description": "获取页面快照 — 读取页面结构及后续元素操作使用的 backendId",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-wait-for-selector"
+      ],
+      "group": "automation",
+      "description": "等待元素出现 — 按 tt.createSelectorQuery 兼容的 selector 轮询并返回 backendId",
+      "risk": "unknown",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "小程序专用，小游戏不适用"
+    },
+    {
+      "path": [
+        "miniapp-swipe"
+      ],
+      "group": "automation",
+      "description": "滑动手势 — 使用 CSS 坐标或本地 JSON 轨迹执行触摸序列",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "miniapp-tap"
+      ],
+      "group": "automation",
+      "description": "点击元素 — 使用 backendId 或 CSS 坐标点击、长按",
+      "risk": "write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    },
+    {
+      "path": [
+        "debug-clear-cache"
+      ],
+      "group": "debug",
+      "description": "清理缓存 — 按类型清除指定项目的调试缓存，会改变当前运行状态",
+      "risk": "high-risk-write",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": null,
+      "auth": {
+        "mode": "ide",
+        "client": "Lightfold"
+      },
+      "inputKnown": false,
+      "unsupported": "可能运行代码、改变 IDE 状态或上传包，不开放执行"
+    }
+  ]
+}

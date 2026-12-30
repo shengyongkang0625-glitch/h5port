@@ -1,0 +1,12 @@
+{
+  "package": "xhs-mp-cli",
+  "version": "2.1.6",
+  "source": "https://registry.npmjs.org/xhs-mp-cli/-/xhs-mp-cli-2.1.6.tgz",
+  "entrySha256": "d9a23294e69018c73eebbed6a095948ccc30a9439c5fea70cae2b263b84e5d38",
+  "ciSha256": "7999c6ea253b90c04205f18d2202220b48089ea7b7781e224479829f0798ec43",
+  "coreSha256": "8a0262b19debd7f50346372f37fc4adca0481135d93e05df9fe4da36dd9e4f0d",
+  "yargsSha256": "473da31d026034993f1a1a7a930513872c500c037306a20f1b98cb03d9d38fd1",
+  "yargsBuildSha256": "f1615fa3e03a5175b356a50c37ede07b40fa5a4baef9021631419e70630b5abd",
+  "parserSha256": "90524bb194d98914fb13d777c768ce737da46f8e35ce185a6ce82e933402dce4",
+  "helpSha256": "95ce929847a9080f1d275d1c40acae84d2ec35517e8d9a776d1ea6b1b14abda0"
+}

@@ -848,6 +848,13 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
       // Keep scalar CSS multiplication numeric without evaluating source text.
       const scaled = /^\s*([+-]?(?:\d*\.)?\d+)\s*\*\s*([+-]?[.\d]+(?:px|%|em|rem|vw|vh)?)\s*$/.exec(value)
       if (scaled) return Number(scaled[1]) * num(scaled[2], base, def, em)
+      const product = /^\s*([+-]?[.\d]+(?:px|%|em|rem|vw|vh))((?:\s*[*/]\s*[.\d]+)+)\s*$/.exec(value)
+      if (product) {
+        let length = num(product[1], base, def, em)
+        for (const [, op, factor] of product[2].matchAll(/([*/])\s*([.\d]+)/g))
+          length = op === '*' ? length * Number(factor) : length / Number(factor)
+        return Number.isFinite(length) ? length : def
+      }
       if (/^[.\d%a-z\s+-]+$/i.test(value))
         return value.split(/\s+(?=[+-])/).reduce((sum, term) => sum + num(term.replace(/\s/g, ''), base), 0)
     }
@@ -2234,24 +2241,6 @@ module.exports = function layout(env, host, config, ctx, view, emit) {
     hit,
     visible,
     layoutNow,
-    visualHints: () =>
-      front.filter(({ n, s, clip }) => {
-        const b = n.box
-        return (
-          b &&
-          s.alpha > 0 &&
-          b.width > 1 &&
-          b.height > 1 &&
-          b.x < W &&
-          b.y < H &&
-          b.x + b.width > 0 &&
-          b.y + b.height > 0 &&
-          (!clip || (b.y < clip.bottom && b.y + b.height > clip.top)) &&
-          /(?:^|[\s_-])(?:hint|clue|suggestion|preview|reveal|highlight)[_-]?(?:cell|block|tile|letter|mark|piece|shape|arrow|spot)s?(?:$|[\s_-])/i.test(
-            n.className + ' ' + n.id,
-          )
-        )
-      }).length,
     inspect: () =>
       front
         .filter((e) => !e.n.anonymous)

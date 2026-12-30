@@ -1,6 +1,6 @@
 // Runtime entry. Mounted directly in the host process using the screen canvas.
 const createLayout = require('./hp-layout.js')
-module.exports = function mount(host, port, run, config, createSidebar) {
+module.exports = function mount(host, port, run, config) {
   const screen = host.createCanvas()
   const sys = host.getWindowInfo ? host.getWindowInfo() : host.getSystemInfoSync()
   const outerW = sys.windowWidth || sys.screenWidth,
@@ -34,7 +34,6 @@ module.exports = function mount(host, port, run, config, createSidebar) {
     ctx.clip()
     ctx.beginPath()
   }
-  const sidebar = createSidebar?.(host, { id: config.id, W, H, left, top, safeArea: a })
   const stats = {
     display: {
       fitSafe: fit,
@@ -58,7 +57,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
   }
   const log = (name, attempt) => {
     if (
-      !/^(?:game_start|game_finish|serve|match_win|match_loss|reward_offer|reward_click|reward_unavailable|game_error|game_ready|game_reload|reward_grant|lobby_enter|ad_\w+)$/.test(
+      !/^(?:game_start|game_finish|reward_offer|reward_click|reward_unavailable|game_error|game_ready|game_reload|reward_grant|lobby_enter|ad_\w+)$/.test(
         name,
       )
     )
@@ -74,9 +73,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
   port.observe(log)
   const { observe, ...api } = port
   // The screen, host listeners, storage and diagnostics outlive each page.
-  const grantHistory = [],
-    spent = new Set(),
-    keys = new Set(),
+  const keys = new Set(),
     session = new Map()
   let current,
     hidden = false
@@ -90,10 +87,10 @@ module.exports = function mount(host, port, run, config, createSidebar) {
     requestAnimationFrame(tick)
   }
   port.ready.then(() => {
-    current = createPage(!!config.lobby)
+    current = createPage()
     requestAnimationFrame(tick)
   })
-  function createPage(lobby) {
+  function createPage() {
     const document = {},
       win = {},
       touches = new Map(),
@@ -101,13 +98,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
     const rafs = new Map()
     let running = false,
       wasVisible = false,
-      loaded = false,
-      rafId = 0,
-      waiting = false,
-      status = '',
-      rewardY = 0,
-      granted = false,
-      menuShown = false
+      rafId = 0
     const timers = new Map(),
       sounds = new Set(),
       contexts = new Set()
@@ -150,7 +141,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
             a.close?.()?.catch?.(() => {})
           } catch {}
         ctx.clearRect(0, 0, W, H)
-        current = createPage(false)
+        current = createPage()
         log('game_reload')
       }, 0)
     }
@@ -548,7 +539,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
     }
     Object.assign(win, globals)
     const controls = config.touchLook
-      ? require('./hp-touch.js')(document, emit, now, W, H, config.touchLook === 'arrows')
+      ? require('./hp-touch.js')(document, emit, now, W, H, config.touchLook === 'wasd' ? 'wasd' : config.touchLook === 'arrows')
       : null
     events(win)
     events(document)
@@ -598,7 +589,8 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       })
       emit(field, 'focus', {})
     }
-    let shopRefresh
+    const padWidth = Math.min(60, W / (config.touchKeys?.length || 1))
+    const padHeight = Math.min(42, H / (config.touchKeys?.length || 1))
     const pads = (config.touchKeys || []).map((code, i, a) => ({
       id: 'hp-key-' + code,
       tag: 'button',
@@ -607,216 +599,13 @@ module.exports = function mount(host, port, run, config, createSidebar) {
         { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: '确认', Escape: '返回' }[
           code
         ] || code.replace(/^(Key|Digit)/, ''),
-      x: W >= 700 ? W - 62 : Math.round((W - 60 * a.length) / 2) + i * 60,
-      y: W >= 700 ? Math.round((H - 42 * a.length) / 2) + i * 42 : H - 41,
-      width: 54,
-      height: 34,
+      x: W >= 700 ? W - 62 : Math.round((W - padWidth * a.length) / 2) + i * padWidth,
+      y: W >= 700 ? Math.round((H - padHeight * a.length) / 2) + i * padHeight : H - 41,
+      width: W >= 700 ? 54 : padWidth - 6,
+      height: W >= 700 ? padHeight - 8 : 34,
     }))
     const heldKeys = new Map()
-    let activeOffer = () => false
-    const incentive = config.incentive
-      ? require('./hp-incentives.js')(
-          config.incentive,
-          port,
-          host,
-          win,
-          ctx,
-          W,
-          H,
-          fit ? null : sys.safeArea,
-          reload,
-          () => {
-            if (replacing || lobby) return false
-            const trigger = config.incentive.trigger
-            if (!trigger) return true
-            if (trigger.startsWith('seed:'))
-              return (
-                tree
-                  .inspect()
-                  .filter(
-                    (n) =>
-                      n.tag === 'button' &&
-                      n.x >= 0 &&
-                      n.y >= 0 &&
-                      n.width > 0 &&
-                      n.height > 0 &&
-                      n.x + n.width <= W &&
-                      n.y + n.height <= H &&
-                      !/[¥￥€$]|删除|充值|支付|现金|实付|付费|购买钻石|checkout|cash|pay|subscribe/i.test(
-                        n.text,
-                      ) &&
-                      ('seed:' + String(n.text).trim().replace(/\s+/g, ' ') + ' ').startsWith(trigger + ' '),
-                  ).length === 1
-              )
-            if (trigger.startsWith('pixi:'))
-              return inspectStage().some(
-                (n) => n.tag === 'button' && 'pixi:' + n.text.trim().replace(/\s+/g, ' ') === trigger,
-              )
-            if (trigger.startsWith('scene:')) return activeOffer()
-            return tree.inspect().some(
-              (n) =>
-                n.width > 0 &&
-                n.height > 0 &&
-                n.x < W &&
-                n.y < H &&
-                n.x + n.width > 0 &&
-                n.y + n.height > 0 &&
-                (trigger === 'id:' + n.id ||
-                  trigger ===
-                    'text:' +
-                      String(n.text || '')
-                        .trim()
-                        .replace(/\s+/g, ' ')),
-            )
-          },
-          spent,
-          grantHistory,
-        )
-      : null
-    function inspectComponents() {
-      if (config.kind !== 'creator3' || host.__H5PortSimulation !== true) return
-      try {
-        const cc = win.cc
-        return cc.director
-          .getScene()
-          .getComponentsInChildren(cc.Component)
-          .map((c) => ({
-            name: cc.js.getClassName(c),
-            fields: Object.keys(c)
-              .filter(
-                (k) =>
-                  /gold|coin|life|lives|level|heart|score|hp|energy|ammo|shield|money|cash|gems?|power|item|boost|ticket|wave|health|inventory/i.test(
-                    k,
-                  ) && Number.isSafeInteger(c[k]),
-              )
-              .slice(0, 20),
-          }))
-          .filter((x) => x.fields.length && !x.name.startsWith('cc.'))
-          .slice(0, 24)
-      } catch {
-        return []
-      }
-    }
-    const probes = new Map()
-    function inspectRewards() {
-      if (!probes.size || host.__H5PortSimulation !== true) return
-      const results = []
-      for (const [site, entry] of probes) {
-        const state = {}
-        for (const [name, get] of Object.entries(entry.getters)) {
-          try {
-            const v = get()
-            if (
-              typeof v === 'boolean' ||
-              Number.isSafeInteger(v) ||
-              (/score$/i.test(name) && Number.isFinite(v)) ||
-              (typeof v === 'string' && v.length < 48)
-            )
-              state[name] = v
-          } catch {}
-        }
-        if (Object.keys(state).length) results.push({ site, state, instances: entry.count })
-      }
-      return results
-    }
-    let endLayer
-    let pixiApp
-    function inspectStage() {
-      if (!pixiApp) return []
-      try {
-        const view = pixiApp.view
-        const rect = view?.getBoundingClientRect?.()
-        if (!(rect?.width > 0 && rect.height > 0 && view.width > 0 && view.height > 0)) return []
-        const sx = rect.width / view.width,
-          sy = rect.height / view.height
-        return stagePoints(pixiApp).map((n) => ({
-          ...n,
-          source: 'pixi',
-          x: rect.left + n.x * sx,
-          y: rect.top + n.y * sy,
-          width: n.width * sx,
-          height: n.height * sy,
-        }))
-      } catch {
-        return []
-      }
-    }
     const scope = {
-      captureStage(app) {
-        if (
-          config.kind === 'pixi' &&
-          (host.__H5PortSimulation === true || config.incentive?.trigger?.startsWith('pixi:'))
-        )
-          pixiApp = app
-      },
-      inspectGame(site, getters) {
-        if (host.__H5PortSimulation === true)
-          probes.set(site, { getters, count: (probes.get(site)?.count || 0) + 1 })
-      },
-      recovering: () => !!incentive?.recovering(),
-      endBefore: (actor) => new Set(actor.children?.list || []),
-      endAfter(actor, known) {
-        const nodes = (actor.children?.list || []).filter((n) => !known.has(n) && n.visible !== false)
-        if (
-          nodes.length &&
-          nodes.length <= 80 &&
-          nodes.some((n) =>
-            /^(?:game\s*over|defeat|you lost|游戏结束|挑战失败)[!！]?$/i.test(String(n.text || '').trim()),
-          )
-        ) {
-          endLayer = { actor, nodes }
-        }
-      },
-      debited(result) {
-        if (host.__H5PortSimulation === true) incentive?.debit()
-        return result
-      },
-      shopView(refresh) {
-        shopRefresh = refresh
-      },
-      hookGame(fields, after, active, actor, labels) {
-        const r = config.incentive
-        if (r?.recovery === 'scene')
-          after.push(() => {
-            if (
-              !endLayer ||
-              endLayer.actor !== actor ||
-              !endLayer.nodes.every((n) => typeof n.setVisible === 'function' && n.scene === actor)
-            )
-              throw Error('未确认本次结算创建的场景图层')
-            for (const n of endLayer.nodes) n.setVisible(false)
-          })
-        if (r?.trigger?.startsWith('scene:')) {
-          const each = (visit) => {
-            const list = [...(actor.children?.list || [])]
-            for (let i = 0; i < list.length && i < 1500; i++) {
-              const el = list[i]
-              if (!el || el.visible === false || el.active === false || el.alpha === 0) continue
-              if (visit(el)) return true
-              if (Array.isArray(el.list)) list.push(...el.list)
-            }
-            return false
-          }
-          activeOffer = () =>
-            each(
-              (el) =>
-                'scene:' +
-                  String(el.text || '')
-                    .trim()
-                    .replace(/\s+/g, ' ') ===
-                r.trigger,
-            )
-          after.push(() => {
-            const key = Object.keys(r.add)[0]
-            const value = fields[key][0]()
-            each((el) => {
-              if (typeof el.setText !== 'function') return
-              for (const [a, b] of labels) if (el.text === a + r.when[key] + b) el.setText(a + value + b)
-            })
-          })
-        } else if (r?.trigger && r.receiver) after.push(() => shopRefresh?.())
-        incentive?.bind(fields, after, active)
-      },
       focusInput,
       blurInput,
       ...win,
@@ -859,36 +648,11 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       n.textContent = content
       tree.head.appendChild(n)
     }
-    if (typeof GameGlobal !== 'undefined' && host.__H5PortSimulation === true)
-      GameGlobal.__H5PortPoint = (key) => {
-        let ref = win
-        for (const field of key.split('.')) {
-          if (!ref || !Object.prototype.hasOwnProperty.call(ref, field)) return null
-          ref = ref[field]
-        }
-        const node = document.querySelector('canvas'),
-          rect = node?.getBoundingClientRect()
-        if (!rect || !Array.isArray(ref) || !ref.length) return null
-        const target = ref.find((v) => Number.isFinite(v?.x) && Number.isFinite(v?.y))
-        if (!target) return null
-        return [
-          left + Math.max(1, Math.min(W - 1, rect.left + (target.x * rect.width) / node.width)),
-          top + Math.max(1, Math.min(H - 1, rect.top + (target.y * rect.height) / node.height)),
-        ]
-      }
     if (typeof GameGlobal !== 'undefined')
       GameGlobal.__H5PortInspect = () => ({
         ...stats,
-        studio: host.__H5PortSimulation === true ? api.inspectGame?.() : undefined,
-        incentive: incentive ? { ...incentive.read(), rect: shift(incentive.read().rect) } : undefined,
-        visualHints:
-          host.__H5PortSimulation === true && config.incentive?.intent === 'item'
-            ? tree.visualHints()
-            : undefined,
-        components: inspectComponents(),
-        probe: inspectRewards(),
         touchControls: controls?.stats,
-        nodes: lobby ? [] : (controls?.nodes() || []).concat(tree.inspect(), inspectStage(), pads).map(shift),
+        nodes: (controls?.nodes() || []).concat(tree.inspect(), pads).map(shift),
       })
     function bindFinish() {
       if (!config.bindings.finishVisible) return
@@ -897,8 +661,6 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       wasVisible = shown
     }
     function launch() {
-      if (loaded) return
-      loaded = true
       run(scope)
       document.readyState = 'interactive'
       emit(document, 'readystatechange', {})
@@ -908,67 +670,6 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       emit(win, 'load', {})
       track('game_ready')
     }
-    const day = () => new Date(Date.now() + 28800000).toISOString().slice(0, 10)
-    const rewardKey = 'hp-lobby:' + config.id + ':' + config.channel
-    const startY = Math.max(62, Math.min(H * 0.46, H - 188))
-    rewardY = startY + 64
-    function menu() {
-      ctx.save()
-      ctx.fillStyle = '#122244'
-      ctx.fillRect(0, 0, W, H)
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      function text(t, y, size = 16, color = '#ffffff') {
-        ctx.fillStyle = color
-        ctx.font = 'bold ' + size + 'px sans-serif'
-        ctx.fillText(t, W / 2, y, W - 22)
-      }
-      text(config.title, startY - 54, 22)
-      text(port.ops.announcement || '', startY - 23, 13, '#b5ceff')
-      ctx.fillStyle = '#9af4d6'
-      ctx.fillRect(W * 0.13, startY, W * 0.74, 48)
-      text('进入游戏', startY + 24, 17, '#132b34')
-      if (granted || port.canReward()) {
-        if (!granted) {
-          ctx.fillStyle = '#304b80'
-          ctx.fillRect(W * 0.13, rewardY, W * 0.74, 48)
-          text('自愿看完视频领 ' + port.ops.multiplier + ' 枚徽章', rewardY + 24)
-        }
-        text(status || (granted ? '今日已领取' : '本机装饰奖励，每天可领一次'), rewardY + 69, 13, '#ffdc8e')
-      }
-      ctx.restore()
-    }
-    async function choose(x, y) {
-      if (!menuShown || waiting || x < W * 0.13 || x > W * 0.87) return
-      if (y >= startY && y <= startY + 48) {
-        lobby = false
-        track('lobby_enter')
-        launch()
-        return
-      }
-      if (granted || !port.canReward() || y < rewardY || y > rewardY + 48) return
-      waiting = true
-      try {
-        const result = await port.rewarded()
-        if (result.granted && result.attempt) {
-          if (host.getStorageSync(rewardKey)?.day === day()) {
-            granted = true
-            return
-          }
-          const v = { day: day(), amount: port.ops.multiplier, attempt: result.attempt }
-          host.setStorageSync(rewardKey, v)
-          if (host.getStorageSync(rewardKey)?.attempt === result.attempt) {
-            granted = true
-            track('reward_grant', result.attempt)
-            status = '已领取 ' + v.amount + ' 枚徽章'
-          } else status = '本机无法保存，未发放'
-        } else status = result.reason === 'skip' ? '已跳过，未发奖' : '视频不可用，未发奖'
-      } catch {
-        status = '本机无法保存，未发放'
-      } finally {
-        waiting = false
-      }
-    }
     const point = (t) => ({
       identifier: t.identifier ?? 0,
       clientX: (t.clientX ?? t.x) - left,
@@ -977,7 +678,7 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       pageY: (t.pageY ?? t.y ?? t.clientY) - top,
     })
     function touch(stage, p) {
-      if (hidden || (!loaded && !lobby)) return
+      if (hidden) return
       const changed = Array.from(p.changedTouches || p.touches || [], point)
       if (!changed.length && (stage === 'cancel' || (stage === 'end' && !p.touches?.length)))
         controls?.release()
@@ -987,14 +688,8 @@ module.exports = function mount(host, port, run, config, createSidebar) {
           y = t.clientY
         if (stage === 'start' && fit && (x < 0 || y < 0 || x >= W || y >= H)) continue
         if (stage === 'start') stats.touches++
-        if (sidebar?.intercept(stage, id, x, y)) continue
-        if (!lobby && incentive?.intercept(stage, id, x, y)) {
-          touches.delete(id)
-          if (incentive.paused) controls?.release()
-          continue
-        }
-        if (!lobby && controls?.touch(stage, id, x, y)) continue
-        if (!lobby && pads.length) {
+        if (controls?.touch(stage, id, x, y)) continue
+        if (pads.length) {
           const pad =
             heldKeys.get(id) ||
             (stage === 'start' &&
@@ -1024,14 +719,10 @@ module.exports = function mount(host, port, run, config, createSidebar) {
             continue
           }
         }
-        if (stage === 'start') touches.set(id, { n: lobby ? null : tree.hit(x, y), x, y })
+        if (stage === 'start') touches.set(id, { n: tree.hit(x, y), x, y })
         const existing = touches.get(id)
         if (!existing) continue
         if (stage === 'end' || stage === 'cancel') touches.delete(id)
-        if (lobby) {
-          if (stage === 'end') choose(x, y)
-          continue
-        }
         const node = existing.n
         if (!node) continue
         const name = { start: 'down', move: 'move', end: 'up', cancel: 'cancel' }[stage]
@@ -1078,7 +769,6 @@ module.exports = function mount(host, port, run, config, createSidebar) {
       document.visibilityState = h ? 'hidden' : 'visible'
       if (h) {
         touches.clear()
-        sidebar?.reset()
         controls?.unlock()
       }
       emit(document, 'visibilitychange', {})
@@ -1086,40 +776,30 @@ module.exports = function mount(host, port, run, config, createSidebar) {
     }
     function frame(t) {
       if (!hidden && !replacing) {
-        if (lobby) menu()
-        else if (loaded && !incentive?.paused) {
-          const q = [...rafs]
-          rafs.clear()
-          for (const [, fn] of q) fn(t ?? now())
-          ctx.clearRect(0, 0, W, H)
-          tree.draw()
-          controls?.draw(ctx, tree)
-          if (pads.length) {
-            ctx.save()
-            ctx.font = 'bold 15px sans-serif'
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'middle'
-            for (const k of pads) {
-              ctx.fillStyle = '#17243e'
-              ctx.fillRect(k.x, k.y, k.width, k.height)
-              ctx.fillStyle = '#fff'
-              ctx.fillText(k.text, k.x + k.width / 2, k.y + k.height / 2)
-            }
-            ctx.restore()
+        const q = [...rafs]
+        rafs.clear()
+        for (const [, fn] of q) fn(t ?? now())
+        ctx.clearRect(0, 0, W, H)
+        tree.draw()
+        controls?.draw(ctx, tree)
+        if (pads.length) {
+          ctx.save()
+          ctx.font = 'bold 15px sans-serif'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          for (const k of pads) {
+            ctx.fillStyle = '#17243e'
+            ctx.fillRect(k.x, k.y, k.width, k.height)
+            ctx.fillStyle = '#fff'
+            ctx.fillText(k.text, k.x + k.width / 2, k.y + k.height / 2)
           }
-          incentive?.draw()
-          bindFinish()
+          ctx.restore()
         }
-        if (lobby || loaded) sidebar?.draw(ctx)
+        bindFinish()
         stats.frames++
       }
     }
-    if (lobby) {
-      try {
-        granted = host.getStorageSync(rewardKey)?.day === day()
-      } catch {}
-      menuShown = true
-    } else launch()
+    launch()
     return { touch, frame, visibility }
   }
 }

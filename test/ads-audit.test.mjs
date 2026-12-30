@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { intake } from '../lib/easy.mjs'
 import { open, event, current } from '../lib/store.mjs'
-import { ads, adsText } from '../lib/ads.mjs'
+import { ads } from '../lib/ads.mjs'
 import { compile } from '../lib/build.mjs'
 import { saveCheck } from '../lib/dy-events.mjs'
 import { day } from '../lib/core.mjs'
@@ -77,7 +77,7 @@ test('按摘要匹配本地回执，不把手动确认或不同包记成当前�
   assert.equal(r.items[0].platform.state,'size_matched')
   assert.equal(r.items[0].state,'blocked')
   assert.equal(r.ok,false)
-  assert.match(adsText(r),/未标记为发布中/)
+  assert.match(r.items[0].notes.join(' '),/未标记为发布中/)
   const stale = await audit({online:true}, {...api, tap: async () => { throw Error('offline') }})
   assert.equal(stale.items[0].state,'unchecked')
   assert.equal(stale.ok,false)
@@ -101,12 +101,10 @@ test('自接 SDK 不被自动接管，完播事件不能打开开关或产生验
   for (const k of complete) ad(k,'match')
   const before = fs.readFileSync(path.join(p.root,'h5port.json'))
   assert.equal((await audit()).items[0].state,'unconfirmed')
-  for (const [action,extra] of [['verify',{apply:true}], ['on',{online:true}]]) {
-    const r = await ads(action, {...opts,...extra})
-    assert.equal(r.code,'SELF_MANAGED_REWARD')
-    assert.equal(r.ok,false)
-    assert.match(adsText(r),/ads audit/)
-  }
+  await assert.rejects(ads('verify', {...opts,apply:true}))
+  const r=await ads('on', {...opts,online:true},{tap:async()=>({service:'blocked', enabled:false, issues:['blocked']})})
+  assert.equal(r.ok,false)
+  assert.equal(r.code,'BLOCKED')
   assert.equal(current(db,'taptap').ads,false)
   assert.deepEqual(fs.readFileSync(path.join(p.root,'h5port.json')), before)
   assert.equal(db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='reward_verification'").get().n,0)

@@ -6,10 +6,10 @@ test('stage partitions all source entries and never grants permission to execute
   const all = await catalog()
   assert.equal(all.providers.length, 20)
   assert.equal(all.total, 876)
-  assert.deepEqual(all.summary.stages, { index: 325, schema: 239, callable: 312 })
+  assert.deepEqual(all.summary.stages, { index: 281, schema: 122, callable: 473 })
   assert.deepEqual(all.summary.statuses, {
-    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 9, EXECUTE_REQUIRED: 23,
-    RESTRICTED: 86, WRITE_DISABLED: 424, UNSUPPORTED_METHOD: 54,
+    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 9, EXECUTE_REQUIRED: 184,
+    RESTRICTED: 86, WRITE_DISABLED: 263, UNSUPPORTED_METHOD: 54,
   })
   const names = new Set()
   for (const stage of ['index', 'schema', 'callable']) {
@@ -30,8 +30,9 @@ test('stage partitions all source entries and never grants permission to execute
   }
   assert.deepEqual(names, new Set(all.items.map((item) => item.name)))
   const explicit = await catalog('', { status: 'EXECUTE_REQUIRED' })
-  assert.equal(explicit.total, 23)
-  assert.equal(explicit.items.filter((m) => m.cliDispatch).length, 21)
+  assert.equal(explicit.total, 184)
+  assert.equal(explicit.items.filter((m) => m.cliDispatch).length, 182)
+  assert.equal(explicit.items.filter((m) => m.hostDispatch).length, 21)
   assert.ok(explicit.items.every((m) => m.requiresExecute))
   assert.equal((await catalog('', { stage: 'index', callable: true })).total, 0)
 })
@@ -57,4 +58,30 @@ test('0.37 release filter finds only the reviewed projected reads and preserves 
   for (const filter of [{ added: true }, { added: 'latest' }, { stage: 'execute' }, { status: '__proto__' }])
     await assert.rejects(catalog('', filter), { code: 'INVALID_ARGUMENT' })
   await assert.rejects(catalog('toy.notify', { added: '0.37' }), { code: 'INVALID_ARGUMENT' })
+})
+
+test('write modes partition the catalog and every disabled binding has a queryable blocker', async () => {
+  const all = await catalog('', { writes: true })
+  assert.equal(all.total, 447)
+  assert.deepEqual(all.summary.writeModes, { existing: 23, mapped: 161, 'plan-only': 1, blocked: 262 })
+  const added = await catalog('', { added: '0.38' })
+  assert.equal(added.total, 161)
+  for (const item of added.items) {
+    assert.equal(item.writeMode, 'mapped')
+    assert.equal(item.status, 'EXECUTE_REQUIRED')
+    assert.equal(item.risk, 'high-risk-write')
+  }
+  const seen = new Set()
+  for (const [blocker, count] of Object.entries(all.summary.writeBlockers)) {
+    const group = await catalog('', { blocker })
+    assert.equal(group.total, count)
+    for (const item of group.items) {
+      assert.equal(item.blocker, blocker)
+      assert.equal(item.status, 'WRITE_DISABLED')
+      assert.ok(!item.callable && !seen.has(item.name))
+      seen.add(item.name)
+    }
+  }
+  assert.equal(seen.size, 263)
+  assert.equal((await catalog('', { plannable: true })).total, 21)
 })

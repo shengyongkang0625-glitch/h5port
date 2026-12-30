@@ -32,7 +32,11 @@ function help(name) {
         : []),
       ...(['schema', 'api'].includes(name)
         ? [
-            'lightfold schema --added 0.37 --json   (new calls in this release)',
+            'lightfold schema --writes --json   (mapped, existing, plan-only and blocked)',
+            'lightfold schema --added 0.38 --json   (new mapped writes in this release)',
+            'lightfold schema --blocker artifact --json   (why a write is disabled)',
+            'Mapped writes require explicit IDs and --input JSON. Use --dry-run first and inspect planSha256.',
+            'After approval only, repeat with --execute --confirm-write <planSha256>. If maySubmit is true, separately approve --confirm-submit.',
             'lightfold schema --stage all --json   (index, schema or callable)',
             'lightfold schema --status RESTRICTED --json   (filter by exact status)',
             'lightfold schema --plannable --json   (CLI dispatch, plan with --dry-run)',
@@ -147,7 +151,9 @@ async function main() {
           schema: 'Input and output documented. No approved execution binding.',
           callable: 'Execution supported. Check credentials, target and status before calling.',
         },
-        additions: 'lightfold schema --added 0.37 --json',
+        additions: 'lightfold schema --added 0.38 --json',
+        writes: 'lightfold schema --writes --json / lightfold schema --blocker artifact --json',
+        mappedWrites: 'Use explicit input and --dry-run. After approval, pass --execute --confirm-write <planSha256> for that input. Also require --confirm-submit if maySubmit is true.',
         counts: 'total and summary describe returned items. Each provider reports full scope plus matched and matchedSummary.',
         verification: 'offline = bundled contract, documented = API reference, tool-checked = local tool examined. Account access is not tested by schema.',
         plannable: 'General release/build dispatch only. Two MiniTool writes have their own preview plans and require a native project.',
@@ -187,6 +193,7 @@ async function main() {
       x,
       { input, root: opts.root, dryRun: opts['dry-run'], execute: opts.execute },
       opts['confirm-submit'],
+      opts['confirm-write'],
     )
   }
   if (cmd === 'channels') {

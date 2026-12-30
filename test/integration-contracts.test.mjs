@@ -45,7 +45,7 @@ test('catalog summaries, response contracts and field references agree', async (
       assert.notEqual(ref.path, 'data.previewAppId')
     }
   }
-  assert.deepEqual(coverage, { native: 82, projected: 86, open: 144 })
+  assert.deepEqual(coverage, { native: 82, projected: 247, open: 144 })
 })
 
 test('ZIP callers can discover parameters and identify plans without authorizing a call', async () => {

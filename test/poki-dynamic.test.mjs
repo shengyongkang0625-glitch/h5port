@@ -19,7 +19,8 @@ test('Poki 官方帮助的叶子路径、字典与可调用子集分开计数', 
   assert.equal(methods.length, 154)
   assert.equal(new Set(methods.map((m) => m.path.join(' '))).size, 154)
   const { items } = await catalog('poki.cli', { callable: true })
-  assert.equal(items.length, 92)
+  assert.equal(items.length, 127)
+  assert.equal(items.filter((m) => m.mappedWrite).length, 35)
   assert.deepEqual(
     items.filter((m) => m.risk === 'preflight').map((m) => m.name),
     ['poki.cli.data.query'],
@@ -43,7 +44,7 @@ test('Poki 官方帮助的叶子路径、字典与可调用子集分开计数', 
     'auth.logout',
     'versions.upload',
     'versions.activate',
-    'reviews.request',
+    'playtest-requests.replace',
     'init',
     'upload',
   ])

@@ -136,7 +136,7 @@ test('TapTap 执行清单逐项选择，排除密钥、个人资料、敏感链�
     assert.ok(!reads.includes(name), name)
 })
 
-test('TapTap 1.0.133 has 94 reads and shares 93 reads and six gated writes with the embedded catalog', async () => {
+test('TapTap 1.0.133 has 94 reads and shares 93 reads and six release calls and 109 mapped writes with the embedded catalog', async () => {
   const { snapshot, entries } = await import('../lib/dynamic/catalog.mjs')
   const { readFileSync } = await import('node:fs')
   const { gunzipSync } = await import('node:zlib')
@@ -146,10 +146,13 @@ test('TapTap 1.0.133 has 94 reads and shares 93 reads and six gated writes with 
   const available = (data) => entries('taptap', data, base).filter((m) => m.callable)
   const current = available(base)
   assert.equal(current.filter((m) => m.risk === 'read').length, 94)
-  assert.equal(current.filter((m) => m.cliDispatch && m.requiresExecute).length, 6)
+  assert.equal(current.filter((m) => m.hostDispatch && m.requiresExecute).length, 6)
   const digests = (list) => Object.fromEntries(list.map((m) => [m.name, m.contractSha256]))
-  const shared = current.filter((m) => m.name !== 'taptap.app.list-packages-v2')
-  assert.equal(shared.length, 99)
+  const availableNames = new Set(available(old).map((m) => m.name))
+  const shared = current.filter((m) => m.name !== 'taptap.app.list-packages-v2' &&
+    (!m.mappedWrite || availableNames.has(m.name)))
+  assert.equal(current.filter((m) => m.mappedWrite).length, 117)
+  assert.equal(shared.length, 208)
   assert.deepEqual(digests(available(old)), digests(shared))
   for (const [key, field] of [
     ['activity.detail', 'registration_questions'],

@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { PNG } from 'pngjs'
 import { home } from '../lib/core.mjs'
 import { catalog, dispatchWrite, prepareWrite } from '../lib/api.mjs'
+import { snapshot } from '../lib/dynamic/catalog.mjs'
 import { decodeWrite } from '../lib/dynamic/write-cli.mjs'
 
 function offline(t) {
@@ -41,6 +42,117 @@ function offline(t) {
   }
   return { dir, tools, work, game, marker, script, call }
 }
+
+function mappedTool(t, tool, schema) {
+  const { dir, tools, script, call, marker } = offline(t)
+  fs.writeFileSync(path.join(tools, 'schema'), JSON.stringify(schema))
+  script(tool, `
+const fs = require('node:fs')
+const args = process.argv.slice(2)
+fs.appendFileSync(${JSON.stringify(marker)}, JSON.stringify(args) + '\\n')
+const probe = args[0] === 'schema' || args[0] === '--help-json'
+process.stdout.write(fs.readFileSync(__dirname + (probe ? '/schema' : '/result')))
+`)
+  return {
+    call: (method, input, flags) => call(method, input, flags, { TAPTAP_CLI_CONFIG_DIR: dir, TOY_HOME: dir }),
+    reply: (data) => fs.writeFileSync(path.join(tools, 'result'), JSON.stringify(data)),
+    calls: () => fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8').trim().split('\n').map(JSON.parse) : [],
+  }
+}
+
+test('TapTap binds confirmation to the draft target and requires separate review approval', (t) => {
+  const { version, methods } = snapshot('taptap')
+  const { call, reply, calls } = mappedTool(t, 'taptap-cli', {
+    ok: true,
+    meta: { catalog: { source_version: version } },
+    data: methods.map((m) => ({
+      name: m.path.join(' '),
+      description: m.description,
+      inputSchema: m.input,
+      outputSchema: m.output,
+      _meta: { risk: m.risk, danger: m.risk !== 'read' },
+    })),
+  })
+  const scope = { developer_id: 1, app_id: 2 }
+  const review = 'taptap.app.submit-review'
+  const submit = call(review, scope, ['--dry-run'])
+  assert.equal(submit.maySubmit, true)
+  const denied = call(review, scope, ['--execute', '--confirm-write', submit.planSha256])
+  assert.equal(denied.code, 'CONFIRM_SUBMIT_REQUIRED')
+  assert.equal(denied.receipt.state, 'rejected')
+
+  const name = 'taptap.app.create-draft'
+  const input = { ...scope, idempotency_key: 'private-fixture' }
+  const plan = call(name, input, ['--dry-run'])
+  assert.equal(plan.receipt.state, 'planned')
+  const flags = ['--execute', '--confirm-write', plan.planSha256]
+  assert.equal(call(name, input, ['--execute']).code, 'CONFIRM_WRITE_REQUIRED')
+  const changed = call(name, { ...input, app_id: 3 }, flags)
+  assert.equal(changed.code, 'CONFIRM_WRITE_REQUIRED')
+  assert.equal(changed.receipt.state, 'rejected')
+  assert.deepEqual(calls(), [])
+
+  const result = { version_id: '81', based_on_version_id: '80', status: 'draft', secret: 'sensitive-test' }
+  reply({ ok: true, data: { status: 'completed', result } })
+  const created = call(name, input, flags)
+  assert.equal(created.receipt.state, 'dispatched')
+  assert.deepEqual(created.data, { version_id: '81', status: 'draft' })
+  const probe = ['schema', '--json']
+  const write = [
+    'app', 'create-draft', '--dev-id', '1', '--app-id', '2', '--idempotency-key', 'private-fixture', '--json',
+  ]
+  const expected = [probe, write]
+  assert.deepEqual(calls(), expected)
+
+  for (const data of [
+    { status: 'accepted', result },
+    { status: 'completed', result: { ...result, version_id: {} } },
+    { status: 'completed', result: { ...result, app_id: '9' } },
+    { status: 'completed', result: { version_id: '81', status: 'draft' } },
+  ]) {
+    reply({ ok: true, data })
+    const pending = call(name, input, flags)
+    assert.equal(pending.code, 'OUTCOME_UNKNOWN')
+    assert.equal(pending.receipt.state, 'unknown')
+    assert.equal(pending.receipt.automaticRetry, false)
+    expected.push(probe, write)
+    assert.deepEqual(calls(), expected)
+  }
+})
+
+test('Toy only adds --yes for the confirmed storage and never retries a mismatched receipt', (t) => {
+  const { version, methods } = snapshot('bilibili')
+  const m = methods.find((item) => item.path.join(' ') === 'shared-storage delete')
+  const { call, calls, reply } = mappedTool(t, 'toy', {
+    version,
+    commands: [{
+      path: m.path, short: m.description, long: m.details, writes: true, annotations: { risk: 'destructive' },
+      args: { names: ['storage-id'], min: 1, max: 1 },
+      flags: [{ name: 'yes', type: 'bool', default: 'false', usage: m.input.properties.yes.description }],
+    }],
+  })
+  const name = 'toy.shared-storage.delete'
+  const input = { 'storage-id': 's_1' }
+  const plan = call(name, input, ['--dry-run'])
+  assert.equal(plan.receipt.state, 'planned')
+  const flags = ['--execute', '--confirm-write', plan.planSha256]
+  assert.equal(call(name, { 'storage-id': 's_2' }, flags).code, 'CONFIRM_WRITE_REQUIRED')
+  assert.deepEqual(calls(), [])
+  const probe = ['--help-json']
+  const write = ['shared-storage', 'delete', 's_1', '--yes', '--json']
+  reply({ storage_id: 's_1', deleted: true, secret: 'sensitive-test' })
+  const deleted = call(name, input, flags)
+  assert.equal(deleted.receipt.state, 'dispatched')
+  assert.deepEqual(deleted.data, { storage_id: 's_1' })
+  assert.deepEqual(calls(), [probe, write])
+
+  reply({ storage_id: 's_2', deleted: true })
+  const other = call(name, input, flags)
+  assert.equal(other.code, 'OUTCOME_UNKNOWN')
+  assert.equal(other.receipt.state, 'unknown')
+  assert.equal(other.receipt.automaticRetry, false)
+  assert.deepEqual(calls(), [probe, write, probe, write])
+})
 
 test('the CLI refuses hidden or misplaced submit approval before probing any binary', (t) => {
   const { call, game, script, marker } = offline(t)

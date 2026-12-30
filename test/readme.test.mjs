@@ -67,10 +67,12 @@ test('release notes, CLI discovery and the installed contract list share the sam
   const { catalog } = await import('../lib/api.mjs')
   const { total, summary } = await catalog()
   const added = await catalog('', { added: '0.37' })
+  const mapped = await catalog('', { added: '0.38' })
   for (const guide of [zh, en]) {
-    for (const n of [total, ...Object.values(summary.stages), summary.statuses.READ_ALLOWED, added.total])
+    for (const n of [total, ...Object.values(summary.stages), summary.statuses.READ_ALLOWED, added.total, mapped.total,
+      summary.statuses.WRITE_DISABLED, summary.statuses.EXECUTE_REQUIRED])
       assert.ok(guide.includes(String(n)))
-    for (const cmd of ['--added 0.37', '--status READ_ALLOWED', '--stage schema'])
+    for (const cmd of ['--writes', '--added 0.38', '--blocker artifact', '--added 0.37', '--status READ_ALLOWED', '--stage schema'])
       assert.ok(guide.includes('lightfold schema ' + cmd + ' --json'))
   }
   const plans = (guide) => guide.split('\n').filter((line) => /^lightfold api .* --dry-run --json$/.test(line))

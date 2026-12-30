@@ -1,3 +1,11 @@
+# 0.37.0 → 0.38.0
+
+原有 312 项调用保留原来的授权和执行方式。改用 `schema --writes` 获取写入全集，`--plannable` 仍只覆盖原有的 21 项发行与构建动作。原先禁用的 424 项中有 161 项可通过 CLI 显式执行。不要把 `callable` 作为自动执行的许可。请核对 [新增写入的确认和回执](catalog.md#新增写入)。
+
+## English upgrade notes
+
+All 312 existing methods retain their execution rules. `schema --writes` covers all write candidates. `--plannable` still selects 21 release and build operations. Check [mapped write approvals and receipts](catalog.md#mapped-writes) before enabling any of the 161 newly callable methods. Do not use `callable` as authorization.
+
 # 0.36.2 → 0.37.0
 
 - `lightfold init --example` 在 `lightfold-example/` 创建示例。新工程配置使用 `lightfold.json`，状态使用 `.lightfold/`。旧工程可原地打开，沿用旧文件 `h5port.json` 和已有的 `.h5port/` 账本。不会自动重命名、复制密钥或合并账本。同一目录发现两份配置或两份状态时先核对备份和绑定，再保留一套。
@@ -5,7 +13,7 @@
 - 推荐环境变量前缀 `LIGHTFOLD_`。旧 `H5PORT_` 仅作回退。请成组切换同一平台的 ID、令牌和有效期，避免混用。已有工具缓存仍可读取。微信和抖音的 20 项服务端调用因授权字段改名需要刷新 `contractSha256`。
 - 旧的 286 个调用名保留。用 `lightfold schema --added 0.37 --json` 获取本次新增的 26 项读取。查看[目录分层与核验范围](catalog.md#目录分层与新增读取)。
 
-## English upgrade notes
+## 0.37 upgrade notes
 
 New projects use `lightfold.json` and `.lightfold/`. Earlier projects keep their ledger. Resolve duplicate manifests or state directories before continuing. The runtime exposes `window.Lightfold` and `lightfold:start` / `lightfold:finish`. Direct legacy references enable compatibility aliases. Review any dynamically constructed references. Registered event IDs and persistent identity keys are unchanged.
 

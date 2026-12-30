@@ -20,9 +20,9 @@ npx -y lightfold-cli@0.44.0 "./game.zip"
 npx -y lightfold-cli@0.44.0 --example
 ~~~
 
-示例会在 `lightfold-example/delivery/` 下生成 TapTap、微信小游戏、抖音小游戏、B 站 Toy 的四份 ZIP 和 `report.json`。只做本地构建，不运行游戏代码、不上传。已有输出目录会保留，重跑可加 `--out ./second-build`。
+示例会在 `lightfold-example/delivery/<构建批次>/` 下生成 TapTap、微信小游戏、抖音小游戏、B 站 Toy 的四份 ZIP 和 `report.json`。只做本地构建，不运行游戏代码、不上传。已有输出目录会保留，重跑可加 `--out ./second-build`。
 
-- **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。只需网页渠道时加 `--to taptap,bilibili`。
+- **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。重跑网页渠道时加 `--to taptap,bilibili --out ./web-only`，每次选一个新目录。
 - **给 Agent**　加 `--json`，按 `root` 解析 `manifest` 和 `items[].package`。复查时使用实际返回的目录。只有信任游戏代码时才加 `--verify` 做本地首屏验证。
 - **英文输出**　加 `--en` 获取英文目录摘要、调用状态和常见接入诊断。部分官方字段注释与平台返回值保持原文。
 

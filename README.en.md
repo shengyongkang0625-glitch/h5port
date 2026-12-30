@@ -20,9 +20,9 @@ No game handy? Run the bundled example in an empty directory.
 npx -y lightfold-cli@0.44.0 --example --en
 ~~~
 
-Expect `Built 4/4`. Look under `lightfold-example/delivery/` for four ZIPs and `report.json` covering TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy. The build runs locally without executing the game or uploading it. Existing projects are preserved. For a second build, add `--out ./second-build`.
+Expect `Built 4/4`. Look under `lightfold-example/delivery/<build-id>/` for four ZIPs and `report.json` covering TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy. The build runs locally without executing the game or uploading it. Existing projects are preserved. For a second build, add `--out ./second-build`.
 
-- **Partial builds** exit with code 2. Keep the successful packages. DOM-heavy games may need a separate Canvas export for mini games. For web targets alone, add `--to taptap,bilibili`.
+- **Partial builds** exit with code 2. Keep the successful packages. DOM-heavy games may need a separate Canvas export for mini games. To rebuild just the web targets, add `--to taptap,bilibili --out ./web-only`. Choose a new output folder on each retry.
 - **Agents** can add `--json`. Resolve `manifest` and `items[].package` relative to the returned `root`. Use that actual directory for later checks. Only use `--verify` for trusted games since it executes game code locally.
 - **Language** defaults to Chinese for most diagnostics. Add `--en` for English method summaries, permission states and common onboarding messages. Native field notes and provider responses may retain their original language.
 

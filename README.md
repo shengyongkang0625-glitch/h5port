@@ -8,7 +8,9 @@
 
 **0.43.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-[查看固定版本的安装命令](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7d4ee1745b03fb6ed0fa64f183f596080d8fdd06.tar.gz
+~~~
 
 安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
 

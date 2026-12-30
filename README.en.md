@@ -8,7 +8,9 @@ Available for local evaluation. [Check licensing](NOTICE.md) before shipping the
 
 **0.43.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-[Install the pinned snapshot](https://github.com/shengyongkang0625-glitch/lightfold/blob/main/README.en.md#lightfold)
+~~~sh
+npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/7d4ee1745b03fb6ed0fa64f183f596080d8fdd06.tar.gz
+~~~
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 

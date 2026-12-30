@@ -7,10 +7,14 @@ Turn one HTML5 game into local packages for multiple platforms. Developers and a
 **Try the GitHub build now** · npm publication is pending. Run this in an empty directory with Node.js 22.13+ and npm. Replace `--example` with `"./game.zip"` to build your game.
 
 ~~~sh
-npx -y --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006.tar.gz --example --en
+npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 --example --en
 ~~~
 
-Until the package is available, keep the same GitHub command prefix for later steps in place of `npx -y lightfold-cli@0.44.0` or `lightfold`.
+To check the example while the npm version is pending, reuse the GitHub prefix below in place of `npx -y lightfold-cli@0.44.0` or `lightfold`.
+
+~~~sh
+npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 check --root lightfold-example --en --json
+~~~
 
 **0.44.0 requires Node.js 22.13+ and npm.** The first run downloads [lightfold-cli](https://www.npmjs.com/package/lightfold-cli). Try it locally without a platform account. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
 

@@ -4,18 +4,6 @@
 
 从同一个 HTML5 游戏生成多个渠道包。开发者和 Agent 可以用一套 CLI 查找官方接口、校验参数并读取结构化回执。
 
-**先用 GitHub 版**　npm 发布还在等待确认。请用 Node.js 22.13+ 和 npm 在空目录运行。把 `--example` 换成 `"./game.zip"` 就能接入自己的游戏。
-
-~~~sh
-npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 --example
-~~~
-
-示例出包后可直接复查。npm 包上架前，后续命令请用下方的 GitHub 前缀替换 `npx -y lightfold-cli@0.44.0` 或 `lightfold`。
-
-~~~sh
-npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 check --root lightfold-example --json
-~~~
-
 **0.44.0 需要 Node.js 22.13+ 和 npm。** 首次运行会下载 [lightfold-cli](https://www.npmjs.com/package/lightfold-cli)。本机试用无需账号。随商业游戏分发运行时、SDK 或模板前，请先[确认许可范围](NOTICE.md)。
 
 ## 一行接入
@@ -34,6 +22,13 @@ npx -y lightfold-cli@0.44.0 --example
 
 示例会在 `lightfold-example/delivery/<构建批次>/` 下生成 TapTap、微信小游戏、抖音小游戏、B 站 Toy 的四份 ZIP 和 `report.json`。只做本地构建，不运行游戏代码、不上传。已有输出目录会保留，重跑可加 `--out ./second-build`。
 
+在同一目录运行下面的命令，重新构建示例并查看每个渠道的哈希和警告。四端通过时，`counts.checked` 为 `4`。接入自己的游戏后，请使用终端打印的工程路径。
+
+~~~sh
+npx -y lightfold-cli@0.44.0 check --root lightfold-example --json
+~~~
+
+- **出包后**　查看 `report.json` 的 `items[].warnings`。将 DOM 转绘到 Canvas 的游戏，即使四端都出包，也要检查文字布局、滚动和触控。
 - **部分成功**　退出码 2 时保留已生成的包。依赖完整 DOM 的游戏可能需要为小游戏另外导出 Canvas 入口。重跑网页渠道时加 `--to taptap,bilibili --out ./web-only`，每次选一个新目录。
 - **给 Agent**　加 `--json`，按 `root` 解析 `manifest` 和 `items[].package`。复查时使用实际返回的目录。只有信任游戏代码时才加 `--verify` 做本地首屏验证。
 - **英文输出**　加 `--en` 获取英文目录摘要、调用状态和常见接入诊断。部分官方字段注释与平台返回值保持原文。

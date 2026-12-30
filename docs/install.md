@@ -1,7 +1,5 @@
 # 安装和排错
 
-> npm 发布待确认，请先用 [GitHub 版](../README.md)。 · Pending npm publication. Use the [GitHub build](../README.en.md).
-
 首次接入在新目录运行 `npx -y lightfold-cli@0.44.0 --example`，或将 `--example` 换成游戏路径。需要 Node.js 22.13+ 和可访问 npm 的网络。抖音报表工具需要 Node.js 24。官方工具单独安装。npm 包名是 `lightfold-cli`，命令名是 `lightfold`。同名的 `lightfold` 包属于另一个项目。
 
 全局安装用 `npm install -g lightfold-cli@0.44.0`。Node.js 项目用 `npm install lightfold-cli@0.44.0`。在 PowerShell 中可使用 `'{"id":"101","path":"./dist"}' | npx -y lightfold-cli@0.44.0 api bilibili.toy.update --input - --dry-run --json` 以标准输入传 JSON。
@@ -65,3 +63,19 @@ npm install --ignore-scripts ../lightfold-src
 Save the [dynamic API example](../README.en.md) as `plan.mjs` and run `node plan.mjs`. Expect `planned false true`. Keep the checkout if your installation links to it.
 
 Rerun the latest pinned install command to upgrade. Verify `lightfold --version` against the pinned version. If the command is missing, check `npm prefix -g` and PATH. On macOS and Linux, add the prefix's bin directory to PATH. Uninstall with `npm uninstall -g lightfold-cli`.
+
+## 读取输出 / Reading CLI output
+
+Node.js 22 可能输出 SQLite 实验性警告，npm 也可能提示升级。自动化调用请用 `--json`，只解析标准输出，单独保留标准错误并检查退出码。
+
+Node.js 22 may print an experimental SQLite warning. npm may also print update notices. For automation, pass `--json`, parse stdout only, keep stderr separate and check the exit code.
+
+## 复用本地缓存 / Using the npm cache
+
+首次成功后，在同一台机器和相同的 npm 缓存下，给 `npx` 加 `--offline` 可避免再次请求注册表。缓存不完整时请先联网下载。
+
+After the first successful run, use `npx --offline` with the same npm cache to skip registry requests. If npm reports `ENOTCACHED`, repeat the original command online.
+
+~~~sh
+npx -y --offline lightfold-cli@0.44.0 --version
+~~~

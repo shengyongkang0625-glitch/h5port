@@ -4,18 +4,6 @@
 
 Turn one HTML5 game into local packages for multiple platforms. Developers and agents can use the same CLI to discover official methods, validate inputs and check receipts.
 
-**Try the GitHub build now** · npm publication is pending. Run this in an empty directory with Node.js 22.13+ and npm. Replace `--example` with `"./game.zip"` to build your game.
-
-~~~sh
-npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 --example --en
-~~~
-
-To check the example while the npm version is pending, reuse the GitHub prefix below in place of `npx -y lightfold-cli@0.44.0` or `lightfold`.
-
-~~~sh
-npx -y --allow-remote=root https://codeload.github.com/shengyongkang0625-glitch/lightfold/tar.gz/c881f8a91d1b7fbdd6d32a38c641aebfb2ce6006 check --root lightfold-example --en --json
-~~~
-
 **0.44.0 requires Node.js 22.13+ and npm.** The first run downloads [lightfold-cli](https://www.npmjs.com/package/lightfold-cli). Try it locally without a platform account. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
 
 ## Build your game in one command
@@ -34,6 +22,13 @@ npx -y lightfold-cli@0.44.0 --example --en
 
 Expect `Built 4/4`. Look under `lightfold-example/delivery/<build-id>/` for four ZIPs and `report.json` covering TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy. The build runs locally without executing the game or uploading it. Existing projects are preserved. For a second build, add `--out ./second-build`.
 
+From the same directory, rebuild the example and inspect each target’s hash and warnings. Expect `counts.checked` to be `4`. For your own game, use the project path printed after the build.
+
+~~~sh
+npx -y lightfold-cli@0.44.0 check --root lightfold-example --en --json
+~~~
+
+- **After a build** open `report.json` and read `items[].warnings`. If a mini game redraws DOM elements on Canvas, test text layout, scrolling and touch controls on a device even when all four packages build.
 - **Partial builds** exit with code 2. Keep the successful packages. DOM-heavy games may need a separate Canvas export for mini games. To rebuild just the web targets, add `--to taptap,bilibili --out ./web-only`. Choose a new output folder on each retry.
 - **Agents** can add `--json`. Resolve `manifest` and `items[].package` relative to the returned `root`. Use that actual directory for later checks. Only use `--verify` for trusted games since it executes game code locally.
 - **Language** defaults to Chinese for most diagnostics. Add `--en` for English method summaries, permission states and common onboarding messages. Native field notes and provider responses may retain their original language.

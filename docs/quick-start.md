@@ -1,7 +1,5 @@
 # 首次接入
 
-> npm 发布待确认，请先用 [GitHub 版](../README.md)。 · Pending npm publication. Use the [GitHub build](../README.en.md).
-
 用 `npx -y lightfold-cli@0.44.0 --example` 试跑本地四端构建。接入自己的游戏时替换为 `"./我的游戏.zip"`，复查用 `npx -y lightfold-cli@0.44.0 check --root "./我的游戏-port" --json`，以实际输出的 root 为准。
 
 [安装](install.md)后，以下命令可在空目录运行，无需账号、游戏包或官方 CLI。

@@ -1,3 +1,9 @@
+# 0.36.1 → 0.36.2
+
+- 刷新缓存的 TapTap Schema 和契约摘要。随包目录升级到 1.0.133，兼容已核验的 1.0.128。命令名不变，两版均支持 83 项读取和 6 项显式发行调用。旧版实际调用返回 `installedVersion`。详见[字段变化](catalog.md#taptap)。
+- 创建小游戏开发版时，`package_version` 的三段数字均须在 0–999 内且无多余前导零。执行后若返回 `OUTCOME_UNKNOWN`，先回查官方结果，不自动重试。
+- 微信离线编译在 PATH 和本地缓存中执行相同的 SDK 校验。已安装 2.1.31 的开发者可运行 `lightfold schema wechat.ci --installed --json` 核对。
+
 # 0.36.0 → 0.36.1
 
 - TapTap 新增[已核验目录 1.0.133 的只读兼容](catalog.md#taptap)。请用 `schema taptap --installed --callable --json` 确认实际可用的方法。

@@ -4,11 +4,9 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.36.1 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+**0.36.2 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/944aba80e431634d12adc13ca80db20d6c82390e.tar.gz
-~~~
+从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
 
 安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期版本为 `0.36.1`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+预期版本为 `0.36.2`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
 
 **已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
 
@@ -38,7 +36,7 @@ npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 
 ## 发现和调用官方接口
 
-[目录](docs/catalog.md)包含 20 个来源的 866 项定义。286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。`lightfold schema --plannable --json` 单列其中 [21 项发行与构建调用](docs/write-dispatch.md)。实际调用前，在游戏工程外安装对应官方工具，并核对账号与权限。
+[目录](docs/catalog.md)包含 20 个来源的 876 项定义。286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。`lightfold schema --plannable --json` 单列其中 [21 项发行与构建调用](docs/write-dispatch.md)。实际调用前，在游戏工程外安装对应官方工具，并核对账号与权限。
 
 确认目标和文件后才将 `--dry-run` 改为 `--execute`。若计划显示 `maySubmit:true`，须另获该次提审授权，再加 `--confirm-submit`。工具返回成功不代表已过审或上线。0.36 的写入仅经禁网替身验证。
 
@@ -54,7 +52,19 @@ lightfold schema douyin --callable --json
 
 读取和预检省略 `--dry-run` 即执行。只查可调用的读取接口用 `schema --callable --risk read`。Toy 示例仅预演广场查询。TapTap 示例使用占位 ID。实际查询时替换为自己的 ID，或移除两个 ID 并加 `--root ./game-port` 使用已绑定工程。刚生成的工程没有绑定时会得到 `INVALID_TARGET`。抖音小站是 `douyin.bridge`，抖音小游戏仍走 `toutiao`。详见[接口目录与调用约定](docs/catalog.md)。
 
-TapTap 离线预演中的 `version: "1.0.128"` 是随包契约版本。使用已核验的新目录时，实际读取还会返回 `installedVersion: "1.0.133"`。已安装 TapTap CLI 时，运行 `lightfold schema taptap --installed --callable --json` 查看本机支持范围。已核验的 1.0.133 目录仅兼容 77 项读取。[查看版本边界](docs/catalog.md#taptap)。
+### TapTap 版本兼容
+
+已核验的 **1.0.133 和 1.0.128** 目录都支持 83 项读取和 6 项显式发行调用。第一条命令需要本机 TapTap CLI。后两条用占位 ID 离线预演查询包体和创建 H5 开发版，不会调用平台。
+
+~~~sh
+lightfold schema taptap --installed --callable --json
+lightfold api taptap.app.list-packages --input '{"developer_id":"123","app_id":"456"}' --dry-run --json
+lightfold api taptap.package-management.create-h5-package-version --input '{"developer_id":"123","app_id":"456","h5_package_id":"789","screen_orientation":0}' --dry-run --json
+~~~
+
+预演和回执统一使用契约 `version: "1.0.133"`。实际使用旧目录时另有 `installedVersion: "1.0.128"`。本次补齐的 6 项读取已用授权账号实测，6 项发行调用仅做禁网验证。见[字段差异及版本检查](docs/catalog.md#taptap)。
+
+微信 `miniprogram-ci` 2.1.31 可从 PATH 或本机缓存用于离线编译，两种安装方式都要通过 SDK 文件校验。
 
 ### 第三方工具如何接入
 

@@ -134,3 +134,31 @@ test('TapTap 执行清单逐项选择，排除密钥、个人资料、敏感链�
   ])
     assert.ok(!reads.includes(name), name)
 })
+
+test('TapTap 1.0.133 and the reviewed embedded catalog expose 83 reads and six identical gated writes', async () => {
+  const { snapshot, entries } = await import('../lib/dynamic/catalog.mjs')
+  const { readFileSync } = await import('node:fs')
+  const { gunzipSync } = await import('node:zlib')
+  const old = JSON.parse(gunzipSync(readFileSync(new URL('fixtures/taptap-1.0.128.json.gz', import.meta.url))))
+  const base = snapshot('taptap')
+  assert.equal(base.version, '1.0.133')
+  const available = (data) => entries('taptap', data, base).filter((m) => m.callable)
+  const current = available(base)
+  assert.equal(current.filter((m) => m.risk === 'read').length, 83)
+  assert.equal(current.filter((m) => m.cliDispatch && m.requiresExecute).length, 6)
+  const digests = (list) => Object.fromEntries(list.map((m) => [m.name, m.contractSha256]))
+  assert.deepEqual(digests(available(old)), digests(current))
+  for (const [key, field] of [
+    ['activity.detail', 'registration_questions'],
+    ['activity.status', 'record_version'],
+    ['qualification.get-mini-app-filing-progress', 'icp_submitted'],
+  ]) {
+    const m = current.find((item) => item.name === 'taptap.' + key)
+    assert.ok(m.output.properties.result.properties[field])
+    assert.ok(!m.output.properties.result.required?.includes(field))
+  }
+  for (const data of [old, structuredClone(base)]) {
+    data.methods[0].description += ' drift'
+    assert.equal(available(data).length, 0)
+  }
+})

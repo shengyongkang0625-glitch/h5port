@@ -1,0 +1,22 @@
+{
+  "1.0.128": {
+    "base": "b0996e46a0a9443447d7b3257b792bdcc935e07b89df470e6c5752252dd8e78e",
+    "catalog": "3d36fe2353233b9a572eacf1a931b4c697e33df9433bb39c06301e24854d372d",
+    "optionalOutputChanges": [
+      "activity detail",
+      "activity status",
+      "app list-packages",
+      "package-management get-available-package-types",
+      "package-management get-h5-package-upload-status",
+      "qualification get-mini-app-filing-progress"
+    ],
+    "identicalWrites": [
+      "cli upload-h5-package",
+      "cli upload-mini-app-package",
+      "cli submit-review",
+      "package-management create-h5-package-version",
+      "package-management get-mini-app-artifact-preview-url",
+      "package-management submit-mini-app-package"
+    ]
+  }
+}

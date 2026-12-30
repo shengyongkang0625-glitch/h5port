@@ -48,12 +48,12 @@ test('Official catalogs are discoverable offline and retain the 15 existing alia
   assert.equal(root.queries.length, 15)
   assert.deepEqual(
     root.providers.map((p) => p.total),
-    [329, 29, 28, 45, 3, 60, 34, 39, 25, 9, 7, 154, 41, 1, 7, 2, 7, 36, 8, 2],
+    [339, 29, 28, 45, 3, 60, 34, 39, 25, 9, 7, 154, 41, 1, 7, 2, 7, 36, 8, 2],
   )
   assert.ok(root.providers.every((p) => /^[0-9a-f]{64}$/.test(p.catalogSha256)))
   assert.ok(run(['schema', 'bilibili.toy.create']).reason)
   const all = await catalog()
-  assert.equal(new Set(all.items.map((m) => m.name)).size, 866)
+  assert.equal(new Set(all.items.map((m) => m.name)).size, 876)
   const reads = await catalog('', { callable: true })
   assert.equal(reads.total, 286)
   assert.deepEqual(
@@ -310,7 +310,7 @@ test('Reviewed TapTap catalog updates reuse only unchanged reads and keep the or
   })
   data[2].description += ' updated'
   data.push({ ...data[0], name: 'fixture new-read' })
-  const version = '1.0.133'
+  const version = '1.0.128'
   const raw = { ok: true, meta: { catalog: { source_version: version } }, data }
   const upstream = path.join(dir, 'schema.json')
   const save = () => fs.writeFileSync(upstream, JSON.stringify(raw))
@@ -327,7 +327,7 @@ test('Reviewed TapTap catalog updates reuse only unchanged reads and keep the or
   const read = () => call('api', list, '--input', '{"developer_id":"123","app_id":"456"}')
   assert.equal(read().code, 'VERSION_MISMATCH')
   const pin = { base: hash(JSON.stringify(base)), catalog: hash(JSON.stringify(fromTap(raw))) }
-  const trust = path.join(bundle, 'lib/dynamic/tap-read-catalogs.json')
+  const trust = path.join(bundle, 'lib/dynamic/tap-catalogs.json')
   fs.writeFileSync(trust, JSON.stringify({ [version]: pin }))
   const installed = status(list)
   assert.equal(installed.status, 'READ_ALLOWED')
@@ -339,6 +339,11 @@ test('Reviewed TapTap catalog updates reuse only unchanged reads and keep the or
   assert.equal(response.receipt.contractSha256, installed.contractSha256)
   assert.match(fs.readFileSync(marker, 'utf8'), /^package-management list-h5-packages /)
   fs.unlinkSync(marker)
+  tool('taptap-cli', `
+    if (args[0] === 'schema') process.stdout.write(fs.readFileSync(${JSON.stringify(upstream)}))
+    else if (args.includes('--help')) console.log('Risk: write')
+    else console.log('{"ok":true,"meta":{"catalog":{"source_version":"9.9.9"}},"data":{"status":"completed","result":{"items":[]}}}')`)
+  assert.equal(read().code, 'SCHEMA_CHANGED')
   assert.equal(status(changed).status, 'SCHEMA_CHANGED')
   assert.equal(status('taptap.fixture.new-read').callable, false)
   assert.equal(status(preview).callable, false)
@@ -350,4 +355,32 @@ test('Reviewed TapTap catalog updates reuse only unchanged reads and keep the or
   save()
   assert.equal(read().code, 'VERSION_MISMATCH')
   assert.equal(fs.existsSync(marker), false)
+})
+
+test('explicit TapTap profiles reach only TapTap and are checked before the actual request', async (t) => {
+  const { tool, tools } = fixture(t)
+  const { resolveTool } = await import('../lib/dynamic/tool.mjs')
+  const { live } = await import('../lib/dynamic/catalog.mjs')
+  const original = { PATH: process.env.PATH, TAPTAP_CLI_PROFILE: process.env.TAPTAP_CLI_PROFILE }
+  t.after(() => {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
+  tool('toy', 'process.exit(1)')
+  tool('taptap-cli', `
+    if (process.env.TAPTAP_CLI_PROFILE !== 'test-profile' || !args.includes('--profile=test-profile'))
+      process.exit(1)
+    console.log(JSON.stringify({
+      ok: true, meta: { catalog: { source_version: '1.0.133', digest: 'native' } },
+      data: [{ name: 'app list-packages', inputSchema: { type: 'object', properties: {} }, outputSchema: {} }],
+    }))
+  `)
+  process.env.PATH = tools
+  process.env.TAPTAP_CLI_PROFILE = 'test-profile'
+  assert.equal(resolveTool('toy').env.TAPTAP_CLI_PROFILE, undefined)
+  const current = await live('taptap')
+  assert.equal(current.nativeDigest, 'native')
+  assert.doesNotMatch(JSON.stringify(current), /test-profile|nativeDigest/)
 })

@@ -31,7 +31,7 @@ CLI 返回非零时先检查 `ok:false` 和 `code`。早期参数错误可能没
 | 目录前缀与基线 | 方法和边界 |
 | --- | --- |
 | `taptap.cli` · 2026.12.25 | `upload-h5-package` 上传并创建 H5 开发版。上传目录要显式传 `screen_orientation`。传给 `upload-mini-app-package` 的小游戏包只会解析。两者的文件和 `submit-review` 的 `data_file` 均相对受信工作目录，禁止路径越界。提审指向当前草稿，先核对快照、预检、包体绑定、协议和档期。资料可能约定过审即上线。 |
-| `taptap.package-management` · 1.0.128 | `create-h5-package-version` 使用已解析 H5 包体，避免与已有创建动作重复。`get-mini-app-artifact-preview-url` 生成小游戏自测 URI，关闭函数采集。`submit-mini-app-package` 只创建不分包的开发版。长整型 ID 可用十进制字符串。 |
+| `taptap.package-management` · 1.0.133 / 1.0.128 | `create-h5-package-version` 使用已解析 H5 包体，避免与已有创建动作重复。`get-mini-app-artifact-preview-url` 生成小游戏自测 URI，关闭函数采集。`submit-mini-app-package` 只创建不分包的开发版。`package_version` 是三段 0–999 的十进制整数，各段无多余前导零。长整型 ID 可用十进制字符串。 |
 | `wechat.ci` · 2.1.31 | `preview` 生成二维码，`upload` 上传指定版本。微信 SDK 和上传私钥路径由宿主注入，禁止放在 `input`。 |
 | `wechat.helper.onboarding.api` · 0.1.57 | `submit_version_by_agent` 提审所选版本。传绝对 `workspace`、已选 `version_key`、已保存的 `version_update_desc`。须核对工作区的 AppID 和版本，关闭工具自动更新，按官方要求处理承诺函。`skipped` 表示未发起。 |
 | `toutiao.ide` · 0.0.1 | 抖音小游戏 `upload` 用项目绝对路径、版本、通道上传测试版。`create-preview-qrcode` 用项目路径，`preview` 用窗口 ID。没有核实可调的小游戏提审命令，按[官方说明](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/game-engine/rd-to-SCgame/unity-game-access/packaging-release/sc_publish)在版本管理中提交。 |
@@ -48,7 +48,7 @@ lightfold api wechat.ci.preview --input '{"appid":"wx0123456789abcdef","projectP
 
 `qrcodeFormat` 支持 `image`（默认）与 `base64`（Data URI），不支持 `terminal`。为 `qrcodeOutputDest` 选择工程外的新路径，CLI 验证 PNG 或 JPEG 文件格式后独占创建，不在 JSON 中打印预览码。使用 Node 宿主直接调用 SDK 时由宿主管理文件。CLI 的 `pluginInfo` 只保留可识别的 `pluginProviderAppid`、`version`、`size`，不转发进度日志。
 
-TapTap 快捷命令和生成接口返回的字段不同。按实际字段读取 `h5VersionId`、`h5PackageId`、`taskId`、`miniAppArtifactId` 或 `version_id`、`artifact_id` 等。不要互换产物、包体和开发版本编号。上传成功后仍须核验绑定。遇到 `boundMainPackage:false` 先处理包体绑定，不能把当前草稿当作本次新版本提审。
+TapTap 快捷命令和生成接口返回的字段不同。缺少必要标识、产物或版本与请求不符、预览 URI 不可用时，按 `OUTCOME_UNKNOWN` 回查，勿自动重试。按实际字段读取 `h5VersionId`、`h5PackageId`、`taskId`、`miniAppArtifactId` 或 `version_id`、`artifact_id` 等。不要互换产物、包体和开发版本编号。上传成功后仍须核验绑定。遇到 `boundMainPackage:false` 先处理包体绑定，不能把当前草稿当作本次新版本提审。
 
 ## 可选 Node 接口
 
@@ -60,7 +60,7 @@ Use `lightfold schema --plannable --json` to discover 21 operations. Inspect the
 
 After checking the target, artifact, version and schedule, replace `--dry-run` with `--execute` for one authorized action. When `maySubmit` is true, obtain independent review authorization and add `--confirm-submit`. Toy previews by default in JSON mode. Douyin Site mobile uploads can submit directly. Its publish command hands control to the user. Douyin mini game IDE uploads test builds and previews them. Review remains in the console.
 
-WeChat requires an external miniprogram-ci 2.1.31 installation or verified local cache and an absolute `LIGHTFOLD_WECHAT_KEY_PATH` outside the game. No Node host or helper package is required by CLI callers. TapTap’s H5 upload creates a version. Its mini game upload only parses the package. Verify the current binding and release schedule before submitting a draft.
+WeChat requires an external miniprogram-ci 2.1.31 installation or verified local cache and an absolute `LIGHTFOLD_WECHAT_KEY_PATH` outside the game. No Node host or helper package is required by CLI callers. The reviewed TapTap catalogs 1.0.133 and 1.0.128 share six operations. A missing or conflicting receipt requires verification before retrying. TapTap’s H5 upload creates a version. Its mini game upload only parses the package. Verify the current binding and release schedule before submitting a draft.
 
 Read projected output at `data`. Treat `dispatched` as a tool response and `handoff` as awaiting a person. A lost process or `unknown` receipt requires remote reconciliation. Do not retry automatically. Read the expected state at `cli.receipt.success` in the method schema. Check the exit code, `ok`, `executed`, receipt method and state before using the payload. An early validation error may lack a receipt. All write verification used offline substitutes.
 

@@ -1,10 +1,10 @@
-# Lightfold 0.36.1 · 官方接口目录
+# Lightfold 0.36.2 · 官方接口目录
 
 `schema` 查目录、参数和调用限制。`api` 只接受已登记的完整方法名。显式执行涵盖[发行与构建](write-dispatch.md)及[小红书小工具上传与手机预览](#上传与手机预览)。账号操作复用官方工具已有的本机身份。Lightfold 不会自动登录、打开授权网页或更新工具。
 
 | 平台 | 官方目录来源 | 版本 | 收录 | 允许调用 |
 |---|---|---|---:|---:|
-| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.128，取自 CLI 2026.12.25 | 329 | 89 |
+| TapTap | [taptap-cli schema --json](https://developer.taptap.cn/v3/cli/command-reference/) | 目录 1.0.133，取自 CLI 2026.12.25 | 339 | 89 |
 | B 站 Toy | [toy --help-json](https://github.com/bilibili/toy/blob/main/skills/toy/SKILL.md) | v0.9.2 | 29 | 10 |
 | 抖音互动小站 | [douyin-interact-bridge-cli --help-json](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md) | 1.3.1 | 28 | 10 |
 | 微信助手 `wechat.helper` | [minigame-helper](https://gamemp.weixin.qq.com/doc/minigame-helper/guide/skillhub-install.html) 及 [Skill 契约](https://api.skillhub.cn/api/v1/skills/weixin-minigame-helper/file?path=references/onboarding/references/api-reference.md&version=1.0.8) | 0.1.57 | 45 | 4 |
@@ -27,19 +27,32 @@
 
 用 `schema --plannable` 筛选 [21 个可在 CLI 直接调用的发行与构建动作](write-dispatch.md)。这 21 项已计入下列总数。
 
-按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、866 条记录，286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
+按官方命令、SDK 入口或服务端动作计数。不同工具可能覆盖同一功能。共 20 个来源、876 条记录，286 项可调用，其中 254 项读取、9 项预检、23 项需要显式执行。旧快捷查询单独保留。微信助手包括 25 个命令和 20 个公开动作。微信服务端包括 44 条小游戏路径、4 个广告动作及 12 个明确支持小游戏的通用接口。抖音服务端包括 21 个 SDK 方法和 4 个广告接口。未宣称覆盖全部开放平台。抖音 IDE 目录也列出小程序专属命令，标注限制。
 
 工具需安装在受信任的工程外目录。目录本身不授予平台权限。用 `providers[].prefix` 区分同渠道的不同来源。
 
 ## TapTap
 
-先运行 `lightfold schema taptap --installed --callable --json`。CLI 自身的版本和它返回的接口目录版本是两个值。随包目录 1.0.128 提供 83 条读取和 6 条显式发行调用。对于已核验的 1.0.133，Lightfold 只复用定义完全一致的 76 项原生读取和单独检查帮助声明的 `overview`。变更的 6 项读取、未审核的新方法和所有写入均不在此次兼容范围。离线预演不检查已安装的版本。
+先运行 `lightfold schema taptap --installed --callable --json`。TapTap CLI 的版本号与它提供的接口目录版本号各自独立。随包目录 1.0.133 与已核验的 1.0.128 均可使用 83 项读取、6 项[显式发行调用](write-dispatch.md)。新增的 10 个原生方法只提供元数据。
 
-两份规范化目录都必须与 `tap-read-catalogs.json` 中的摘要匹配。兼容调用的 `version` 是随包契约版本，`installedVersion` 是本机实际目录版本。方法的 `contractSha256` 与预演和回执一致。若版本或摘要无法匹配，核对 `providers[].version` 和 `catalogSha256`，不要跳过验证。
+下列方法均以 `taptap.` 开头。两版的入参和授权要求一致。缺失的可选字段应保留为缺失。
+
+| 方法 | 1.0.133 的变化 |
+| --- | --- |
+| `activity.detail` | 新增 8 个可选字段，含 `registration_questions`、`registration_open` 和 `submission_open` |
+| `activity.status` | 可选 `record_version` |
+| `qualification.get-mini-app-filing-progress` | 可选 `icp_submitted` |
+| `app.list-packages`、`package-management.get-available-package-types`、`package-management.get-h5-package-upload-status` | 描述更新，字段结构不变 |
+
+两版都以 1.0.133 生成 `version` 和 `contractSha256`，旧版实际调用另带 `installedVersion`。兼容旧版要求两份规范化目录的摘要均与 `tap-catalogs.json` 匹配。6 个发行方法还需逐一比对定义。3 个快捷命令执行前额外校验帮助，兼容全局参数中有、无 `--profile` 的两种已核验输出。遇到不匹配时检查 `providers[].version` 和 `catalogSha256`。离线预演只验证随包契约。
+
+多账号时，在调用进程的环境中指定 `TAPTAP_CLI_PROFILE`。Lightfold 只向 TapTap CLI 传递这一选择。若官方返回的目录版本或摘要与调用前不同，读取会拒绝结果，已发出的写入会标为结果未知。不要自动重试。
+
+0.36.2 的核验覆盖 1.0.133 的上述 6 项真实查询。可选字段的有无、旧版兼容和发行写入使用离线用例验证。其余 19 个来源中，13 个工具与本机已核验版本的快照一致，6 个文档来源只核对随包定义。不同版本或未安装的工具仍需检查本机目录。
 
 ## 第三方调用
 
-[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 329 项含 325 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 286 条可调用方法，82 条沿用原生输出定义，60 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
+[最小接入示例](./integration.md)只依赖 Node.js 和 Lightfold。TapTap 的 339 项含 335 个生成接口、3 条原生快捷命令及 1 条由原生帮助声明的 `overview`，后者在读取前另核对只读声明。目录共 286 条可调用方法，82 条沿用原生输出定义，60 条返回限定字段或标量，144 条允许扩展字段。各方法的字段覆盖和验证程度有区别。
 
 ## 从目录到调用
 
@@ -230,7 +243,11 @@ TapTap、Toy 和抖音小站的维护者在可信环境使用 `node scripts/snap
 
 ## English
 
-The TapTap CLI version and API catalog version can differ. Check `lightfold schema taptap --installed --callable --json`. The bundled 1.0.128 catalog has 83 reads and six release operations. For the exact reviewed 1.0.133 catalog, 76 unchanged reads and the separately checked `overview` command remain available. The six changed reads, new methods and all writes stay blocked. The response keeps the original contract `version` and `contractSha256`, with the detected catalog in `installedVersion`. Offline plans do not check installed tools.
+TapTap CLI and catalog versions can differ. Run `lightfold schema taptap --installed --callable --json`. Both reviewed catalogs (1.0.133 and 1.0.128) support 83 reads and six explicit release operations. The ten new native methods are discoverable only. Plans use the bundled 1.0.133 contract. Older installations report `installedVersion` separately. Both normalized catalogs must match the reviewed digests for compatibility. Execution also checks native shortcut help, with and without the optional global `--profile` flag.
+
+Set `TAPTAP_CLI_PROFILE` to select a profile for the TapTap CLI only. If the returned catalog version or digest conflicts with the pre-call check, the read fails or the write outcome becomes unknown. Check the platform before retrying.
+
+The six reads in the [table above](#taptap) retain their inputs and authorization requirements. Activity details, activity status and filing progress gain optional fields. The package methods have updated descriptions. Do not infer values for absent fields. All six reads ran against a live 1.0.133 account. Coverage of optional field variants, the older catalog and all writes was offline. Across the other 19 sources we checked 13 installed tools against their snapshots and reviewed six documentation snapshots locally.
 
 Use `schema xhs` for both Xiaohongshu products. Install the pinned tools outside your project as shown [above](#小红书). MiniTool requires Node.js 22.20+ and Git. Public docs and the four offline checks need no login. Omit `--dry-run` to run the checks. Account operations require a native project with Agent management enabled and a valid local file session. Lightfold does not log in or refresh tokens. Mini games expose local CLI help, version and two documentation-only API contracts.
 

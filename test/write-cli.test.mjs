@@ -263,10 +263,11 @@ test('TapTap native shortcuts and OpenAPI responses keep distinct IDs and reject
   assert.deepEqual(decode(h5, { ...native, privateKey: 'sensitive-test' }), native)
   assert.throws(() => decode(h5, { artifactId: 125 }))
   assert.throws(() => decode(mini, native))
-  assert.deepEqual(decode(mini, { taskId: 't-1', miniAppArtifactId: 21 }), {
-    taskId: 't-1',
-    miniAppArtifactId: 21,
-  })
+  const parsed = { taskId: 't-1', miniAppArtifactId: 21, phase: 'ready', parseStatus: 'success' }
+  const receipt = { ...parsed, packageRecordStatus: 'artifact_only' }
+  assert.deepEqual(decode(mini, receipt), parsed)
+  for (const change of [{ phase: 'uploading' }, { parseStatus: 'processing' }, { parseStatus: null }, { packageRecordStatus: 'pending' }])
+    assert.throws(() => decode(mini, { ...receipt, ...change }), { code: 'OUTCOME_UNKNOWN' })
   const qr = await catalog('taptap.package-management.get-mini-app-artifact-preview-url')
   assert.deepEqual(
     decode(qr, { status: 'completed', result: { artifact_id: 125, qrcode_uri: 'taptap://demo' } }),
@@ -275,8 +276,8 @@ test('TapTap native shortcuts and OpenAPI responses keep distinct IDs and reject
   assert.throws(() => decode(qr, { status: 'accepted', result: { artifact_id: 125 } }))
   const review = await catalog('taptap.cli.submit-review')
   assert.deepEqual(
-    decode(review, { status: 'completed', result: { version_id: 125, audit_id: 33, status: 'pending' } }),
-    { version_id: 125, audit_id: 33, status: 'pending' },
+    decode(review, { status: 'completed', result: { version_id: '125', audit_id: '125', status: 'reviewing' } }),
+    { version_id: '125', audit_id: '125', status: 'reviewing' },
   )
 })
 
@@ -373,4 +374,47 @@ else throw Error('unexpected write')
   assert.equal(result.code, 'SCHEMA_CHANGED')
   assert.equal(result.receipt.state, 'rejected')
   assert.equal(fs.readFileSync(marker, 'utf8'), '--help\nupload -h\n')
+})
+
+test('TapTap rejects wrong envelopes, missing handles, mismatched IDs and invalid package versions', async () => {
+  const name = 'taptap.package-management.'
+  const h5 = await catalog(name + 'create-h5-package-version')
+  const mini = await catalog(name + 'submit-mini-app-package')
+  const qr = await catalog(name + 'get-mini-app-artifact-preview-url')
+  const upload = await catalog('taptap.cli.upload-h5-package')
+  const review = await catalog('taptap.cli.submit-review')
+  const input = { artifact_id: 3, package_version: '1.0.1', h5_package_id: 2 }
+  const decode = (m, result) => decodeWrite(m, {
+    status: 0, out: JSON.stringify({ ok: true, data: { status: 'completed', result } }),
+  }, {}, input)
+  const version = { package_id: 2, version_id: '9223372036854775807' }
+  const artifact = { artifact_id: 3, package_id: 2, package_version: '1.0.1' }
+  assert.deepEqual(decode(h5, version), version)
+  assert.deepEqual(decode(mini, artifact), artifact)
+  for (const [m, result] of [
+    [h5, {}], [h5, { ...version, package_id: 4 }], [h5, { ...version, version_id: 0 }],
+    [mini, {}], [mini, { ...artifact, package_version: '1.0.2' }], [mini, { ...artifact, artifact_id: 4 }],
+    [qr, { artifact_id: 4, qrcode_uri: 'taptap://example' }], [qr, { artifact_id: 3, qrcode_uri: 'invalid' }],
+    [qr, { artifact_id: 3, qrcode_uri: 'https://?missing' }],
+    [upload, { h5VersionId: 3, h5PackageId: 2 }], [review, {}], [review, { status: 'reviewing' }],
+    [review, { status: 'draft', version_id: 125 }], [review, { status: 'reviewing', version_id: '0' }],
+  ]) assert.throws(() => decode(m, result), { code: 'OUTCOME_UNKNOWN' })
+  const valid = { developer_id: 1, app_id: 2, task_id: 'test', artifact_id: 3 }
+  for (const package_version of ['01.2.3', '1000.2.3', '1.00.0', '2.3.4.5'])
+    assert.throws(() => prepareWrite(mini.name, { ...valid, package_version }), { code: 'INVALID_ARGUMENT' })
+  assert.equal(prepareWrite(mini.name, { ...valid, package_version: '0.999.10' }).maySubmit, false)
+})
+
+test('TapTap checks the returned catalog against the native lookup, including legacy requests', async () => {
+  const method = await catalog('taptap.package-management.create-h5-package-version')
+  const current = { version: '1.0.128', nativeDigest: 'old' }
+  const result = { package_id: 7, version_id: 8 }
+  const decode = (catalog) => decodeWrite(method, {
+    status: 0,
+    out: JSON.stringify({ ok: true, meta: { catalog }, data: { status: 'completed', result } }),
+  }, {}, { h5_package_id: 7 }, current)
+  const meta = { source_version: current.version, digest: current.nativeDigest }
+  assert.deepEqual(decode(meta), result)
+  for (const drift of [{ ...meta, source_version: method.version }, { ...meta, digest: 'changed' }, null])
+    assert.throws(() => decode(drift), { code: 'OUTCOME_UNKNOWN' })
 })

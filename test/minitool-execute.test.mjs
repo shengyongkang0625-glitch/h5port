@@ -69,7 +69,7 @@ function fixture(t) {
   return { root, upload: { file, expectedSha256: hash(bytes) }, cli }
 }
 
-test('Only the two MiniTool methods allow explicit writes for MiniTool projects', async (t) => {
+test('The two original MiniTool methods retain native project checks', async (t) => {
   fixture(t)
   const { items } = await catalog('', { callable: true })
   const writes = items.filter((m) => !m.cliDispatch && ['write', 'high-risk-write'].includes(m.risk))
@@ -144,7 +144,7 @@ test('MiniTool plans and explicit execution are separate on the CLI and JS API',
         path: '/api/sns/v2/creator/red_app/third/preview_code',
       })
   }
-  assert.equal(cli('redminitool.submit', {}, '--execute').code, 'WRITE_DISABLED')
+  assert.equal(cli('redminitool.submit', {}, '--execute').code, 'INVALID_ARGUMENT')
   assert.equal(cli('redminitool.list', {}, '--execute').code, 'INVALID_ARGUMENT')
 })
 

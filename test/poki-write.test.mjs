@@ -44,7 +44,7 @@ test('Poki 写入只使用固定帮助中的显式目标、位置参数与单次
   for (const m of snapshot().methods) {
     const key = m.path.join('.')
     const binding = spec(key)
-    if (!binding || binding.added === '0.39') continue
+    if (!binding || binding.added) continue
     supported++
     assert.ok(binding.input.required.includes('gameId'))
     const args = Object.fromEntries(binding.input.required.map((k) => [k, sample[k] ?? k + '123']))
@@ -73,10 +73,6 @@ test('Poki 写入只使用固定帮助中的显式目标、位置参数与单次
   for (const key of [
     'auth.login',
     'auth.logout',
-    'versions.download',
-    'media-kit.download',
-    'animated-thumbnails.upload',
-    'inspector.upload',
     'playtest-recordings.archive',
     'init',
     'upload',

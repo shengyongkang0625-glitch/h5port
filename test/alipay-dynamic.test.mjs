@@ -15,14 +15,14 @@ function temporary(t) {
   return dir
 }
 
-test('支付宝仅发现可核实的小游戏命令，下载、推包、调试与体验版写入均不执行', async () => {
+test('支付宝仅发现可核实的小游戏命令，下载、推包、调试均不执行，设置体验版需确认', async () => {
   const list = await catalog('alipay.minidev')
   assert.equal(list.providers[0].version, '2.2.5')
   assert.deepEqual(
     list.items.filter((item) => item.callable).map((item) => item.name),
-    [prefix + 'build', latest],
+    [prefix + 'build', latest, prefix + 'app.set-experience'],
   )
-  for (const name of ['upload', 'setup-build', 'preview', 'remote-debug', 'app.set-experience']) {
+  for (const name of ['upload', 'setup-build', 'preview', 'remote-debug']) {
     await assert.rejects(invoke(prefix + name, { dryRun: true }), { code: 'WRITE_DISABLED' })
     await assert.rejects(invoke(prefix + name), { code: 'WRITE_DISABLED' })
   }

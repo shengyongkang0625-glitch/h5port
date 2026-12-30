@@ -6,10 +6,10 @@ test('stage partitions all source entries and never grants permission to execute
   const all = await catalog()
   assert.equal(all.providers.length, 20)
   assert.equal(all.total, 876)
-  assert.deepEqual(all.summary.stages, { index: 271, schema: 108, callable: 497 })
+  assert.deepEqual(all.summary.stages, { index: 229, schema: 104, callable: 543 })
   assert.deepEqual(all.summary.statuses, {
-    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 9, EXECUTE_REQUIRED: 208,
-    RESTRICTED: 86, WRITE_DISABLED: 239, UNSUPPORTED_METHOD: 54,
+    READ_ALLOWED: 280, PREFLIGHT_ALLOWED: 9, EXECUTE_REQUIRED: 254,
+    RESTRICTED: 86, WRITE_DISABLED: 193, UNSUPPORTED_METHOD: 54,
   })
   const names = new Set()
   for (const stage of ['index', 'schema', 'callable']) {
@@ -30,8 +30,8 @@ test('stage partitions all source entries and never grants permission to execute
   }
   assert.deepEqual(names, new Set(all.items.map((item) => item.name)))
   const explicit = await catalog('', { status: 'EXECUTE_REQUIRED' })
-  assert.equal(explicit.total, 208)
-  assert.equal(explicit.items.filter((m) => m.cliDispatch).length, 206)
+  assert.equal(explicit.total, 254)
+  assert.equal(explicit.items.filter((m) => m.cliDispatch).length, 252)
   assert.equal(explicit.items.filter((m) => m.hostDispatch).length, 21)
   assert.ok(explicit.items.every((m) => m.requiresExecute))
   assert.equal((await catalog('', { stage: 'index', callable: true })).total, 0)
@@ -63,7 +63,7 @@ test('0.37 release filter finds only the reviewed projected reads and preserves 
 test('write modes partition the catalog and every disabled binding has a queryable blocker', async () => {
   const all = await catalog('', { writes: true })
   assert.equal(all.total, 447)
-  assert.deepEqual(all.summary.writeModes, { existing: 23, mapped: 185, blocked: 239 })
+  assert.deepEqual(all.summary.writeModes, { existing: 23, mapped: 231, blocked: 193 })
   const added = await catalog('', { added: '0.38' })
   assert.equal(added.total, 161)
   for (const item of added.items) {
@@ -82,7 +82,7 @@ test('write modes partition the catalog and every disabled binding has a queryab
       seen.add(item.name)
     }
   }
-  assert.equal(seen.size, 239)
+  assert.equal(seen.size, 193)
   assert.equal((await catalog('', { plannable: true })).total, 21)
 })
 
@@ -110,5 +110,30 @@ test('0.39 files and ordered steps are discoverable without promoting related di
   for (const m of disabled.items.filter(i => i.relatedMethods)) {
     assert.ok(!m.callable)
     for (const name of m.relatedMethods) assert.equal((await catalog(name)).status, 'EXECUTE_REQUIRED')
+  }
+})
+
+test('0.40 preserves explicit authorizations, native bindings and private file outputs', async () => {
+  const added = await catalog('', { added: '0.40' })
+  assert.equal(added.total, 46)
+  for (const item of added.items) {
+    const m = await catalog(item.name)
+    assert.equal(m.contractSha256, item.contractSha256)
+    assert.equal(m.status, 'EXECUTE_REQUIRED')
+    assert.ok(m.cliDispatch && m.mappedWrite && m.requiresWriteConfirmation)
+    assert.equal(m.automaticRetry, false)
+    if (m.fileOutput) {
+      assert.ok(m.input.required.includes(m.fileOutput.field))
+      assert.equal(m.fileOutput.overwrite, false)
+    }
+  }
+  assert.equal(added.items.filter(m => m.artifact).length, 8)
+  assert.equal(added.items.filter(m => m.fileOutput).length, 15)
+  assert.equal(added.items.filter(m => m.requiresSubmitConfirmation).length, 19)
+  assert.equal(added.items.filter(m => m.steps?.length > 1).length, 23)
+  for (const [blocker, count] of [['artifact', 17], ['contract', 8], ['multi_step', 2]]) {
+    const group = await catalog('', { blocker })
+    assert.equal(group.total, count)
+    for (const item of group.items) assert.ok((await catalog(item.name)).reason)
   }
 })

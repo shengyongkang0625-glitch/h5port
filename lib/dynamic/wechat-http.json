@@ -125,7 +125,7 @@
         "path": "/wxa/media_check_async"
       },
       "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_mediacheckasync.md",
-      "unsupported": "会提交玩家标识和媒体地址，异步发起审核。"
+      "unsupported": "需提交玩家标识和业务素材地址，尚不能核验素材地址及授权范围。"
     },
     {
       "path": [
@@ -136,8 +136,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -145,8 +144,7 @@
         "method": "POST",
         "path": "/wxa/game/content_spam/msg_sec_check"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamemsgseccheck.md",
-      "unsupported": "会向微信提交玩家标识和文本进行审核。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamemsgseccheck.md"
     },
     {
       "path": [
@@ -167,7 +165,7 @@
         "path": "/wxa/game/content_spam/media_check_sync"
       },
       "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamesecurity.mediacheck.md",
-      "unsupported": "会向微信提交玩家标识和图片地址进行审核。"
+      "unsupported": "需提交玩家标识和图片地址，尚不能核验素材地址及授权范围。"
     },
     {
       "path": [
@@ -241,8 +239,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -250,8 +247,7 @@
         "method": "GET",
         "path": "/cgi-bin/message/wxopen/activityid/create"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_createactivityid.md",
-      "unsupported": "会创建消息活动标识。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_createactivityid.md"
     },
     {
       "path": [
@@ -262,8 +258,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "high-risk-write",
@@ -271,8 +266,7 @@
         "method": "POST",
         "path": "/cgi-bin/message/wxopen/updatablemsg/send"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_setupdatablemsg.md",
-      "unsupported": "会变更已分享消息的状态或内容。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/updatable-message/api_setupdatablemsg.md"
     },
     {
       "path": [
@@ -283,8 +277,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -292,8 +285,7 @@
         "method": "POST",
         "path": "/wxa/getwxacode"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getqrcode.md",
-      "unsupported": "会生成小程序码并返回二进制内容。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getqrcode.md"
     },
     {
       "path": [
@@ -304,8 +296,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -313,8 +304,7 @@
         "method": "POST",
         "path": "/wxa/getwxacodeunlimit"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getunlimitedqrcode.md",
-      "unsupported": "会生成小程序码并返回二进制内容。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_getunlimitedqrcode.md"
     },
     {
       "path": [
@@ -325,8 +315,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -334,8 +323,7 @@
         "method": "POST",
         "path": "/cgi-bin/wxaapp/createwxaqrcode"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_createqrcode.md",
-      "unsupported": "会生成二维码并返回二进制内容。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/qr-code/api_createqrcode.md"
     },
     {
       "path": [
@@ -367,8 +355,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -376,8 +363,7 @@
         "method": "POST",
         "path": "/wxa/generatescheme"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-scheme/api_generatescheme.md",
-      "unsupported": "会创建可用于跳转的 Scheme。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-scheme/api_generatescheme.md"
     },
     {
       "path": [
@@ -388,8 +374,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -397,8 +382,7 @@
         "method": "POST",
         "path": "/wxa/generate_urllink"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-link/api_generateurllink.md",
-      "unsupported": "会生成可用于跳转的 URL Link。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/url-link/api_generateurllink.md"
     },
     {
       "path": [
@@ -524,8 +508,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -533,8 +516,7 @@
         "method": "POST",
         "path": "/tcb/cloudbasereport"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_cloudbasereportapi.md",
-      "unsupported": "会向云开发服务上报数据。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/cloudbase/api_cloudbasereportapi.md"
     },
     {
       "path": [
@@ -608,8 +590,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -617,8 +598,7 @@
         "method": "POST",
         "path": "/wxa/business/gamematch/creatematchrule"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.creatematchrule.md",
-      "unsupported": "会创建新的游戏匹配规则。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.creatematchrule.md"
     },
     {
       "path": [
@@ -629,8 +609,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "high-risk-write",
@@ -638,8 +617,7 @@
         "method": "POST",
         "path": "/wxa/business/gamematch/deletematchrule"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.deletematchrule.md",
-      "unsupported": "会删除游戏匹配规则。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.deletematchrule.md"
     },
     {
       "path": [
@@ -670,8 +648,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "high-risk-write",
@@ -679,8 +656,7 @@
         "method": "POST",
         "path": "/wxa/business/gamematch/setmatchopenstate"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.setmatchidopenstate.md",
-      "unsupported": "会改变玩家可用的匹配规则。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.setmatchidopenstate.md"
     },
     {
       "path": [
@@ -701,7 +677,7 @@
         "path": "/wxa/business/gamematch/updatematchrule"
       },
       "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/gamematch/api_gamematch.updatematchrule.md",
-      "unsupported": "会修改对局匹配规则。"
+      "unsupported": "官方文档仅列出与开关接口相同的参数，未确认如何提交新的匹配规则。"
     },
     {
       "path": [
@@ -743,7 +719,7 @@
         "path": "/wxa/createwxagameroom"
       },
       "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.creategameroom.md",
-      "unsupported": "会创建对局房间，涉及玩家标识。"
+      "unsupported": "需提交房间成员的玩家标识并返回房间访问凭据，未核验成员授权与凭据交付。"
     },
     {
       "path": [

@@ -26,7 +26,7 @@ test('Xiaohongshu catalog separates tools, preflights and mini-game APIs', async
   assert.deepEqual(
     all.providers.map((p) => [p.prefix, p.total, p.callable]),
     [
-      ['xiaohongshu.minitool', 36, 19],
+      ['xiaohongshu.minitool', 36, 21],
       ['xiaohongshu.xmc', 8, 2],
       ['xiaohongshu.api', 2, 0],
     ],
@@ -146,7 +146,14 @@ test('Preflight plans never receive credentials or take a write path', async () 
     await assert.rejects(run(action + '-check', { ...input, token: 'blocked' }, dryRun), invalid)
     await assert.rejects(run(action + '-check', { ...input, source: 'override' }, dryRun), invalid)
     if (['edit', 'submit'].includes(action))
-      await assert.rejects(run(action, input, dryRun), { code: 'WRITE_DISABLED' })
+      {
+        await assert.rejects(run(action, input, dryRun), invalid)
+        const p = await run(action, { ...input, project: home }, dryRun)
+        assert.equal(p.executed, false)
+        assert.equal(p.maySubmit, action === 'submit')
+        assert.equal(p.request.steps.length, action === 'submit' ? 2 : 1)
+        await assert.rejects(run(action, { ...input, project: home, paySetting: { payMode: 0 } }, dryRun), invalid)
+      }
     else await assert.rejects(run(action, input), { code: 'EXECUTE_REQUIRED' })
   }
   for (const input of [{ file: './z.zip' }, { file: '/file.png' }, { file: '/test.zip', type: 'other' }])

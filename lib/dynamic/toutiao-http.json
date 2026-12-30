@@ -56,7 +56,7 @@
         "method": "GET",
         "path": "/mgplatform/api/apps/share/create_activity_id"
       },
-      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/dynamic-sharing/create-activity-id",
       "input": {
         "type": "object",
         "properties": {},
@@ -64,9 +64,7 @@
         "additionalProperties": false
       },
       "output": null,
-      "risk": "write",
-      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
-      "inputKnown": false
+      "risk": "write"
     },
     {
       "path": [
@@ -217,7 +215,7 @@
         "method": "POST",
         "path": "/mgplatform/api/apps/url_link/generate"
       },
-      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/link/generate-link",
       "input": {
         "type": "object",
         "properties": {},
@@ -225,9 +223,7 @@
         "additionalProperties": false
       },
       "output": null,
-      "risk": "write",
-      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
-      "inputKnown": false
+      "risk": "write"
     },
     {
       "path": [
@@ -355,7 +351,7 @@
         "method": "POST",
         "path": "/mgplatform/api/apps/schema/generate"
       },
-      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/schema/generate-schema",
       "input": {
         "type": "object",
         "properties": {},
@@ -363,9 +359,7 @@
         "additionalProperties": false
       },
       "output": null,
-      "risk": "write",
-      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
-      "inputKnown": false
+      "risk": "write"
     },
     {
       "path": [
@@ -447,7 +441,7 @@
         "method": "POST",
         "path": "/mgplatform/api/apps/share/update_dynamic_message"
       },
-      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/sdk-overview",
+      "docs": "https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/social-interaction/team-share-ability/update-dynamic-message",
       "input": {
         "type": "object",
         "properties": {},
@@ -455,9 +449,7 @@
         "additionalProperties": false
       },
       "output": null,
-      "risk": "write",
-      "unsupported": "涉及凭证签发、登录或远程写入，未开放执行。",
-      "inputKnown": false
+      "risk": "write"
     },
     {
       "path": [

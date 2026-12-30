@@ -43,8 +43,9 @@ test('Both games expose separate CLI and HTTP contracts without fetching tokens 
   for (const [channel, methods] of Object.entries(approvals)) {
     const list = await catalog(channel + '.api', { installed: true, callable: true })
     assert.equal(list.origin, 'documented')
-    assert.equal(list.total, Object.keys(methods).length)
-    for (const m of list.items) {
+    const reads = list.items.filter((m) => m.status === 'READ_ALLOWED')
+    assert.equal(reads.length, Object.keys(methods).length)
+    for (const m of reads) {
       const spec = await catalog(m.name)
       assert.equal(spec.auth.refresh, false)
       const rule = methods[spec.path.join(' ')]

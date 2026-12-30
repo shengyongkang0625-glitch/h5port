@@ -41,7 +41,7 @@ function offline() {
   require('node:net').Socket.prototype.connect = block
   require('node:net').Server.prototype.listen = block
   require('node:dgram').createSocket = block
-  const { origin, preview, permit, expected, status, data, failCos, storageStatus } = JSON.parse(
+  const { origin, preview, permit, expected, status, data, failCos, storageStatus, input } = JSON.parse(
     process.env.MOCK,
   )
   const actual = []
@@ -76,6 +76,8 @@ function offline() {
   global.fetch = async (url, options) => {
     const { method, headers, body, redirect } = options
     actual.push({ url: url.href, method, headers, body: body && JSON.parse(body), redirect })
+    if (url.href.endsWith('/config?source=thirdAgent'))
+      return Response.json({ data: { categories: [{ code: 'life', name: 'demo' }], authorizations: [] } })
     return Response.json({ data, message: 'private-response' }, { status })
   }
   if (!storageStatus)
@@ -132,6 +134,11 @@ function offline() {
       headers: { ...common.headers, 'content-type': 'application/json' },
       body: { ...preview, source: 'thirdAgent' },
     },
+    config: { ...common, method: 'GET', url: origin + '/api/sns/v2/creator/red_app/third/config?source=thirdAgent', body: undefined },
+    ...Object.fromEntries(['save', 'base/save'].map(path => [path, {
+      ...common, method: 'POST', url: origin + '/api/sns/v2/creator/red_app/third/' + path,
+      headers: { ...common.headers, 'content-type': 'application/json' }, body: { ...input, source: 'thirdAgent' },
+    }])),
     qr: { qr: data.previewUrl },
   }
   process.on('exit', () => {
@@ -178,6 +185,7 @@ function run(t, native, input, expected, options = {}) {
     cwd,
   ]
   const mock = {
+    input,
     origin,
     preview,
     permit,
@@ -225,7 +233,7 @@ function run(t, native, input, expected, options = {}) {
     assert.equal(fs.statSync(qr).mode & 0o777, 0o600)
     assert.equal(fs.readFileSync(qr).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   }
-  if (expected.includes('preview') || expected.includes('permit')) files.push('phase')
+  if (expected.some(k => ['preview', 'permit', 'base/save', 'save'].includes(k))) files.push('phase')
   files.push('receipt.json')
   assert.deepEqual(fs.readdirSync(cwd).sort(), files.sort())
   const file = path.join(cwd, 'receipt.json')
@@ -298,4 +306,14 @@ test('MiniTool handles actual COS response parsing under Node permissions', sdkO
   const send = (storageStatus) => run(t, 'upload', upload, ['permit', 'put'], { storageStatus })
   assert.equal(send(200).data.fileId, preview.pkgFileId)
   assert.deepEqual(send(403), { ok: false, code: 'STORAGE_REJECTED' })
+})
+
+test('existing app edits send one request and submit checks config before its only write', sdkOnly, (t) => {
+  const edit = { appId: 'app1', appName: 'Demo', slogan: 'Offline', iconFileId: 'demo/icon.png' }
+  const submission = { ...edit, ...preview, coverFileId: 'demo/cover.png', categories: ['life'] }
+  const data = { appId: edit.appId }
+  assert.deepEqual(run(t, 'edit-existing', edit, ['base/save'], { data }), { ok: true, data })
+  assert.deepEqual(run(t, 'submit-existing', submission, ['config', 'save'], { data }), { ok: true, data })
+  assert.equal(run(t, 'submit-existing', submission, ['config', 'save'], { data: { appId: 'other' } }).ok, false)
+  assert.equal(run(t, 'submit-existing', { ...submission, categories: ['other'] }, ['config'], { data }).ok, false)
 })

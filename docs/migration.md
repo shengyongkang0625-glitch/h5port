@@ -1,8 +1,16 @@
+# 0.39.0 → 0.40.0
+
+原有 497 项可调用方法的契约摘要保持不变。用 `lightfold schema --added 0.40 --json` 查 46 项新增调用。其中 19 项需要单独授权。按 `fileOutput` 选择新文件的格式、目录和权限，预演前就要确定结果路径。不得把 TapTap 表单、分享链接、图片或下载内容写入日志。多步骤请求结果未知时，先回查原生状态。
+
+## English upgrade notes
+
+All 497 previously callable methods retain their contract digests. Run `lightfold schema --added 0.40 --json` for 46 new bindings. Nineteen need separate approval. Inspect `fileOutput` and choose a fresh path with the required format and permissions before planning. Keep upload forms, share links, images and downloads out of logs. Reconcile unknown outcomes before any retry.
+
 # 0.38.0 → 0.39.0
 
 原有 473 项可调用方法的契约摘要保持不变。用 `lightfold schema --added 0.39 --json` 查看 24 项新增映射。文件输入、输出位置和目标都要在预演前确定。请检查新契约后重新生成计划。`leyuan.cli.game.arraign` 从仅预演改为可显式执行，必须明确游戏和版本并单独确认提审。测试码由 `leyuan.cli.game.test-qrcode` 独立生成。详见[文件与多步骤调用](catalog.md#新增写入)。
 
-## English upgrade notes
+## 0.39 upgrade notes
 
 All 473 previously callable methods retain their contract digests. Inspect the 24 additional bindings with `lightfold schema --added 0.39 --json`. Set input files, output destinations and targets before planning. Regenerate plans after checking the updated schemas. `leyuan.cli.game.arraign` now accepts explicit execution for one game and version with separate submission approval. Request a test code separately through `leyuan.cli.game.test-qrcode`. See [files and multi-step commands](catalog.md#mapped-writes).
 

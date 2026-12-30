@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { catalog, invoke } from '../lib/api.mjs'
 import { snapshot } from '../lib/dynamic/catalog.mjs'
 import { otherWrite } from '../lib/dynamic/other-write.mjs'
-import { approvedGame, qrLink, versionFetch, writeFetch } from '../lib/dynamic/leyuan-write-fetch.mjs'
+import { approvedGame, qrLink, sharingFetch, versionFetch, writeFetch } from '../lib/dynamic/leyuan-write-fetch.mjs'
 
 const invalid = { code: 'INVALID_ARGUMENT' }
 const dry = (name, input) => invoke(name, { dryRun: true, input })
@@ -95,7 +95,7 @@ test('233 plans bind explicit game and all patch fields, without files, implicit
   for (const values of [{ gameCode }, { ...input, gameVersion: '--latest' }, { ...input, token: 'x' }])
     await assert.rejects(dry(review, values), invalid)
   await assert.rejects(invoke(review, { input, execute: true }), { code: 'WRITE_DISABLED' })
-  for (const key of ['check', 'update', 'auth', 'game.bind', 'game.sharing.create', 'game.sharing.update'])
+  for (const key of ['check', 'update', 'auth', 'game.bind', 'preview'])
     await assert.rejects(dry('233.' + key, {}), { code: 'WRITE_DISABLED' })
 })
 
@@ -265,4 +265,125 @@ test('233 plans require compatible H5 inputs, explicit property type and a new Q
     { url: 'https://example.com' }, { gameVersion: '--help' }])
     await assert.rejects(dry('233.game.update', { ...update, ...patch }), invalid)
   assert.equal(fs.existsSync(qrFile), false)
+})
+
+test('233 creation and bound saves require distinct explicit inputs and separate confirmation', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-233-create-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'sample.zip')
+  fs.writeFileSync(file, archive(new Map([['index.html', '<canvas></canvas>']])))
+  const zip = { file, compatibilityReviewed: true, revenueTypes: [2], isLandscape: false,
+    propertyType: 1, updateDescription: '新增关卡' }
+  const cdn = 'https://cdn.233leyuan.com/'
+  const create = { ...zip, name: '试作', brief: '解密', description: '将木块放在正确的位置',
+    snapshots: [1, 2, 3, 4].map((i) => cdn + i + '.png'), icon: cdn + 'icon.png', cover2: cdn + 'cover.jpg',
+    video: { video: cdn + 'demo.mp4', cover: cdn + 'poster.jpg' } }
+  for (const op of ['game.create', 'game.create.version', 'game.submit', 'publish']) {
+    const name = '233.' + op
+    const input = op === 'game.create' ? create : { ...zip, ...target }
+    const plan = await dry(name, input)
+    assert.equal(plan.maySubmit, true)
+    assert.equal(plan.request.steps[0].command, op === 'game.create' ? 'upload-build' : 'game/list')
+    assert.doesNotMatch(JSON.stringify(plan), /https:|sample.zip|新增关卡/)
+    assert.notEqual((await dry(name, { ...input, revenueTypes: [] })).planSha256, plan.planSha256)
+    for (const patch of [{ revenueTypes: [0, 2] }, { propertyType: 2 }, { compatibilityReviewed: false },
+      { bundleUrl: cdn + 'prebuilt.zip' }, { manifest: 'publish.json' }])
+      await assert.rejects(dry(name, { ...input, ...patch }), invalid)
+    if (op !== 'game.create') await assert.rejects(dry(name, zip), invalid)
+  }
+  for (const icon of ['../secret.png', cdn + 'a.png?sig=x', cdn + '../a.png', 'https://233leyuan.com.fake/a.png',
+    Object.assign(new URL('https://cdn.233leyuan.com/icon.png'), { username: 'user' }).href, 'file:///tmp/icon.png'])
+    await assert.rejects(dry('233.game.create', { ...create, icon }), invalid)
+  await assert.rejects(dry('233.game.create', { ...target, ...create }), invalid)
+})
+
+test('233 sharing hashes PNG and JPEG files and rejects missing fields and incompatible header dimensions', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-233-share-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'test.png')
+  const jpg = path.join(dir, 'test.jpg')
+  const header = Buffer.alloc(33)
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]).copy(header)
+  header.writeUInt32BE(250, 16)
+  header.writeUInt32BE(200, 20)
+  fs.writeFileSync(file, header)
+  fs.writeFileSync(jpg, Buffer.from('ffd8ffe000040000ffc0000b0800c800fa01011100', 'hex'))
+  const input = { gameCode, materialId, file, title: '分享标题', marker: 1 }
+  for (const name of ['233.game.sharing.create', '233.game.sharing.update']) {
+    const plan = await dry(name, input)
+    assert.equal(plan.maySubmit, true)
+    assert.equal(plan.request.artifact.bytes, header.length)
+    assert.notEqual(plan.planSha256, (await dry(name, { ...input, marker: 0 })).planSha256)
+    assert.equal((await dry(name, { ...input, file: jpg })).request.artifact.extension, '.jpg')
+    for (const patch of [{ image: 'https://example.com' }, { title: ' ' }, { title: '✨'.repeat(51) },
+      { materialId: '--arg' }, { marker: 2 }, { gameCode: '' }])
+      await assert.rejects(dry(name, { ...input, ...patch }), invalid)
+  }
+  for (const [width, height] of [[240, 192], [250, 250]]) {
+    header.writeUInt32BE(width, 16)
+    header.writeUInt32BE(height, 20)
+    fs.writeFileSync(file, header)
+    await assert.rejects(dry('233.game.sharing.create', input), invalid)
+  }
+  fs.writeFileSync(jpg, Buffer.from('ffd8ffe0fffe', 'hex'))
+  await assert.rejects(dry('233.game.sharing.update', { ...input, file: jpg }), invalid)
+})
+
+test('233 sharing binds the unique row, uploaded image and exact readback to one save', async () => {
+  const body = { offset: 1, pageSize: 10, condition: { gameCode, materialId } }
+  const image = 'https://cdn.233leyuan.com/test/share.png'
+  const input = { gameCode, materialId, title: '标题', marker: 0, bytes: '42', action: 'update', suffix: '.png' }
+  const response = (data) => Response.json({ code: 200, data })
+  for (const dataList of [[], [row, row], [{ ...row, gameCode: 'wrong' }]]) {
+    const fetch = sharingFetch(async () => response({ dataList }), input)
+    await assert.rejects(fetch(list, request(body)))
+    await assert.rejects(fetch(ticket, request({ suffix: '.png' })))
+  }
+  const creds = { accessKeyId: 'stub', securityToken: 'stub', accessKeySecret: 'stub', bucket: 'bucket-1',
+    endPointDomain: 'oss-cn-hangzhou.aliyuncs.com', key: 'test/share.png', url: image }
+  const results = [{ dataList: [row] }, creds, true, { id: row.id }]
+  let saved
+  const fetch = sharingFetch(async (url, opts) => {
+    assert.equal(opts.redirect, 'error')
+    return response(results.shift())
+  }, { ...input, save: (v) => { saved = v } })
+  await fetch(list, request(body))
+  await fetch(ticket, request({ suffix: '.png' }))
+  await fetch('https://bucket-1.oss-cn-hangzhou.aliyuncs.com/test/share.png', {
+    method: 'PUT', headers: { 'Content-Type': 'image/png', 'Content-Length': '42' },
+  })
+  const change = request({ id: row.id, image, marker: 0, title: input.title })
+  const url = base + 'share/material/update'
+  await fetch(url, change)
+  assert.deepEqual(saved, { id: row.id, image })
+  await assert.rejects(fetch(url, change))
+  const actual = { ...row, image, marker: 0, title: input.title, auditStatus: 0, status: 1 }
+  for (const patch of [{ title: 'stale' }, { marker: 1 }, { image: image + '.old' }, { id: 12 }]) {
+    const verify = sharingFetch(async () => response({ dataList: [{ ...actual, ...patch }] }),
+      { ...input, mode: 'list', saved, verify: () => {} })
+    await assert.rejects(verify(list, request(body)))
+  }
+})
+
+test('233 bound submit and publish cannot create, and new versions cannot reuse the old version number', async () => {
+  const asset = 'https://cdn.233leyuan.com/image.png'
+  const fields = { name: 'demo', properties: [{ type: 1 }], revenueTypes: [],
+    material: { icon: asset, snapshots: Array(4).fill(asset), cover2: asset, description: 'demo',
+      brief: 'demo', video: { video: asset, cover: asset } } }
+  const expected = { ...selected, ...fields }
+  const manifest = { isLandscape: true, bundleUrl: 'https://cdn.233leyuan.com/game.zip', updateDescription: 'new' }
+  const payload = { ...fields, gameCode, material: { ...fields.material, updateDescription: 'new' },
+    packageInfo: { type: 2, isLandscape: true, url: manifest.bundleUrl } }
+  for (const operation of ['publish', 'game/submit', 'game/create/version']) {
+    const results = [{ dataList: [expected] }, { gameCode, upgradeVersion: gameVersion }]
+    const fetch = versionFetch(async () => Response.json({ code: 200, data: results.shift() }), operation,
+      { ...target, operation, expected, manifest })
+    await fetch(queryGame, request(page))
+    await assert.rejects(fetch(ai + 'game/create', request(payload)))
+    if (operation === 'game/create/version')
+      await assert.rejects(fetch(ai + operation, request({ ...payload, packageType: 1024 })))
+    else await fetch(ai + 'game/update', request({ ...payload, upgradeVersion: gameVersion }))
+    assert.equal(results.length, 0)
+    await assert.rejects(fetch(review, request(target)))
+  }
 })

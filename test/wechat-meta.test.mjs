@@ -14,10 +14,11 @@ test('微信小游戏目录、流量主动作和明确适用的通用接口分�
   assert.equal(methods.filter((m) => m.docs.includes('/miniprogram/dev/server/API/')).length, 12)
   assert.equal(byName.size, methods.length)
   assert.equal(methods.length, 60)
-  const reads = methods.filter((m) => !m.unsupported)
-  assert.equal(reads.length, 16)
-  for (const m of reads) {
-    assert.equal(m.risk, 'read')
+  const enabled = methods.filter((m) => !m.unsupported)
+  assert.equal(enabled.length, 28)
+  assert.equal(enabled.filter((m) => m.risk === 'read').length, 16)
+  assert.equal(enabled.filter((m) => ['write', 'high-risk-write'].includes(m.risk)).length, 12)
+  for (const m of enabled) {
     assert.match(m.http.path, /^\/[a-zA-Z0-9_/-]+$/)
     assert.match(m.docs, /^https:\/\/developers\.weixin\.qq\.com\//)
     for (const field of ['appid', 'app_id', 'access_token', 'action', 'url'])

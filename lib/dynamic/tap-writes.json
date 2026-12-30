@@ -1,4 +1,8 @@
 {
+  "package-management upload-mini-app-package": {"currentOnly": true, "form": "uploadMiniAppPackage", "maySubmit": true, "route": "/developer/package-management/v1/upload-mini-app"},
+  "package-management upload-h5-package": {"currentOnly": true, "form": "uploadH5Package", "maySubmit": true, "route": "/developer/package-management/v1/upload-h5"},
+  "package-management upload-apk": {"currentOnly": true, "form": "uploadApk", "maySubmit": true, "route": "/developer/package-management/v1/upload-apk"},
+  "game-sign prepare-code-upload": {"currentOnly": true, "form": "prepareGameSignCodeUpload", "maySubmit": true, "route": "/developer/game-sign/v1/prepare-code-upload"},
   "activity withdraw": {"currentOnly": true, "route": "/developer/activity/v1/withdraw"},
   "app bind-spark-project": {"route": "/developer/app/v1/bind-spark-project"},
   "app cancel-pending-release": {"route": "/developer/app/v1/cancel-pending-release"},

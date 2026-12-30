@@ -4,11 +4,9 @@
 
 面向游戏开发者和 Agent 的游戏平台接口。可以直接查询已授权的游戏，也可以把原始 H5 包构建成不同渠道的交付物。调用方决定何时发布、何时展示广告和如何使用数据。
 
-**0.40.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
+**0.41.0 源码快照。** 使用 Node.js 22.13+。抖音报表工具需要 Node.js 24。安装时需要访问 GitHub 和 npm 依赖仓库。
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/fc16687939b622f1ec7f0dcf152b29a6f8f48bfa.tar.gz
-~~~
+从[公开仓库首页](https://github.com/shengyongkang0625-glitch/lightfold#lightfold)获取固定版本安装命令。
 
 安装成功却提示 `lightfold: command not found` 时，在 macOS 或 Linux 当前终端运行 `export PATH="$(npm prefix -g)/bin:$PATH"`。没有全局写权限时，可用[源码方式](docs/install.md)。
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-预期版本为 `0.40.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
+预期版本为 `0.41.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
 
 **已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
 
@@ -38,22 +36,30 @@ npm ci --ignore-scripts && node bin/lightfold.mjs schema --plannable --json
 
 ## 发现和调用官方接口
 
-[目录](docs/catalog.md)收录 20 个来源的 876 项定义，含 229 项索引、104 项仅提供输入输出定义、**543 项可调用**。可调用项包括 280 项读取、9 项预检、254 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
+[目录](docs/catalog.md)收录 20 个来源的 876 项定义，含 222 项索引、103 项仅提供输入输出定义、**551 项可调用**。可调用项包括 280 项读取、9 项预检、262 项需显式执行的操作。实际调用前请核对本机工具版本和账号权限。
 
-### 0.40 · 文件、分步操作与接口契约
+### 0.41 · 新增 8 项原生调用
 
-0.39 留下的这三类共 73 项。本次接入 **46 项**，包括微信助手和服务端各 12 项、233 乐园 6 项、抖音服务端和 IDE 共 5 项、TapTap 和 Poki 各 4 项、小红书小工具 2 项、支付宝小游戏 1 项。当前共有 231 项映射写入。仍禁用的 193 项里，这三类分别剩 17、2、8 项。用 `--blocker` 筛选后，查具体方法的 `reason`。
+Lightfold 校验参数、文件和确认标志，调用一次官方接口或命令，返回回执。**上层 Agent 负责选择目标、获取授权、衔接步骤和处理结果。**
 
-下例只预演切换已上传的支付宝体验版。先看 `input` 和 `steps`，再检查回执里的 `executed: false` 和 `maySubmit: true`。这表示实际切换前还需要单独确认。
+- TapTap 可申请 Windows 分片上传的短期凭据，包体仍在本地。抖音互动小站可调用官方首屏风格审核。
+- 微信助手可上传单张图片。微信服务端可检查图片、异步检查媒体、创建帧同步房间。
+- 支付宝可上传指定开发版或生成预览。使用可信原生小游戏的临时副本，预览关闭自动推送。
+
+本轮 27 项中，8 项通过离线验证，其中 7 项需单独确认。请将私有 JSON 保存在工程外。另 19 项仍禁用，详见[接口限制](docs/catalog.md#新增写入)。全目录现有 239 项映射写入，185 项禁用写入。0.40 新增的 46 项仍可用。
+
+先查看新增方法，再用示例 ID 预演切换已有的支付宝体验版。回执中的 `maySubmit: true` 表示实际切换还需单独授权。
 
 ~~~sh
+lightfold schema --added 0.41 --json
+lightfold schema douyin.bridge.style-check --json
 lightfold schema --added 0.40 --json
 lightfold schema --blocker contract --json
 lightfold schema alipay.minidev.app.set-experience --json
 lightfold api alipay.minidev.app.set-experience --input '{"appId":"1234567890123456","version":"1.2.3"}' --dry-run --json
 ~~~
 
-新增方法只按离线证据验收。按 `artifact` 准备文件，按 `fileOutput` 指定必填或可选的新文件。TapTap 的 4 个新入口只申请短期上传许可，真实传包另有入口。许可仅保存到私有目录，禁止分享。详见[逐平台限制](docs/catalog.md#新增写入)。
+按 `artifact` 准备文件，按 `fileOutput` 指定必填或可选的新文件。TapTap 在 0.40 新增的 4 个入口只申请短期上传许可，真实传包另有入口。许可仅保存到私有目录，禁止分享。详见[逐平台限制](docs/catalog.md#新增写入)。
 
 ### 0.39 · 文件上传与多步骤调用
 
@@ -116,7 +122,7 @@ lightfold schema douyin --callable --json
 
 ### TapTap 版本兼容
 
-目录 **1.0.133** 支持 94 项读取，**1.0.128** 支持 93 项，缺少 `app.list-packages-v2`。两版分别支持 135 和 109 项映射写入，另各有 6 项显式发行调用。第一条命令需要本机 TapTap CLI。后两条用占位 ID 离线预演查询包体和创建 H5 开发版，不会调用平台。
+目录 **1.0.133** 支持 94 项读取，**1.0.128** 支持 93 项，缺少 `app.list-packages-v2`。两版分别支持 136 和 109 项映射写入，另各有 6 项显式发行调用。第一条命令需要本机 TapTap CLI。后两条用占位 ID 离线预演查询包体和创建 H5 开发版，不会调用平台。
 
 ~~~sh
 lightfold schema taptap --installed --callable --json

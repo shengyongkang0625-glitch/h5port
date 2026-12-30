@@ -27,6 +27,24 @@ const h5 = 'package-management.upload-h5-package'
 const mini = 'package-management.upload-mini-app-package'
 const apk = 'package-management.upload-apk'
 const codes = 'game-sign.prepare-code-upload'
+const windows = 'package-management.upload-windows-package'
+const oss = {
+  provider: 'oss', mode: 'multipart', bucket: 'pkg-fixture', region: 'cn-shanghai', callback: null,
+  endpoint: 'https://oss-cn-shanghai.aliyuncs.com', object_key: 'developer/2/game.zip',
+  credentials: { access_key_id: 'private-id', access_key_secret: 'private-key', security_token: 'private-sts' },
+}
+
+test('Windows multipart permits reject wrong origins, incomplete credentials and expired uploads', () => {
+  const op = spec(windows)
+  const body = { expires_at: expiry, upload: oss }
+  for (const file_name of [' ', 'bad?.zip', 'bad*.exe', '../file', 'client.', 'end '])
+    assert.throws(() => op.argv({ ...scope, file_name }), invalid)
+  assert.ok(op.verify(body, scope))
+  assert.ok(!op.verify({ ...body, expires_at: 1 }, scope))
+  for (const patch of [{ endpoint: 'https://upload.invalid' }, { region: 'cn-test' },
+    { bucket: {} }, { object_key: '../escape' }, { credentials: {} }, { mode: 'form' }])
+    assert.ok(!op.verify({ ...body, upload: { ...oss, ...patch } }, scope))
+})
 
 test('Package permits reject multipart, malformed form fields and unusable handles', () => {
   const action = spec(h5)
@@ -99,6 +117,7 @@ process.stdout.write(fs.readFileSync(__dirname + (args[0] === 'schema' ? '/schem
       [h5, {}, { artifact_id: '9223372036854775807' }],
       [mini, {}, { task_id: 'task-3' }],
       [apk, { file_name: 'build.APK' }, { expires_at: expiry }],
+      [windows, { file_name: 'game.zip' }, { expires_at: expiry }],
       [codes, target, { expire_at: expiry }],
     ]) {
       const resultFile = at(key + '.json')
@@ -111,9 +130,10 @@ process.stdout.write(fs.readFileSync(__dirname + (args[0] === 'schema' ? '/schem
       assert.equal(fs.existsSync(at('calls')), false)
       assert.equal(fs.existsSync(resultFile), false)
       flags.push('--confirm-submit')
-      const expected = key === codes ? ticket : { ...handle, upload }
+      const expected = key === codes ? ticket : { ...handle, upload: key === windows ? oss : upload }
       const result = { ...expected, extra: 'private-extra' }
-      if (result.upload) result.upload = { ...upload, extra: 'private-extra', fields: [{ ...upload.fields[0], extra: 1 }] }
+      if (key === windows) result.upload = { ...oss, credentials: { ...oss.credentials, extra: 'private-extra' } }
+      else if (result.upload) result.upload = { ...upload, extra: 'private-extra', fields: [{ ...upload.fields[0], extra: 1 }] }
       reply(result)
       const sent = call(key, input, ...flags)
       assert.equal(sent.receipt.state, 'dispatched')

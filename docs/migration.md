@@ -1,8 +1,16 @@
+# 0.40.0 → 0.41.0
+
+原有 543 项可调用方法的契约摘要保持一致。用 `lightfold schema --added 0.41 --json` 查 8 项新增调用。授权、目标选择、后续操作和结果核对由调用方负责。私有文件应保存在游戏工程外。所有新增写入只作系统断网验证。
+
+## English upgrade notes
+
+All 543 previously callable methods retain their contract digests. Inspect the eight additions with `lightfold schema --added 0.41 --json`. The caller owns consent, target selection, follow-up and reconciliation. Keep private files outside game projects. Write tests used OS-level network isolation.
+
 # 0.39.0 → 0.40.0
 
 原有 497 项可调用方法的契约摘要保持不变。用 `lightfold schema --added 0.40 --json` 查 46 项新增调用。其中 19 项需要单独授权。按 `fileOutput` 选择新文件的格式、目录和权限，预演前就要确定结果路径。不得把 TapTap 表单、分享链接、图片或下载内容写入日志。多步骤请求结果未知时，先回查原生状态。
 
-## English upgrade notes
+## 0.40 upgrade notes
 
 All 497 previously callable methods retain their contract digests. Run `lightfold schema --added 0.40 --json` for 46 new bindings. Nineteen need separate approval. Inspect `fileOutput` and choose a fresh path with the required format and permissions before planning. Keep upload forms, share links, images and downloads out of logs. Reconcile unknown outcomes before any retry.
 

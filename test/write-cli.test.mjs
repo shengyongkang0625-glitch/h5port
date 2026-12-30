@@ -54,6 +54,7 @@ const probe = args[0] === 'schema' || args[0] === '--help-json'
 process.stdout.write(fs.readFileSync(__dirname + (probe ? '/schema' : '/result')))
 `)
   return {
+    dir,
     call: (method, input, flags) => call(method, input, flags, { TAPTAP_CLI_CONFIG_DIR: dir, TOY_HOME: dir }),
     reply: (data) => fs.writeFileSync(path.join(tools, 'result'), JSON.stringify(data)),
     calls: () => fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8').trim().split('\n').map(JSON.parse) : [],
@@ -152,6 +153,55 @@ test('Toy only adds --yes for the confirmed storage and never retries a mismatch
   assert.equal(other.receipt.state, 'unknown')
   assert.equal(other.receipt.automaticRetry, false)
   assert.deepEqual(calls(), [probe, write, probe, write])
+})
+
+test('Douyin style-check binds a staged image to one task, version and platform', (t) => {
+  const { version, methods } = snapshot('douyin')
+  const m = methods.find((item) => item.path.join(' ') === 'style-check')
+  const { dir, call, calls, reply } = mappedTool(t, 'douyin-interact-bridge-cli', {
+    version,
+    commands: [{
+      path: m.path, help: m.description, writes: true,
+      args: [{ name: 'dir', optional: true, help: m.input.properties.dir.description }],
+      flags: Object.keys(m.binding.flags).map((name) => {
+        const rule = m.input.properties[name]
+        return { name: '--' + name, type: rule.type, choices: rule.enum, default: rule.default, help: rule.description }
+      }),
+    }],
+  })
+  const file = path.join(dir, 'private-fixture.png')
+  fs.writeFileSync(file, PNG.sync.write(new PNG({ width: 2, height: 2 })))
+  const name = 'douyin.bridge.style-check'
+  const input = { task: 't1', version: '0.0.1', platform: 'pc', 'first-screen': file, timeout: '30' }
+  const plan = call(name, input, ['--dry-run'])
+  assert.equal(plan.receipt.state, 'planned')
+  assert.equal(plan.maySubmit, true)
+  const flags = ['--execute', '--confirm-write', plan.planSha256]
+  assert.equal(call(name, input, flags).code, 'CONFIRM_SUBMIT_REQUIRED')
+  flags.push('--confirm-submit')
+  for (const patch of [{ task: 't2' }, { version: '0.0.2' }, { platform: 'mobile' }])
+    assert.equal(call(name, { ...input, ...patch }, flags).code, 'CONFIRM_WRITE_REQUIRED')
+  assert.deepEqual(calls(), [])
+  const review = { version: input.version, platform: input.platform, stage: 3, screenshot: 'sensitive-test' }
+  const result = { ok: true, task_id: input.task, version: input.version, style_check: review }
+  reply(result)
+  const done = call(name, input, flags)
+  assert.equal(done.receipt.state, 'dispatched')
+  assert.deepEqual(done.data, { task_id: input.task, version: input.version })
+  const [probe, write] = calls()
+  assert.deepEqual(probe, ['--help-json'])
+  assert.notEqual(write[8], file)
+  assert.equal(path.basename(write[8]), path.basename(file))
+  assert.equal(fs.existsSync(write[8]), false)
+  assert.deepEqual(write, ['style-check', '--task', 't1', '--version', '0.0.1', '--platform', 'pc',
+    '--first-screen', write[8], '--timeout', '30', '--json'])
+  reply({ ...result, style_check: { ...review, stage: 2 } })
+  const pending = call(name, input, flags)
+  assert.equal(pending.receipt.state, 'unknown')
+  assert.equal(pending.receipt.automaticRetry, false)
+  fs.writeFileSync(file, PNG.sync.write(new PNG({ width: 3, height: 2 })))
+  assert.equal(call(name, input, flags).code, 'CONFIRM_WRITE_REQUIRED')
+  assert.equal(calls().length, 4)
 })
 
 test('the CLI refuses hidden or misplaced submit approval before probing any binary', (t) => {

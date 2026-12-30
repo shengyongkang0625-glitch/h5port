@@ -1,4 +1,5 @@
 {
+  "package-management upload-windows-package": {"currentOnly": true, "form": "uploadWindowsPackage", "maySubmit": true, "route": "/developer/package-management/v1/upload-windows"},
   "package-management upload-mini-app-package": {"currentOnly": true, "form": "uploadMiniAppPackage", "maySubmit": true, "route": "/developer/package-management/v1/upload-mini-app"},
   "package-management upload-h5-package": {"currentOnly": true, "form": "uploadH5Package", "maySubmit": true, "route": "/developer/package-management/v1/upload-h5"},
   "package-management upload-apk": {"currentOnly": true, "form": "uploadApk", "maySubmit": true, "route": "/developer/package-management/v1/upload-apk"},

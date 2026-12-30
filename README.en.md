@@ -4,11 +4,9 @@
 
 Game platform adapters for Node.js and the CLI. Query authorized games by ID or build channel packages from HTML5 files. The caller owns workflow, gameplay, ad placement and reporting decisions.
 
-**0.40.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
+**0.41.0 source snapshot.** Use Node.js 22.13 or later. Douyin reporting requires Node.js 24. The install downloads source from GitHub and dependencies from the npm registry.
 
-~~~sh
-npm install -g --ignore-scripts --allow-remote=root https://github.com/shengyongkang0625-glitch/lightfold/archive/fc16687939b622f1ec7f0dcf152b29a6f8f48bfa.tar.gz
-~~~
+Get the pinned install command from the [public repository](https://github.com/shengyongkang0625-glitch/lightfold#lightfold).
 
 If the shell cannot find `lightfold` after installation, run `export PATH="$(npm prefix -g)/bin:$PATH"` in your current macOS or Linux shell. Without global write access, use the [checkout instructions](docs/install.md#english).
 
@@ -22,7 +20,7 @@ lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-Expect `0.40.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
+Expect `0.41.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
 
@@ -38,22 +36,30 @@ Substitute `node bin/lightfold.mjs` for `lightfold`, or run `npm install -g --ig
 
 ## Discover native APIs
 
-The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 229 index entries, 104 schema-only entries and **543 callable methods** across 280 reads, 9 preflights and 254 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
+The [catalog](docs/catalog.md#english) covers 876 definitions from 20 sources. It lists 222 index entries, 103 schema-only entries and **551 callable methods** across 280 reads, 9 preflights and 262 operations requiring explicit execution. Check the installed tool and account permissions before a live call.
 
-### 0.40 · Files, multi-step calls and API contracts
+### 0.41 · Eight new native calls
 
-**46 of 73** previously blocked operations in these groups now have bindings. WeChat Helper and WeChat server APIs add 12 each, 233 adds six, Douyin APIs and IDE add five, TapTap and Poki add four each, MiniTool adds two and Alipay adds one. There are 231 mapped writes. Of 193 disabled writes, 17 still need file handling, two need multi-step controls and eight need contract verification. Filter by `--blocker` and inspect each method’s `reason`.
+Lightfold checks inputs, files and approval flags, invokes a single native operation and returns a receipt. **The calling agent chooses the target, gets consent, connects steps and decides what to do with the result.**
 
-Plan a switch to an existing Alipay experience build with sample IDs. Read `input` and `steps` first. The plan returns `executed: false` and `maySubmit: true`. Switching builds requires separate approval.
+- TapTap can request short-lived Windows multipart upload credentials. The package bytes stay local. Douyin interactive sites can submit a screenshot for the native style check.
+- WeChat Helper can upload an image. WeChat server APIs support image checks, asynchronous media checks and frame-sync room creation.
+- Alipay can upload a specific development version or create a preview without pushing it to a device. Both use a temporary copy of a trusted native mini game.
+
+These eight bindings passed offline checks. Seven require separate approval. Save private JSON outside the game directory. Of the 27 methods examined, 19 remain disabled. The [catalog](docs/catalog.md#mapped-writes) explains the limits. There are 239 mapped writes in all and 185 disabled writes. The 46 bindings from 0.40 remain available.
+
+Discover the new methods, then try an offline example with sample IDs. Switching to an existing Alipay experience version requires separate approval.
 
 ~~~sh
+lightfold schema --added 0.41 --json
+lightfold schema douyin.bridge.style-check --json
 lightfold schema --added 0.40 --json
 lightfold schema --blocker contract --json
 lightfold schema alipay.minidev.app.set-experience --json
 lightfold api alipay.minidev.app.set-experience --input '{"appId":"1234567890123456","version":"1.2.3"}' --dry-run --json
 ~~~
 
-New bindings have offline evidence only. Inspect `artifact` for input limits and `fileOutput` for required or optional new files. The four new TapTap methods request short-lived upload forms. Transferring bytes is a separate operation. Keep forms in a private directory and never share them. See the [provider limits](docs/catalog.md#mapped-writes).
+Inspect `artifact` for input limits and `fileOutput` for required or optional new files. Four TapTap methods from 0.40 request short-lived upload forms. Transferring bytes is a separate operation. Keep forms in a private directory and never share them. See the [provider limits](docs/catalog.md#mapped-writes).
 
 ### 0.39 · Files and multi-step commands
 
@@ -116,7 +122,7 @@ The Toy example plans a public plaza query. Before running the TapTap query, rep
 
 ### TapTap compatibility
 
-Catalog **1.0.133** supports 94 reads. The earlier **1.0.128** supports 93 and lacks `app.list-packages-v2`. They support 135 and 109 mapped writes respectively, plus six release operations each. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
+Catalog **1.0.133** supports 94 reads. The earlier **1.0.128** supports 93 and lacks `app.list-packages-v2`. They support 136 and 109 mapped writes respectively, plus six release operations each. The first command requires the TapTap CLI. The next two use placeholder IDs to plan a package query and H5 development build creation offline.
 
 ~~~sh
 lightfold schema taptap --installed --callable --json

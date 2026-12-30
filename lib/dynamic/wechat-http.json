@@ -115,8 +115,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -124,8 +123,7 @@
         "method": "POST",
         "path": "/wxa/media_check_async"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_mediacheckasync.md",
-      "unsupported": "需提交玩家标识和业务素材地址，尚不能核验素材地址及授权范围。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_mediacheckasync.md"
     },
     {
       "path": [
@@ -155,8 +153,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -164,8 +161,7 @@
         "method": "POST",
         "path": "/wxa/game/content_spam/media_check_sync"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamesecurity.mediacheck.md",
-      "unsupported": "需提交玩家标识和图片地址，尚不能核验素材地址及授权范围。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamesecurity.mediacheck.md"
     },
     {
       "path": [
@@ -709,8 +705,7 @@
       "input": {
         "type": "object",
         "properties": {},
-        "required": [],
-        "description": "目录仅记录用途与路径，未收录调用参数。"
+        "required": []
       },
       "output": null,
       "risk": "write",
@@ -718,8 +713,7 @@
         "method": "POST",
         "path": "/wxa/createwxagameroom"
       },
-      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.creategameroom.md",
-      "unsupported": "需提交房间成员的玩家标识并返回房间访问凭据，未核验成员授权与凭据交付。"
+      "docs": "https://developers.weixin.qq.com/minigame/dev/api-backend/lock-step/api_lock-step.creategameroom.md"
     },
     {
       "path": [

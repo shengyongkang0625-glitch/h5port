@@ -74,7 +74,6 @@ test('TapTap writes map only reviewed versions and preserve the complete CLI arg
   for (const key of [
     'app agree-sce-agreement', 'member add', 'game-service iap save-delivery-config',
     'qualification save-mini-app-filing',
-    'package-management upload-windows-package',
   ]) assert.equal(spec(key), undefined, key)
   old.methods[0].description += ' changed'
   assert.equal(entries('taptap', old, base).filter((m) => m.mappedWrite).length, 0)

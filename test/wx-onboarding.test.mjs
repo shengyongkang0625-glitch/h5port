@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { PNG } from 'pngjs'
 import { hash, home } from '../lib/core.mjs'
 import { catalog, invoke } from '../lib/api.mjs'
 import { invokeFromCli } from '../lib/dynamic/invoke.mjs'
@@ -82,8 +83,28 @@ test('helper refuses unaudited steps, broad patches, hidden parameters, unrelate
     ['sync', { activeStep: 'qualification' }], ['advance', { stepKey: 'weixin-auth' }],
     ['api.get_app_info', { params: {} }], ['api.confirm_game_type', { gameType: '--help' }],
   ]) await assert.rejects(dry(name, { ...input, ...fields }), invalid)
-  for (const name of ['open', 'api.reset_onboarding', 'api.upload_blob', 'api.submit_qc_info'])
+  for (const name of ['open', 'api.reset_onboarding', 'api.submit_qc_info'])
     await assert.rejects(dry(name, input), { code: 'WRITE_DISABLED' })
+})
+
+test('upload_blob binds one local image to the active AppID and rejects stale confirmation', async t => {
+  const { base, input } = project(t)
+  const name = 'api.upload_blob', localPath = path.join(base, 'screen.png')
+  const args = { ...input, localPath }
+  fs.writeFileSync(localPath, 'invalid')
+  await assert.rejects(dry(name, args), invalid)
+  fs.writeFileSync(localPath, PNG.sync.write(new PNG({ width: 1, height: 1, fill: true })))
+  const plan = await dry(name, args)
+  assert.equal(plan.executed, false)
+  assert.equal(plan.request.artifact.sha256, hash(fs.readFileSync(localPath)))
+  assert.deepEqual(plan.request.command, ['minigame-helper', 'onboarding', 'api', 'upload_blob'])
+  assert.ok(!JSON.stringify(plan).includes(input.confirmedAppId))
+  assert.doesNotMatch(JSON.stringify(plan), /wx-flow-|screen\.png/)
+  await assert.rejects(dry(name, { ...args, confirmedAppId: 'wx' + '1'.repeat(16) }), invalid)
+  await assert.rejects(dry(name, { ...args, params: {} }), invalid)
+  fs.appendFileSync(localPath, 'changed')
+  await assert.rejects(invokeFromCli(prefix + name, { input: args, execute: true }, false, plan.planSha256),
+    { code: 'CONFIRM_WRITE_REQUIRED' })
 })
 
 // A synthetic CLI exercises both sides of the status check without a helper
@@ -159,6 +180,18 @@ test('status recheck fails closed on a degraded flow, a stale version list and p
   assert.equal(fs.existsSync(args.at(-1)), false)
   await assert.rejects(run(confirmations, 'api.confirm_version_review', { ...review, version: '2.0' }), invalid)
   assert.equal(fs.existsSync(marker), false)
+
+  const upload = result => run({ result }, 'api.upload_blob', { localPath: path.join(base, 'shot.png') })
+  const uploaded = { success: true, blobId: 'img-_-123', message: 'private' }
+  assert.deepEqual(await upload(uploaded), { blobId: uploaded.blobId })
+  const call = JSON.parse(fs.readFileSync(marker))
+  assert.deepEqual(call.slice(0, -1), [
+    '--host', 'standalone', '--platform', 'skill', 'onboarding', 'api', 'upload_blob',
+    '--workspace', input.workspace, '--params-file',
+  ])
+  assert.equal(fs.existsSync(call.at(-1)), false)
+  for (const change of [{ success: false }, { appId: 'wrong' }, { blobId: '' }, { blobId: 'https://private/' }])
+    await assert.rejects(upload({ ...uploaded, ...change }))
 })
 
 test('a new draft value preserves private notes and a missing review receipt prevents planning', async t => {

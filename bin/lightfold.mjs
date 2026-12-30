@@ -33,7 +33,7 @@ function help(name) {
       ...(['schema', 'api'].includes(name)
         ? [
             'lightfold schema --writes --json   (mapped, existing and blocked)',
-            'lightfold schema --added 0.40 --json   (new mapped writes in this release)',
+            'lightfold schema --added 0.41 --json   (new mapped writes in this release)',
             'lightfold schema --blocker artifact --json   (why a write is disabled)',
             'Use explicit targets and --input JSON. Inspect artifact, fileOutput and steps. Use --dry-run first and inspect planSha256.',
             'After approval only, repeat with --execute --confirm-write <planSha256>. If maySubmit is true, separately approve --confirm-submit.',
@@ -151,7 +151,7 @@ async function main() {
           schema: 'Input and output documented. No approved execution binding.',
           callable: 'Execution supported. Check credentials, target and status before calling.',
         },
-        additions: 'lightfold schema --added 0.40 --json',
+        additions: 'lightfold schema --added 0.41 --json',
         writes: 'lightfold schema --writes --json / lightfold schema --blocker artifact --json',
         mappedWrites: 'Inspect artifact, fileOutput and steps. Use explicit input and --dry-run. After approval, pass --execute --confirm-write <planSha256> for that input. Also require --confirm-submit if maySubmit is true.',
         counts: 'total and summary describe returned items. Each provider reports full scope plus matched and matchedSummary.',

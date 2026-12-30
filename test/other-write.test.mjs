@@ -68,6 +68,33 @@ test('Toy rejects implicit targets, flags, duplicate UIDs, overflow, partial gra
   assert.equal(toy('video.bind').verify({ toy_id: 12, bvid: bind.video }, bind), false)
 })
 
+test('Douyin rejects implicit targets, invalid timeouts and stale or failed style receipts', () => {
+  const name = 'douyin.bridge.style-check'
+  const { version, methods } = snapshot('douyin')
+  const method = methods.find((m) => m.path.join(' ') === 'style-check')
+  const source = { ...method, tool: 'douyin-interact-bridge-cli', version, name }
+  const binding = otherWrite(source)
+  assert.equal(otherWrite({ ...source, version: '1.3.2' }), undefined)
+  const args = { task: '123', version: '0.0.1', platform: 'mobile', 'first-screen': '/screen.png' }
+  assert.deepEqual(binding.argv(args).slice(-3), ['--timeout', '600', '--json'])
+  for (const field of Object.keys(args)) {
+    const copy = { ...args }
+    delete copy[field]
+    assert.throws(() => binding.argv(copy), invalid)
+  }
+  for (const patch of [{ task: '--help' }, { dir: '/game' }, { version: '@version' }, { platform: 'web' },
+    { timeout: '0' }, { timeout: '601' }, { timeout: 60 }, { token: 'fake' }])
+    assert.throws(() => binding.argv({ ...args, ...patch }), invalid)
+  const review = { version: args.version, platform: args.platform, stage: 3 }
+  const result = { ok: true, task_id: args.task, version: args.version, style_check: review }
+  assert.equal(binding.verify(result, args), true)
+  for (const patch of [{ task_id: '456' }, { version: '0.0.2' }, { ok: false }, { style_check: null }])
+    assert.equal(binding.verify({ ...result, ...patch }, args), false)
+  for (const patch of [{ version: '0.0.2' }, { platform: 'pc' }, { error: 'failed' }, { screenshot_error: 'failed' },
+    { stage: 0 }, { stage: 2 }, { stage: 10 }, { stage: '3' }])
+    assert.equal(binding.verify({ ...result, style_check: { ...review, ...patch } }, args), false)
+})
+
 test('233 plans bind explicit game and all patch fields, without files, implicit state or credentials', async () => {
   const args = { gameCode, animationEnabled: false, message: '' }
   const plan = await dry(sdk, args)

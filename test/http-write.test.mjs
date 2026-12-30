@@ -99,8 +99,7 @@ test('Server writes use a single fixed request, verified receipt and private out
 
 test('Unreviewed routes, invalid combinations, missing secrets and altered plans never dispatch', async (t) => {
   const { dir, fetch } = fixture(t, () => { throw Error('unexpected') })
-  for (const key of ['gamematch.update-match-rule', 'lock-step.create-game-room', 'wxa-sec-check.media-check', 'wxa-sec-check.media-check-async'])
-    await assert.rejects(plan('wechat.api.' + key, {}), { code: 'WRITE_DISABLED' })
+  await assert.rejects(plan('wechat.api.gamematch.update-match-rule', { appId: wx, ...match, open_state: 1 }), { code: 'WRITE_DISABLED' })
   const resultFile = path.join(dir, 'out.json')
   for (const [key, args] of [
     ['qr-code.get-qr-code', { path: 'https://invalid.example', resultFile: path.join(dir, 'a.img') }],

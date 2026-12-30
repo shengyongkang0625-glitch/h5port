@@ -15,14 +15,14 @@ function temporary(t) {
   return dir
 }
 
-test('支付宝仅发现可核实的小游戏命令，下载、推包、调试均不执行，设置体验版需确认', async () => {
+test('支付宝仅发现可核实的小游戏命令，安装和调试不执行，上传、预览和切换体验版需确认', async () => {
   const list = await catalog('alipay.minidev')
   assert.equal(list.providers[0].version, '2.2.5')
   assert.deepEqual(
     list.items.filter((item) => item.callable).map((item) => item.name),
-    [prefix + 'build', latest, prefix + 'app.set-experience'],
+    [prefix + 'build', latest, prefix + 'preview', prefix + 'upload', prefix + 'app.set-experience'],
   )
-  for (const name of ['upload', 'setup-build', 'preview', 'remote-debug']) {
+  for (const name of ['setup-build', 'remote-debug']) {
     await assert.rejects(invoke(prefix + name, { dryRun: true }), { code: 'WRITE_DISABLED' })
     await assert.rejects(invoke(prefix + name), { code: 'WRITE_DISABLED' })
   }
@@ -130,4 +130,40 @@ test('安装目录验证只读检查包与入口，拒绝伪装为相同版本�
     await assert.rejects(invoke(latest, { input: { appId } }), { code })
   }
   assert.equal(fs.existsSync(path.join(dir, 'called')), false)
+})
+
+test('minidev binds the project bytes and explicit target and keeps preview links outside the game', async t => {
+  const dir = temporary(t)
+  const project = path.join(dir, 'game')
+  fs.mkdirSync(project)
+  const file = name => path.join(project, name)
+  const descriptor = id => fs.writeFileSync(file('project.config.json'), JSON.stringify({ appid: id, compileType: 'game' }))
+  descriptor(appId)
+  fs.writeFileSync(file('game.json'), '{}')
+  fs.writeFileSync(file('game.js'), 'console.log(1)')
+  const upload = { appId, project, version: '1.2.3' }
+  const preview = { appId, project, resultFile: path.join(dir, 'preview.json') }
+  const plan = (name, input) => invoke(prefix + name, { input, dryRun: true })
+  const first = await plan('upload', upload)
+  assert.ok(first.maySubmit && (await plan('preview', preview)).maySubmit)
+  assert.ok(!fs.existsSync(preview.resultFile))
+  fs.writeFileSync(file('game.js'), 'console.log(2)')
+  assert.notEqual((await plan('upload', upload)).planSha256, first.planSha256)
+  const invalid = { code: 'INVALID_ARGUMENT' }
+  await assert.rejects(plan('preview', { ...preview, resultFile: file('inside.json') }), invalid)
+  for (const extra of [{ deleteVersion: '1.0.0' }, { experience: true }, { version: '00.00.00' }])
+    await assert.rejects(plan('upload', { ...upload, ...extra }), invalid)
+  descriptor('1111222233334444')
+  await assert.rejects(plan('upload', upload), invalid)
+})
+
+test('minidev requires an exact upload result or a trusted preview link', async () => {
+  const { transferResult } = await import('../lib/dynamic/alipay.mjs')
+  const version = '1.0.1', qrcodeUrl = 'https://qr.alipay.com/example'
+  assert.deepEqual(transferResult({ version }, { version }), { version })
+  assert.deepEqual(transferResult({ version, qrcodeUrl }, {}), { version, qrcodeUrl })
+  for (const fields of [{ ok: false }, { status: 'failed' }, { errorCode: 'rejected' },
+    { appId: 'different' }, { version: '2.0.0' }, { qrcodeUrl }])
+    assert.throws(() => transferResult({ version, ...fields }, { appId, version }), { code: 'OUTCOME_UNKNOWN' })
+  assert.throws(() => transferResult({ version, qrcodeUrl: 'https://alipay.com.example.org/c' }, {}))
 })

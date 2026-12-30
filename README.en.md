@@ -26,6 +26,8 @@ lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":fal
 
 Expect `0.43.0`, then the schema, then a receipt with `receipt.state: "planned"`, `executed: false` and `maySubmit: false`. This checks arguments only. It succeeds even if `./dist` is missing. Replace the string `"101"` with a number to see `INVALID_ARGUMENT` and `fields: ["id"]`. Some descriptions and error text are in Chinese. For automation, use the [status codes and fields](docs/quick-start.md#english).
 
+Use `lightfold --version` for the installed Lightfold version. The JSON field `version: "v0.9.2"` identifies the Toy contract. Some descriptions and permission messages are in Chinese. For automation, branch on `code` and `receipt.state`.
+
 **Already have an HTML5 game?** Run `lightfold ./game.zip --json` beside your game, substituting its filename. Check `summary.built` and `items`, then optionally [check local rendering](docs/quick-start.md#english).
 
 ### 0.43 · Check an existing TapTap ZIP before upload

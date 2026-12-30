@@ -26,6 +26,8 @@ lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":fal
 
 预期版本为 `0.43.0`。最后一条命令返回 `receipt.state: "planned"`、`executed: false`、`maySubmit: false`。它只校验参数，即使 `./dist` 不存在也会通过。将示例中的字符串 `"101"` 改为数字会返回 `INVALID_ARGUMENT` 和 `fields: ["id"]`。
 
+用 `lightfold --version` 查看 Lightfold 版本。示例中 JSON 的 `version: "v0.9.2"` 指 Toy 接口版本。自动化调用按 `code` 和 `receipt.state` 判断结果，不依赖说明文字。
+
 **已有 H5？** 在游戏包旁运行 `lightfold ./game.zip --json`，替换实际文件名。看 `summary.built` 和 `items`，再按需[检查本地首屏](docs/quick-start.md)。整个过程无需手改配置。
 
 ### 0.43 · 上传前检查已有的 TapTap 包

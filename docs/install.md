@@ -70,6 +70,17 @@ Node.js 22 可能输出 SQLite 实验性警告，npm 也可能提示升级。自
 
 Node.js 22 may print an experimental SQLite warning. npm may also print update notices. For automation, pass `--json`, parse stdout only, keep stderr separate and check the exit code.
 
+## 刚发版时找不到新版本 / A new version is missing
+
+如果 `@latest` 刚更新时 npm 报 `ETARGET`，先联网刷新包信息，再重试原命令。若使用的镜像还未同步，请稍后重试。无需删除整个 npm 缓存。
+
+If npm reports `ETARGET` just after a release, refresh the package metadata online and retry your original command. If your registry mirror is still syncing, wait and try again. You can keep your npm cache.
+
+~~~sh
+npm view lightfold-cli dist-tags --prefer-online
+npx -y --prefer-online lightfold-cli@latest --version
+~~~
+
 ## 固定版本与离线使用 / Pinning a version and working offline
 
 为复现构建，先用 `npx -y lightfold-cli@latest --version` 查看版本。把构建和后续复查提示里的 `@latest` 都换成记录的版本，如 `@0.44.1`。离线时只能用 npm 已缓存的版本。若报 `ENOTCACHED`，请先联网去掉 `--offline` 运行一次。

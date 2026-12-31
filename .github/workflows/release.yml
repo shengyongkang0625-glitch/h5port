@@ -83,7 +83,13 @@ jobs:
           file="lightfold-cli-$VERSION.tgz"
           test "$GITHUB_REF_NAME" = "v$VERSION"
           printf '%s  %s\n' "$SHA256" "$file" | sha256sum --strict --check -
-          npm publish "./$file" --access public --tag latest --ignore-scripts --fetch-retries=0 --registry=https://registry.npmjs.org/
+          # A retry of just this job can outlive the build's version check.
+          current="$(npm view lightfold-cli@latest version --prefer-online --registry=https://registry.npmjs.org/)"
+          [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$current" != "$VERSION"
+          test "$(printf '%s\n' "$current" "$VERSION" | sort -V | tail -1)" = "$VERSION"
+          # Leave the tag implicit so npm also applies its own downgrade protection.
+          npm publish "./$file" --access public --ignore-scripts --fetch-retries=0 --registry=https://registry.npmjs.org/
 
   verify:
     needs: [build, publish]

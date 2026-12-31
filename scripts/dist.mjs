@@ -45,6 +45,10 @@ try {
   }
   delete pkg.scripts
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+  // Normalize only the public payload, inside the private temporary directory.
+  // Otherwise an operator's umask changes the digest even for the same Git tree.
+  if (registry) for (const f of entries)
+    fs.chmodSync(path.join(stage, f), f === pkg.bin.lightfold ? 0o755 : 0o644)
   // Both payloads use the same reviewed source. A Node host that only needs
   // module interop should not inherit browser, bundler or CLI dependencies.
   const sdk = path.join(tmp, 'interop')

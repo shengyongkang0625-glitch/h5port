@@ -1,10 +1,10 @@
 # Lightfold
 
-[English](README.en.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [支持渠道](docs/channels.md) · [接口目录](docs/catalog.md) · [接入指南](docs/integration.md)
+[English](README.en.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [平台一览](#支持哪些平台) · [接口目录](docs/catalog.md) · [接入指南](docs/integration.md)
 
-**一款 H5 游戏，四个渠道包。** 用 Lightfold 为 TapTap、微信小游戏、抖音小游戏和 B 站 Toy 打包。开发者和 AI Agent 用同一套命令查找官方接口、预演上传、核对回执。
+**开发者和 AI Agent 共用的游戏发行 CLI。** 同一份 H5 默认打包到 TapTap、微信小游戏、抖音小游戏和 B 站 Toy。你也可以为 233 乐园和 Poki 增加构建目标，或直接把已有 ZIP 交给小红书小工具预检。
 
-![一份 game.zip 生成 TapTap、微信小游戏、抖音小游戏和 B 站 Toy 四个包](https://raw.githubusercontent.com/shengyongkang0625-glitch/lightfold/main/.github/lightfold.svg)
+![Lightfold 提供分平台构建、包体预检、真机预览和数据查询](https://raw.githubusercontent.com/shengyongkang0625-glitch/lightfold/main/.github/lightfold.svg?v=2)
 
 ~~~sh
 npx -y lightfold-cli@latest "./game.zip"
@@ -40,6 +40,70 @@ npx -y lightfold-cli@latest check --root lightfold-example --json
 ~~~
 
 成功时 `counts.checked` 为 `4`。复查自己的游戏时，请用构建返回的 `root` 替换 `lightfold-example`。退出码为 `2` 时，保留成功的包，按[排错指南](docs/quick-start.md)处理受阻渠道。
+
+## 支持哪些平台
+
+**首次导入默认构建四端。** 用 `lightfold channels --json` 查看全部 [14 个构建目标](docs/channels.md)。小红书和 B 站小游戏通过[官方接口目录](docs/catalog.md)单独接入。
+
+| 平台与 CLI 标识 | 可以做什么 |
+| --- | --- |
+| TapTap `taptap` | 默认生成 H5 包，检查目录结构、上传开发版、查询版本与广告资格 |
+| 微信小游戏 `wechat` | 默认生成小游戏包，支持官方编译、预览、上传及留存和广告报表查询 |
+| 抖音小游戏 `toutiao` | 默认生成小游戏包，支持 IDE 编译、扫码预览、真机调试及行为和收入查询 |
+| B 站 Toy `bilibili` | 默认生成网页包，可创建预览、更新作品、查询访问与留存数据 |
+| [233 乐园](docs/catalog.md#五个平台的调用边界) `leyuan` | 构建 H5 ZIP、检查包结构、上传资源，另有作品、版本、测试码和提审接口 |
+| [小红书小工具](docs/catalog.md#小红书) `redminitool` | 直接检查已有 ZIP，授权后可上传、生成真机预览码、查状态和版本历史、编辑及提审 |
+| 抖音互动小站 `douyin` | 用 Canvas 入口生成推荐流工程，由官方工具打包、检查首屏和上传 |
+| Poki `poki` | 构建网页包、上传版本、查询游玩和收益数据。新版本需另行激活 |
+| 4399 H5 `game4399` | 生成根目录含 `index.html` 的 ZIP，在开放平台手动提交 |
+| CrazyGames `crazygames` | 生成接入 SDK v3 的网页包，在开发者门户手动提交 |
+| 支付宝小游戏 `alipay` | 从 Canvas 入口或原生工程开始，支持编译、预览和开发版上传 |
+| 快手小游戏 `kuaishou` | 由 Canvas 入口或原生工程导出，导入快手开发者工具后手动上传 |
+| QQ 小游戏 `qq` | 由 Canvas 入口或原生工程导出 QQ 工程，手动导入开发者工具 |
+| 快游戏联盟 `quickgame` | 从 Canvas 工程生成并检查调试 RPK。签名和上架由厂商平台处理 |
+| 自有 H5 服务 `web` | 生成 ZIP，可交给自有接收服务保存，部署由接收方控制 |
+| B 站小游戏 `bili-sgame` | 可查工具版本与命令帮助，使用独立于 Toy 的账号授权 |
+| 小红书小游戏 `xmc` | 仅开放工具帮助和版本查询。小工具的上传与预览接口不适用 |
+
+首次导入时，`--to` 仅在默认四端中选择。其他构建目标用 `enable` 加入工程。上传前请核对平台权限、工具版本和真机兼容性。
+
+以下命令使用全局安装的 `lightfold`。未全局安装时，把命令开头的 `lightfold` 换成 `npx -y lightfold-cli@latest`。
+
+<details>
+<summary><strong>233 乐园</strong> · 给已有工程增加一个 H5 包</summary>
+
+以下示例假设刚导入了 `game.zip`。把 `./game-port` 换成实际的工程目录。两条命令只在本机启用渠道并生成 ZIP。
+
+~~~sh
+lightfold enable leyuan --root ./game-port --json
+lightfold build --root ./game-port --to leyuan --json
+~~~
+
+在工程目录下按 `results[0].path` 找到 ZIP。将下面的路径换成它的绝对路径。已有 233 包可直接从这里开始。预检需安装 [233 官方工具](docs/catalog.md#五个平台的调用边界)。
+
+~~~sh
+lightfold inspect-artifact leyuan.cli --file /absolute/game.zip --json
+lightfold schema leyuan --callable --json
+~~~
+
+官方预检返回 `zip-structure-only`，只检查包结构。233 乐园有 20 项可调用方法。上传资源、创建作品、更新版本和提审分别执行。
+
+</details>
+
+<details>
+<summary><strong>小红书 XHS</strong> · 从已有 H5 包到真机预览</summary>
+
+`xhs` 包含小工具的 21 项可调用方法，以及小游戏工具的帮助和版本查询。只查小工具时用 `redminitool`。安装[小工具官方 CLI](docs/catalog.md#小红书)后，文件预检无需登录或初始化工程。
+
+~~~sh
+lightfold schema xhs --callable --json
+lightfold inspect-artifact redminitool --file /absolute/game.zip --json
+lightfold schema redminitool.preview --json
+~~~
+
+预检的 `file-only` 仅说明文件检查范围。要生成手机预览码，需先授权托管工程，再分别确认[上传和预览](docs/catalog.md#上传与手机预览)。查询作品状态与历史请使用已核实的作品 `appId`，预览 ID 不能替代它。
+
+</details>
 
 ## 从本地构建到上传前检查
 
@@ -106,9 +170,7 @@ console.log(receipt.state, executed, receipt.contractSha256 === method.contractS
 
 </details>
 
-## 能力与边界
-
-Lightfold 支持 [14 个构建目标](docs/channels.md)，默认选择其中四个。用 `lightfold channels --json` 查看完整列表。
+## 官方接口与接入指南
 
 接口目录收录 20 个来源的 877 项定义。其中 **552 项可调用**，包括 280 项读取、10 项预检和 262 项需显式执行的操作。另有 103 项仅提供输入输出定义，222 项仅提供索引。
 

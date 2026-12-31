@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="216" viewBox="0 0 1080 216" role="img" aria-labelledby="title">
-  <title id="title">Lightfold builds one HTML5 game for TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy</title>
+  <title id="title">Lightfold — build, preflight, preview and analytics across game platforms</title>
   <defs>
-    <radialGradient id="sky" cx=".45" cy=".48" r=".64">
+    <radialGradient id="sky" cx=".38" cy=".48" r=".64">
       <stop stop-color="#1b2342"/><stop offset=".57" stop-color="#0c1020"/><stop offset="1" stop-color="#090b13"/>
     </radialGradient>
     <linearGradient id="blue" x1="0" y1="0" x2="1" y2=".65">
@@ -26,32 +26,39 @@
       <feGaussianBlur stdDeviation="6"/>
     </filter>
     <g id="paths" fill="none">
-      <path stroke="#64eaff" d="M514 108C629 108 656 39 778 39H817"/>
-      <path stroke="#68f0bf" d="M514 108C653 108 667 85 778 85H817"/>
-      <path stroke="#c0abff" d="M514 108C653 108 667 131 778 131H817"/>
-      <path stroke="#ff96cd" d="M514 108C629 108 656 177 778 177H817"/>
+      <path stroke="#64eaff" d="M448 108C530 108 550 39 635 39H664"/>
+      <path stroke="#68f0bf" d="M448 108C540 108 563 85 635 85H664"/>
+      <path stroke="#c0abff" d="M448 108C540 108 563 131 635 131H664"/>
+      <path stroke="#ff96cd" d="M448 108C530 108 550 177 635 177H664"/>
     </g>
   </defs>
   <rect width="1080" height="216" rx="16" fill="url(#sky)"/>
-  <rect x="250" width="540" height="216" fill="url(#dots)"/>
-  <path fill="url(#fan)" d="M514 108C629 108 656 39 778 39V177C656 177 629 108 514 108Z"/>
+  <rect x="250" width="400" height="216" fill="url(#dots)"/>
+  <path fill="url(#fan)" d="M448 108C530 108 550 39 635 39V177C656 177 629 108 514 108Z"/>
   <g font-family="Menlo, Consolas, monospace" font-size="25" fill="#f2f6ff">
-    <text x="105" y="116">game.zip</text>
-    <text x="844" y="47">TapTap</text>
-    <text x="844" y="93">WeChat</text>
-    <text x="844" y="139">Douyin</text>
-    <text x="844" y="185">Bilibili Toy</text>
+    <text x="54" y="116"><tspan fill="#87d8ff">❯ </tspan>lightfold</text>
+    <g font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600">
+      <text x="693" y="47" fill="#64eaff">Build</text>
+      <text x="693" y="93" fill="#68f0bf">Preflight</text>
+      <text x="693" y="139" fill="#c0abff">Preview</text>
+      <text x="693" y="185" fill="#ff96cd">Analytics</text>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-size="23">
+      <text x="830" y="47">TapTap · Poki</text>
+      <text x="830" y="93">233 · WeChat</text>
+      <text x="830" y="139">Xiaohongshu</text>
+      <text x="830" y="185">Douyin · Bilibili Toy</text>
+    </g>
   </g>
-  <path d="M57 89H74L86 101V127H57ZM74 89V101H86M64 98H67M67 103H70M64 108H67M67 113H70M64 118H67" stroke="#d2dcfb" stroke-width="2" fill="none" stroke-linejoin="round"/>
-  <path d="M242 108H480" stroke="url(#beam)" stroke-width="1.7"/>
-  <path d="M242 108L467 104V112Z" fill="url(#beam)" filter="url(#glow)" opacity=".7"/>
+  <path d="M242 108H411" stroke="url(#beam)" stroke-width="1.7"/>
+  <path d="M242 108L403 104V112Z" fill="url(#beam)" filter="url(#glow)" opacity=".7"/>
   <use href="#paths" stroke-width="5" opacity=".42" filter="url(#glow)"/>
   <use href="#paths" stroke-width="1.8"/>
-  <circle cx="817" cy="39" r="4" fill="#64eaff"/>
-  <circle cx="817" cy="85" r="4" fill="#68f0bf"/>
-  <circle cx="817" cy="131" r="4" fill="#c0abff"/>
-  <circle cx="817" cy="177" r="4" fill="#ff96cd"/>
-  <g stroke-linejoin="round" stroke-width=".8">
+  <circle cx="664" cy="39" r="4" fill="#64eaff"/>
+  <circle cx="664" cy="85" r="4" fill="#68f0bf"/>
+  <circle cx="664" cy="131" r="4" fill="#c0abff"/>
+  <circle cx="664" cy="177" r="4" fill="#ff96cd"/>
+  <g transform="translate(-70 0)" stroke-linejoin="round" stroke-width=".8">
     <path d="M411 114L469 31H536L479 114Z" fill="url(#blue)" stroke="#b1eaff"/>
     <path d="M411 114L451 173H519L479 114Z" fill="url(#glass)" stroke="#b9d6ff"/>
     <path d="M451 173L508 90H576L519 173Z" fill="url(#edge)" stroke="#e4d7ff"/>

@@ -21,7 +21,7 @@
 | 支付宝小游戏 `alipay.minidev` | [minidev](https://www.npmjs.com/package/minidev) 小游戏命令 | 2.2.5 | 7 | 5 |
 | 支付宝小游戏 `alipay.api` | [充值状态](https://opendocs.alipay.com/mini-game/9d7eec62_alipay.user.gamecenter.payment.querystatus?pathHash=9005e670)和[虚拟币交易](https://opendocs.alipay.com/mini-game/fd25658e_alipay.user.gamepaycoin.tradeorder.query?scene=common&pathHash=a9652980) | 1.0 | 2 | 0 |
 | 快游戏联盟 `quickgame.qg` | [@quick-game/cli](https://www.npmjs.com/package/@quick-game/cli) | 1.9.0 | 7 | 3 |
-| 小红书小工具 `xiaohongshu.minitool` | [redminitool](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/install.md) 与 [minitool-core](https://www.npmjs.com/package/@skillbuilder/minitool-core) | 0.2.4 / 0.1.10 | 36 | 19（13 读取、4 预检、2 写入） |
+| 小红书小工具 `xiaohongshu.minitool` | [redminitool](https://miniapp-sandbox.xiaohongshu.com/minitool/guide/install.md) 与 [minitool-core](https://www.npmjs.com/package/@skillbuilder/minitool-core) | 0.2.4 / 0.1.10 | 36 | 21（13 读取、4 预检、4 写入） |
 | 小红书小游戏 `xiaohongshu.xmc` | [xhs-mp-cli](https://miniapp.xiaohongshu.com/doc/DC459669) 共用工具 | 2.1.6 | 8 | 2 |
 | 小红书小游戏 `xiaohongshu.api` | [登录及服务端接口](https://miniapp.xiaohongshu.com/doc/DC216918) | 文档 | 2 | 0 |
 

@@ -32,6 +32,19 @@ test('English example builds without running game code and check requires explic
   assert.equal(fs.readdirSync(path.join(cwd, 'lightfold-example', 'delivery')).length, 1)
 })
 
+test('A private dashboard never changes the four game packages', (t) => {
+  const { run } = trial(t)
+  const { root } = JSON.parse(run(0, '--example', '--json').stdout)
+  const builds = () => JSON.parse(run(0, 'build', '--root', root, '--json').stdout)
+    .results.map(({ channel, sha256 }) => [channel, sha256]).sort()
+  const before = builds()
+  assert.equal(before.length, 4)
+  const report = JSON.parse(run(0, 'dashboard', '--root', root, '--no-open', '--json').stdout)
+  assert.equal(report.source, 'live')
+  assert.match(fs.readFileSync(report.path, 'utf8'), /Beacon Bay/)
+  assert.deepEqual(builds(), before)
+})
+
 test('English file guidance preserves other diagnostics and keeps JSON and default output unchanged', (t) => {
   const { cwd, run } = trial(t)
   assert.match(run(1, 'init', 'missing.zip', '--en').stderr, /not found.*--example --en/)

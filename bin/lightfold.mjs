@@ -148,6 +148,8 @@ async function main() {
   options = opts
   if (opts.help && cmd === 'data' && !json)
     return help(cmd) + '\n' + (await import('../lib/data.mjs')).dataHelp
+  if (opts.help && cmd === 'dashboard' && !json)
+    return help(cmd) + '\n' + (await import('../lib/dashboard.mjs')).dashboardHelp
   if (opts.help) return help(cmd)
   const [x, y] = args
   if (cmd === 'schema') {

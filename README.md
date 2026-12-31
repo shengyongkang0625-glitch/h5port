@@ -1,6 +1,6 @@
 # Lightfold
 
-[English](README.en.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [平台一览](#支持哪些平台) · [接口目录](docs/catalog.md) · [接入指南](docs/integration.md)
+[English](README.en.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [平台一览](#支持哪些平台) · [经营看板](#经营看板) · [接口目录](docs/catalog.md) · [接入指南](docs/integration.md)
 
 **开发者和 AI Agent 共用的游戏发行 CLI。** 同一份 H5 默认打包到 TapTap、微信小游戏、抖音小游戏和 B 站 Toy。你也可以为 233 乐园和 Poki 增加构建目标，或直接把已有 ZIP 交给小红书小工具预检。
 
@@ -127,6 +127,18 @@ lightfold inspect-artifact taptap --file /absolute/game.zip --json
 
 例如，TapTap 要求入口为 `<目录>/index.html`。把 `index.html` 直接放在 ZIP 根目录会得到 `INVALID_ARCHIVE_ROOT`。各渠道的[检查范围](docs/integration.md)和[上传要求](docs/channels.md)不同。正式发布前，请在真机复查布局和触控。
 
+## 经营看板
+
+商店页被浏览了多少次？哪些天有活跃设备？点击指标切换趋势，在图下对照各渠道的记录。折线断开表示当天缺报，落在零线上的点表示平台明确返回了零。
+
+**看板先在 GitHub 主分支提供。** [从源码运行](docs/install.md#从源码运行)，将 `../game-port` 换成已有工程目录。已登录 TapTap 官方 CLI 并绑定游戏后，用一条命令只读查询最近 14 个完整自然日。
+
+~~~sh
+node bin/lightfold.mjs dashboard --root ../game-port --online --to taptap --days 14
+~~~
+
+省略 `--online` 和 `--to taptap` 可查看本地已有记录。加 `--no-open --json` 可让 Agent 获取 HTML 路径和日期范围。快照保存在本机，重新运行即可刷新。[数据口径和首次绑定](docs/data.md#dashboard) · [查看预览样本](https://github.com/shengyongkang0625-glitch/lightfold/blob/main/.github/dashboard.png)
+
 ## 让 Agent 预演一次上传
 
 以更新 B 站 Toy 作品为例。先用 `schema` 查看参数和授权要求，再用示例 ID 预演一次。以下命令无需登录，也不会上传文件。
@@ -180,7 +192,12 @@ console.log(receipt.state, executed, receipt.contractSha256 === method.contractS
 | 把 Lightfold 接到现有工具 | [Node.js 与 CLI](docs/integration.md) · [OpenGame 和 EasyGame 实测](docs/maintenance.md) |
 | 复查画面、预览和真机调试 | [首帧与触控](docs/install.md#layout-fix) · [抖音开发者工具](docs/douyin-ide.md) |
 | 核对广告事件和经营数据 | [激励回调](docs/rewards.md) · [数据与对账](docs/data.md) |
+| 准备游戏软著材料 | [软著 Skill](docs/skills/lightfold-copyright/SKILL.md) · [草稿模板](docs/skills/lightfold-copyright/draft.md) |
 | 维护已有项目 | [安装与升级](docs/install.md) · [迁移说明](docs/migration.md) |
+
+**准备软著草稿** · 在源码目录把这句话交给能读取本地文件的 Agent。将 `../my-game` 换成你的原始工程或自有 HTML 文件。
+
+> 按 `docs/skills/lightfold-copyright/SKILL.md` 整理 `../my-game` 的申请信息、操作说明和源码选取清单。注明文件和行号，把权属、日期和缺少的截图留给我确认。只在本地生成草稿。
 
 <details>
 <summary>按平台、权限或版本筛选接口</summary>

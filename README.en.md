@@ -1,6 +1,6 @@
 # Lightfold
 
-[中文](README.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [Platforms](#platforms) · [API catalog](docs/catalog.md#english) · [Integration](docs/integration.md#english)
+[中文](README.md) · [npm](https://www.npmjs.com/package/lightfold-cli) · [Platforms](#platforms) · [Dashboard](#dashboard) · [API catalog](docs/catalog.md#english) · [Integration](docs/integration.md#english)
 
 **One CLI for HTML5 game distribution.** Build for TapTap, WeChat, Douyin and Bilibili Toy by default. Add a 233 Leyuan or Poki build, or take an existing ZIP straight to Xiaohongshu MiniTool. Developers and AI agents share the same commands and receipts.
 
@@ -127,6 +127,18 @@ lightfold inspect-artifact taptap --file /absolute/game.zip --json
 
 TapTap expects `<folder>/index.html`. An `index.html` at the ZIP root returns `INVALID_ARCHIVE_ROOT`. See [what each check covers](docs/integration.md#english) and [platform requirements](docs/channels.md). Test layout and touch controls on a device before release.
 
+## Dashboard
+
+How often did players view your store page? Which days had active devices? Select a metric to see its daily trend and compare channels below. A gap means the report is missing. A point on the zero line means the platform reported zero.
+
+**Available on GitHub main first.** [Run from source](docs/install.md#english) and replace `../game-port` with an existing project. Once you have signed in to the official TapTap CLI and linked the game, fetch the last 14 complete days with a read-only query.
+
+~~~sh
+node bin/lightfold.mjs dashboard --root ../game-port --online --to taptap --days 14
+~~~
+
+Omit `--online --to taptap` to view existing local records. Add `--no-open --json` to return the HTML path and date range to an agent. Run the command again to refresh the local snapshot. The page currently uses Chinese labels. [Setup and metric definitions](docs/data.md#dashboard) · [Screenshot with sample data](https://github.com/shengyongkang0625-glitch/lightfold/blob/main/.github/dashboard.png)
+
 ## Let an agent plan an upload
 
 Suppose an agent wants to update an existing Bilibili Toy project. It can inspect the method first, then plan a call with a sample ID. Both commands work without a platform account.
@@ -180,7 +192,12 @@ The API catalog tracks 877 methods from 20 sources. **552 methods are callable**
 | Integrate an existing tool | [Node.js and CLI](docs/integration.md#english) · [OpenGame and EasyGame comparison](docs/maintenance.md) |
 | Inspect layouts and debug a build | [Frames and touch input](docs/install.md#layout-fix) · [Douyin IDE](docs/douyin-ide.md) |
 | Check ad callbacks and platform data | [Reward receipts](docs/rewards.md) · [Reports and reconciliation](docs/data.md) |
+| Prepare Chinese software copyright materials | [Agent skill](docs/skills/lightfold-copyright/SKILL.md) · [Draft template](docs/skills/lightfold-copyright/draft.md) |
 | Maintain an installation | [Install and update](docs/install.md#english) · [Migration notes](docs/migration.md) |
+
+**Chinese software copyright drafts** · From a source checkout, give the following prompt to an agent that can read local files. Replace `../my-game` with your original project or an HTML file you own.
+
+> Use `docs/skills/lightfold-copyright/SKILL.md` to prepare a local Chinese draft for `../my-game`. Include application details, player instructions and a source selection list with file and line references. Flag ownership, dates and missing screenshots for my review. Do not upload or submit anything.
 
 <details>
 <summary>Filter methods by platform, permission or version</summary>

@@ -41,7 +41,10 @@ async function waitForRelease() {
   throw new Error('Timed out waiting for lightfold-cli@latest and its tarball')
 }
 
-function verifyInstall(cwd, mode) {
+// The version endpoint can update before npm's install metadata reaches every edge.
+class RegistryLag extends Error {}
+
+function verifyInstall(cwd, mode, retry) {
   const spec = published ? 'lightfold-cli@latest' : path.resolve(source)
   const prefix = path.join(cwd, 'prefix')
   const bin = path.join(prefix, 'bin')
@@ -54,11 +57,19 @@ function verifyInstall(cwd, mode) {
     npm_config_cache: path.join(cwd, 'cache'), npm_config_registry: registry,
     npm_config_userconfig: path.join(cwd, 'user.npmrc'), npm_config_globalconfig: path.join(cwd, 'global.npmrc'),
     npm_config_ignore_scripts: 'true', npm_config_audit: 'false', npm_config_fund: 'false',
+    ...(retry && { npm_config_prefer_online: 'true' }),
   }
   function run(cmd, ...args) {
     const result = spawnSync(cmd, args, { cwd, env, encoding: 'utf8', timeout: 120_000 })
+    if (published && result.status !== 0 && /\bETARGET\b/.test(result.stderr))
+      throw new RegistryLag(mode + ' could not resolve latest')
     assert(result.status === 0, mode + ' failed running ' + path.basename(cmd) + ' ' + args[0])
     return result.stdout.trim()
+  }
+  function checkVersion(actual) {
+    if (published && actual !== version && /^\d+\.\d+\.\d+$/.test(actual))
+      throw new RegistryLag(mode + ' resolved ' + actual + ', expected ' + version)
+    assert.equal(actual, version, 'CLI version mismatch')
   }
   let cli
   if (mode === 'npx') {
@@ -69,12 +80,13 @@ function verifyInstall(cwd, mode) {
     run('npm', 'install', ...target, '--ignore-scripts', spec)
     const modules = globalInstall ? path.join(prefix, 'lib/node_modules') : path.join(cwd, 'node_modules')
     const pkg = JSON.parse(fs.readFileSync(path.join(modules, 'lightfold-cli/package.json'), 'utf8'))
-    assert(pkg.name === 'lightfold-cli' && pkg.version === version && !pkg.private, 'Unexpected installed package')
+    assert(pkg.name === 'lightfold-cli' && !pkg.private, 'Unexpected installed package')
+    checkVersion(pkg.version)
     // Require the new global executable before invoking it by name through PATH.
     if (globalInstall) fs.accessSync(path.join(bin, 'lightfold'), fs.constants.X_OK)
     cli = globalInstall ? ['lightfold'] : [path.join(modules, '.bin/lightfold')]
   }
-  assert(run(...cli, '--version') === version, 'CLI version mismatch')
+  checkVersion(run(...cli, '--version'))
   const root = 'lightfold-example'
   function verifyFiles(items, field) {
     assert.deepEqual(items.map(i => i.channel).sort(), ['bilibili', 'taptap', 'toutiao', 'wechat'])
@@ -100,10 +112,17 @@ function verifyInstall(cwd, mode) {
 
 if (published) await waitForRelease()
 for (const mode of [published ? 'npx' : 'local', 'global']) {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
-  try {
-    verifyInstall(cwd, mode)
-  } finally {
-    fs.rmSync(cwd, { recursive: true, force: true })
+  for (let attempt = 0; ; attempt++) {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
+    try {
+      verifyInstall(cwd, mode, attempt > 0)
+      break
+    } catch (err) {
+      if (!(err instanceof RegistryLag) || attempt >= 4) throw err
+      console.warn(err.message + '. Retrying in 15s with a fresh cache.')
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true })
+    }
+    await sleep(15_000)
   }
 }

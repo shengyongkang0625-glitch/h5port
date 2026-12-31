@@ -1,6 +1,6 @@
 {
   "name": "lightfold-cli",
-  "version": "0.44.2",
+  "version": "0.44.3",
   "description": "Lightfold · Game platform APIs and H5 build, preflight and delivery adapters for Node.js and the CLI.",
   "type": "module",
   "main": "./lib/api.mjs",

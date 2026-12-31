@@ -14,6 +14,14 @@ Run this beside your game. Replace the path with your ZIP, standalone HTML file 
 npx -y lightfold-cli@latest "./game.zip" --en
 ~~~
 
+**Prefer a short command?** Install once, then run `lightfold "./game.zip"`. If you have 0.44.2 or earlier, run the install command once to get the updater.
+
+~~~sh
+npm install -g lightfold-cli@latest
+~~~
+
+Starting with 0.44.3, a writable global npm install checks for a newer stable release in the background after a successful import, build, conversion or local check. It checks at most once every 24 hours. Updates apply on the next run after installation finishes. Set `LIGHTFOLD_AUTO_UPDATE=0` to opt out. [Update details and exclusions](docs/install.md#auto-update-en)
+
 No game handy? Run the bundled example in an empty directory.
 
 ~~~sh
@@ -42,10 +50,9 @@ Try an offline Bilibili Toy plan from an empty folder. The examples use macOS or
 npx -y lightfold-cli@latest api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
 ~~~
 
-The first line installs or upgrades the global CLI. The `lightfold` command uses the installed version and never updates itself. To keep using npx, replace `lightfold` at the start of subsequent examples with `npx -y lightfold-cli@latest`.
+The examples below use the global command. With npx, replace the leading `lightfold` with `npx -y lightfold-cli@latest`.
 
 ~~~sh
-npm install -g lightfold-cli@latest
 lightfold --version
 lightfold schema bilibili.toy.update --en --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json

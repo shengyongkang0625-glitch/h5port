@@ -41,26 +41,39 @@ async function waitForRelease() {
   throw new Error('Timed out waiting for lightfold-cli@latest and its tarball')
 }
 
-if (published) await waitForRelease()
-const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
-try {
+function verifyInstall(cwd, mode) {
+  const spec = published ? 'lightfold-cli@latest' : path.resolve(source)
+  const prefix = path.join(cwd, 'prefix')
+  const bin = path.join(prefix, 'bin')
+  // Keep npm and npx from discovering a parent project or its .npmrc.
+  fs.writeFileSync(path.join(cwd, 'package.json'), '{"private":true}\n')
   const env = {
-    HOME: cwd, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH,
+    CI: 'true', HOME: cwd, TMPDIR: cwd,
+    PATH: [bin, path.dirname(process.execPath), '/usr/bin', '/bin'].join(path.delimiter),
+    npm_config_prefix: prefix, npm_config_update_notifier: 'false',
     npm_config_cache: path.join(cwd, 'cache'), npm_config_registry: registry,
     npm_config_userconfig: path.join(cwd, 'user.npmrc'), npm_config_globalconfig: path.join(cwd, 'global.npmrc'),
     npm_config_ignore_scripts: 'true', npm_config_audit: 'false', npm_config_fund: 'false',
   }
   function run(cmd, ...args) {
     const result = spawnSync(cmd, args, { cwd, env, encoding: 'utf8', timeout: 120_000 })
-    assert(result.status === 0, 'Failed running ' + path.basename(cmd) + ' ' + args[0])
+    assert(result.status === 0, mode + ' failed running ' + path.basename(cmd) + ' ' + args[0])
     return result.stdout.trim()
   }
-  if (!published) {
-    run('npm', 'install', '--ignore-scripts', path.resolve(source))
-    const pkg = JSON.parse(fs.readFileSync(path.join(cwd, 'node_modules/lightfold-cli/package.json'), 'utf8'))
+  let cli
+  if (mode === 'npx') {
+    cli = ['npx', '-y', spec]
+  } else {
+    const globalInstall = mode === 'global'
+    const target = globalInstall ? ['-g', '--prefix', prefix] : ['--prefix', cwd]
+    run('npm', 'install', ...target, '--ignore-scripts', spec)
+    const modules = globalInstall ? path.join(prefix, 'lib/node_modules') : path.join(cwd, 'node_modules')
+    const pkg = JSON.parse(fs.readFileSync(path.join(modules, 'lightfold-cli/package.json'), 'utf8'))
     assert(pkg.name === 'lightfold-cli' && pkg.version === version && !pkg.private, 'Unexpected installed package')
+    // Require the new global executable before invoking it by name through PATH.
+    if (globalInstall) fs.accessSync(path.join(bin, 'lightfold'), fs.constants.X_OK)
+    cli = globalInstall ? ['lightfold'] : [path.join(modules, '.bin/lightfold')]
   }
-  const cli = published ? ['npx', '-y', 'lightfold-cli@latest'] : [path.join(cwd, 'node_modules/.bin/lightfold')]
   assert(run(...cli, '--version') === version, 'CLI version mismatch')
   const root = 'lightfold-example'
   function verifyFiles(items, field) {
@@ -82,7 +95,15 @@ try {
   assert(check.allUploaded === false && check.mode === 'local' && check.counts.checked === 4, 'Expected 4 local checks')
   assert(check.results.every(i => i.status === 'checked' && i.level === 'local'), 'Incomplete local check')
   verifyFiles(check.results, 'path')
-  console.log(`lightfold-cli@${version} ${published ? 'npm latest' : 'tarball'} built 4/4, checked 4/4, local only`)
-} finally {
-  fs.rmSync(cwd, { recursive: true, force: true })
+  console.log(`lightfold-cli@${version} ${published ? 'npm latest' : 'tarball'} (${mode}) built 4/4, checked 4/4, local only`)
+}
+
+if (published) await waitForRelease()
+for (const mode of [published ? 'npx' : 'local', 'global']) {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
+  try {
+    verifyInstall(cwd, mode)
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true })
+  }
 }

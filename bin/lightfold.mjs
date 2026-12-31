@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { scheduleUpdate } from '../lib/auto-update.mjs'
 import { englishError, englishResult } from '../lib/english.mjs'
 import { hasProject } from '../lib/compat.mjs'
 import fs from 'node:fs'
@@ -14,7 +15,7 @@ const argv = process.argv.slice(2)
 const version = JSON.parse(fs.readFileSync(path.join(home, 'package.json'))).version
 let json = argv.includes('--json')
 let en = argv.includes('--en')
-let command
+let command, options
 
 function help(name) {
   if (name && !Object.hasOwn(commands, name)) return describe(name)
@@ -144,6 +145,7 @@ async function main() {
   if (argv.length === 1 && ['--version', '-v', 'version'].includes(argv[0])) return version
   const { cmd, args, opts } = parse()
   command = cmd
+  options = opts
   if (opts.help && cmd === 'data' && !json)
     return help(cmd) + '\n' + (await import('../lib/data.mjs')).dataHelp
   if (opts.help) return help(cmd)
@@ -247,6 +249,7 @@ try {
   if (en) englishResult(command, result)
   if (result?.ok === false) process.exitCode = 2
   console.log(typeof result === 'string' && !json ? result : JSON.stringify(result, null, json ? 0 : 2))
+  if (!process.exitCode) scheduleUpdate(command, options)
 } catch (error) {
   process.exitCode = 1
   const badFlag = String(error.code).startsWith('ERR_PARSE_ARGS')

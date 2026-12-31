@@ -14,6 +14,14 @@
 npx -y lightfold-cli@latest "./game.zip"
 ~~~
 
+**常用就装一次全局命令**，以后直接运行 `lightfold "./game.zip"`。如果你在用 0.44.2 或更早的版本，先执行一次下面的命令来安装更新器。
+
+~~~sh
+npm install -g lightfold-cli@latest
+~~~
+
+从 0.44.3 起，当前用户可写的 npm 全局安装会在导入、构建、转换或本地复查成功后，自动在后台检查并安装最新稳定版。每 24 小时最多检查一次，更新完成后下次运行生效。设置 `LIGHTFOLD_AUTO_UPDATE=0` 可关闭。[更新范围与排错](docs/install.md#upgrade)
+
 没有游戏包时，在空目录运行内置示例。
 
 ~~~sh
@@ -42,10 +50,9 @@ npx -y lightfold-cli@latest check --root lightfold-example --json
 npx -y lightfold-cli@latest api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json
 ~~~
 
-下方第一行可安装或升级全局命令。`lightfold` 使用已安装的版本，不会自动升级。也可把命令开头的 `lightfold` 换成 `npx -y lightfold-cli@latest`。
+以下示例使用全局命令。使用 npx 时，把开头的 `lightfold` 换成 `npx -y lightfold-cli@latest`。
 
 ~~~sh
-npm install -g lightfold-cli@latest
 lightfold --version
 lightfold schema bilibili.toy.update --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --json

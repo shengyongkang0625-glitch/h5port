@@ -95,3 +95,9 @@ npx -y lightfold-cli@0.44.1 check --root "./game-port" --verify --en --json
 在返回的 `root` 下查看 `items[].startup.screenshot`，逐端对照宽高比、文字换行和按钮位置。动态画面可能采样到不同帧。上线前仍应在真机确认触控和布局。
 
 Resolve `items[].startup.screenshot` relative to `root`. Compare proportions, text wrapping and button placement. Animated scenes may be captured at different moments. Confirm touch input and layout on a device before release.
+
+### 复查触控 / Check touch input
+
+如需在本机重放点按，请按[小游戏离线试玩](play-mini.md)准备操作步骤。0.44.1 的 `play-mini` 支持 `--json`，请省略 `--en`。界面变化后，先用当前画面确认按钮位置。`expect.finalText` 按子串匹配，`0 / 10` 也会命中 `10 / 10`。重玩后若画面与首屏相同，单靠末帧文字无法证明重玩成功。可以在新一局再操作一次，用首屏没有的完整提示验证结果，并核对末帧截图或存档值。
+
+To replay taps locally, follow the [mini game input guide](play-mini.md). In 0.44.1, use `play-mini` with `--json` and omit `--en`. Check button positions again after a screen change. The `expect.finalText` check matches substrings, so `0 / 10` also matches `10 / 10`. If restarting restores the initial screen, final text alone cannot prove a restart. Make another move, look for a distinct message absent from the initial screen, and check the final screenshot or saved value.

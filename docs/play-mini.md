@@ -1,5 +1,7 @@
 # 从小游戏 ZIP 离线试玩
 
+0.44.1 的 `play-mini` 可用 `--json`，不接受 `--en`。验证重玩时请注意，`expect.finalText` 按子串匹配，`0 / 10` 也会匹配 `10 / 10`。请选择能区分前后状态的完整提示，结合 `items[].finalLabels` 和末帧截图确认结果。
+
 在包含 lightfold.json 的项目里，先完成原始 H5 导入和小游戏适配。安装 Google Chrome。CLI 已包含 playwright-core，无需在游戏目录安装。只测试你信任的游戏。
 
 ~~~sh

@@ -4,20 +4,20 @@
 
 Turn one HTML5 game into local packages for multiple platforms. Developers and agents can use the same CLI to discover official methods, validate inputs and check receipts.
 
-**0.44.1 requires Node.js 22.13+ and npm.** The first run downloads [lightfold-cli](https://www.npmjs.com/package/lightfold-cli). Try it locally without a platform account. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
+**Requires Node.js 22.13+ and npm.** When online, `npx` follows the npm `@latest` tag for the latest stable [lightfold-cli](https://www.npmjs.com/package/lightfold-cli) release and downloads it as needed. Try it locally without a platform account. [Check licensing](NOTICE.md) before shipping the runtime, SDK or templates with a commercial game.
 
 ## Build your game in one command
 
 Run this beside your game. Replace the path with your ZIP, standalone HTML file or web build folder containing `index.html`. Quote paths containing spaces.
 
 ~~~sh
-npx -y lightfold-cli@0.44.1 "./game.zip" --en
+npx -y lightfold-cli@latest "./game.zip" --en
 ~~~
 
 No game handy? Run the bundled example in an empty directory.
 
 ~~~sh
-npx -y lightfold-cli@0.44.1 --example --en
+npx -y lightfold-cli@latest --example --en
 ~~~
 
 Expect `Built 4/4`. Look under `lightfold-example/delivery/<build-id>/` for four ZIPs and `report.json` covering TapTap, WeChat Mini Games, Douyin Mini Games and Bilibili Toy. The build runs locally without executing the game or uploading it. Existing projects are preserved. For a second build, add `--out ./second-build`.
@@ -25,7 +25,7 @@ Expect `Built 4/4`. Look under `lightfold-example/delivery/<build-id>/` for four
 From the same directory, rebuild the example and inspect each target’s hash and warnings. Expect `counts.checked` to be `4`. For your own game, use the project path printed after the build.
 
 ~~~sh
-npx -y lightfold-cli@0.44.1 check --root lightfold-example --en --json
+npx -y lightfold-cli@latest check --root lightfold-example --en --json
 ~~~
 
 - **After a build** open `report.json` and read `items[].warnings`. If a mini game redraws DOM elements on Canvas, test text layout, scrolling and touch controls on a device even when all four packages build.
@@ -39,19 +39,21 @@ npx -y lightfold-cli@0.44.1 check --root lightfold-example --en --json
 Try an offline Bilibili Toy plan from an empty folder. The examples use macOS or Linux shell quoting.
 
 ~~~sh
-npx -y lightfold-cli@0.44.1 api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
+npx -y lightfold-cli@latest api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
 ~~~
 
-For repeated use, install the CLI globally. Otherwise replace `lightfold` at the start of subsequent examples with `npx -y lightfold-cli@0.44.1`.
+The first line installs or upgrades the global CLI. The `lightfold` command uses the installed version and never updates itself. To keep using npx, replace `lightfold` at the start of subsequent examples with `npx -y lightfold-cli@latest`.
 
 ~~~sh
-npm install -g lightfold-cli@0.44.1
+npm install -g lightfold-cli@latest
 lightfold --version
 lightfold schema bilibili.toy.update --en --json
 lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":false}' --dry-run --en --json
 ~~~
 
-Expect CLI version `0.44.1`. The JSON field `version` identifies the Toy contract. The plan returns `receipt.state: "planned"`, `executed: false` and `requiredOutput: ["preview_url"]`. It checks arguments even if `./dist` is missing. A numeric ID returns `INVALID_ARGUMENT` and `fields: ["id"]`. [Install and troubleshoot](docs/install.md#english) · [First steps](docs/quick-start.md#english)
+Check the installed version with `lightfold --version`. To reproduce a build, replace `@latest` in every npx command with the same version, such as `@0.44.1`.
+
+The JSON field `version` identifies the Toy contract. The plan returns `receipt.state: "planned"`, `executed: false` and `requiredOutput: ["preview_url"]`. It checks arguments even if `./dist` is missing. A numeric ID returns `INVALID_ARGUMENT` and `fields: ["id"]`. [Install and troubleshoot](docs/install.md#english) · [First steps](docs/quick-start.md#english)
 
 ### Check an existing TapTap ZIP before upload
 

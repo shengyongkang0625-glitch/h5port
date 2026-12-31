@@ -1,0 +1,88 @@
+// Run against a candidate tarball or the anonymously accessible npm release.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const [source, version, expected] = process.argv.slice(2)
+const published = source === '--public'
+const registry = 'https://registry.npmjs.org/'
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
+assert(/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version), 'Expected X.Y.Z')
+assert(published ? process.argv.length === 5 && /^[a-f0-9]{64}$/i.test(expected)
+  : process.argv.length === 4 && source.endsWith('.tgz'), 'Expected <tarball> X.Y.Z or --public X.Y.Z <sha256>')
+
+async function waitForRelease() {
+  const deadline = Date.now() + 360_000
+  const archive = registry + 'lightfold-cli/-/lightfold-cli-' + version + '.tgz'
+  const get = async url => {
+    const res = await fetch(url + '?t=' + Date.now(), {
+      redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15_000),
+    })
+    if (!res.ok) throw new Error('Registry unavailable')
+    return res
+  }
+  while (Date.now() < deadline) {
+    let manifest, bytes
+    try {
+      manifest = await (await get(registry + 'lightfold-cli/latest')).json()
+      if (manifest.version === version && manifest.name === 'lightfold-cli' && manifest.dist?.tarball === archive)
+        bytes = await (await get(archive)).arrayBuffer()
+    } catch { /* Retry transient registry and propagation errors. */ }
+    if (bytes) {
+      assert(sha256(Buffer.from(bytes)) === expected.toLowerCase(), 'Public tarball SHA256 mismatch')
+      return
+    }
+    await sleep(10_000)
+  }
+  throw new Error('Timed out waiting for lightfold-cli@latest and its tarball')
+}
+
+if (published) await waitForRelease()
+const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
+try {
+  const env = {
+    HOME: cwd, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH,
+    npm_config_cache: path.join(cwd, 'cache'), npm_config_registry: registry,
+    npm_config_userconfig: path.join(cwd, 'user.npmrc'), npm_config_globalconfig: path.join(cwd, 'global.npmrc'),
+    npm_config_ignore_scripts: 'true', npm_config_audit: 'false', npm_config_fund: 'false',
+  }
+  function run(cmd, ...args) {
+    const result = spawnSync(cmd, args, { cwd, env, encoding: 'utf8', timeout: 120_000 })
+    assert(result.status === 0, 'Failed running ' + path.basename(cmd) + ' ' + args[0])
+    return result.stdout.trim()
+  }
+  if (!published) {
+    run('npm', 'install', '--ignore-scripts', path.resolve(source))
+    const pkg = JSON.parse(fs.readFileSync(path.join(cwd, 'node_modules/lightfold-cli/package.json'), 'utf8'))
+    assert(pkg.name === 'lightfold-cli' && pkg.version === version && !pkg.private, 'Unexpected installed package')
+  }
+  const cli = published ? ['npx', '-y', 'lightfold-cli@latest'] : [path.join(cwd, 'node_modules/.bin/lightfold')]
+  assert(run(...cli, '--version') === version, 'CLI version mismatch')
+  const root = 'lightfold-example'
+  function verifyFiles(items, field) {
+    assert.deepEqual(items.map(i => i.channel).sort(), ['bilibili', 'taptap', 'toutiao', 'wechat'])
+    for (const item of items) {
+      const bytes = fs.readFileSync(path.join(cwd, root, item[field]))
+      assert(bytes.length > 0, 'Missing build')
+      assert(bytes.length === item.bytes && sha256(bytes) === item.sha256, 'ZIP verification failed')
+    }
+  }
+  const build = JSON.parse(run(...cli, '--example', '--en', '--json'))
+  assert(build.command === 'init' && build.root === root && build.ok === true, 'Invalid build report')
+  assert(['uploaded', 'submitted', 'published', 'online', 'verificationRequested'].every(k => build[k] === false), 'Expected local build only')
+  assert(build.summary.requested === 4 && build.summary.built === 4 && build.summary.blocked === 0, 'Incomplete build')
+  assert(build.items.every(i => i.status === 'built'), 'Missing build')
+  verifyFiles(build.items, 'package')
+  const check = JSON.parse(run(...cli, 'check', '--root', root, '--en', '--json'))
+  assert(check.command === 'check' && check.ok === true && check.game === build.id, 'Invalid check report')
+  assert(check.allUploaded === false && check.mode === 'local' && check.counts.checked === 4, 'Expected 4 local checks')
+  assert(check.results.every(i => i.status === 'checked' && i.level === 'local'), 'Incomplete local check')
+  verifyFiles(check.results, 'path')
+  console.log(`lightfold-cli@${version} ${published ? 'npm latest' : 'tarball'} built 4/4, checked 4/4, local only`)
+} finally {
+  fs.rmSync(cwd, { recursive: true, force: true })
+}

@@ -89,7 +89,7 @@ test('English catalog summaries, offline plans and rejections preserve the machi
 })
 
 test('English intake preserves filenames, warns about partial builds and prints the actual safe check path', (t) => {
-  const { cwd, run } = trial(t)
+  const { cwd, run } = trial(t, { PATH: '' })
   const name = 'Web Game'
   fs.mkdirSync(path.join(cwd, name))
   fs.writeFileSync(path.join(cwd, name, 'index.html'), '<title>Game</title><button>Start</button><script>let points=0</script>')
@@ -110,16 +110,28 @@ test('English intake preserves filenames, warns about partial builds and prints 
   assert.match(missing.error, /--root/)
   const input = JSON.parse(run(0, '--example', '--en', '--json').stdout)
   assert.doesNotMatch(JSON.stringify(input), /[一-龥]/)
-  for (const [code, command] of [[0, 'check'], [2, 'publish']])
-    assert.doesNotMatch(run(code, command, '--root', input.root, '--en', '--json').stdout, /[一-龥]/)
+  assert.doesNotMatch(run(0, 'check', '--root', input.root, '--en', '--json').stdout, /[一-龥]/)
+  const plan = run(2, 'publish', '--root', input.root, '--en', '--json').stdout
+  assert.doesNotMatch(plan, /[一-龥]/)
+  const toy = JSON.parse(plan).results.find((row) => row.channel === 'bilibili')
+  assert.equal(toy.blockers[0].code, 'MISSING_TOOL')
+  assert.match(toy.blockers[0].message, /Install toy on PATH/)
+  assert.deepEqual(toy.issues, toy.blockers.map((b) => b.message))
 })
 
-test('npx recovery instructions work without a global install', (t) => {
+test('npx follow-up and recovery commands use latest in both languages', (t) => {
   const { run } = trial(t, { npm_command: 'exec' })
-  const version = JSON.parse(fs.readFileSync(path.join(home, 'package.json'))).version
-  const prefix = 'npx -y lightfold-cli@' + version
+  const prefix = 'npx -y lightfold-cli@latest'
   const failed = run(1, './Missing Game.html', '--en')
   assert.ok(failed.stderr.includes(prefix + ' init --example --en'))
   assert.ok(run(1, 'init', '.', '--en').stderr.includes(prefix + ' init'))
-  assert.ok(run(0, '--example', '--en').stdout.includes(prefix + ' check --root'))
+  assert.ok(run(0, '--example', '--en').stdout.includes(prefix + ' check --root lightfold-example --en --json'))
+  assert.ok(run(1, '--example').stderr.includes(prefix + ' check --verify --root lightfold-example'))
+  assert.ok(run(0, '--example', '--out', 'demo').stdout.includes(prefix + ' check --root demo --json'))
+})
+
+test('direct CLI follow-up and recovery commands keep the installed binary', (t) => {
+  const { run } = trial(t, { npm_command: '' })
+  assert.match(run(0, '--example').stdout, /复查已生成的包  lightfold check --root lightfold-example --json/)
+  assert.match(run(1, 'missing.zip', '--en').stderr, /try lightfold init --example --en/)
 })

@@ -4,9 +4,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { assert, hash, home, json } from '../lib/core.mjs'
+import { tagVersion } from './release.mjs'
 
 const registry = process.argv[3] === '--npm-package'
-assert(process.argv.length === (registry ? 4 : 3), 'npm run dist -- <new directory> [--npm-package]')
+assert(registry ? [4, 5].includes(process.argv.length) : process.argv.length === 3,
+  'npm run dist -- <new directory> [--npm-package [vX.Y.Z]]')
+const tagged = process.argv.length === 5 ? tagVersion(process.argv[4]) : null
 const out = path.resolve(process.argv[2])
 assert(!fs.existsSync(out), 'Choose a new output directory')
 const git = (...args) => execFileSync('git', args, { cwd: home, encoding: 'utf8' })
@@ -18,6 +21,8 @@ try {
   git('checkout-index', '--all', '--prefix=' + stage + path.sep)
   const pkgPath = path.join(stage, 'package.json')
   const pkg = json(pkgPath)
+  // A tag overrides only the staged manifests. Never bump or push the checkout in CI.
+  if (tagged) pkg.version = tagged
   const version = pkg.version
   assert(pkg.name === 'lightfold-cli' && pkg.private === true && /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(version), 'Unexpected source manifest')
   const entries = git('ls-files', '-z').split('\0').filter(Boolean)

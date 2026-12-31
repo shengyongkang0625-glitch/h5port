@@ -1,8 +1,8 @@
 # 首次接入
 
-用 `npx -y lightfold-cli@0.44.1 --example` 试跑本地四端构建。接入自己的游戏时替换为 `"./我的游戏.zip"`，复查用 `npx -y lightfold-cli@0.44.1 check --root "./我的游戏-port" --json`，以实际输出的 root 为准。
+用 `npx -y lightfold-cli@latest --example` 试跑本地四端构建。接入自己的游戏时替换为 `"./我的游戏.zip"`，复查用 `npx -y lightfold-cli@latest check --root "./我的游戏-port" --json`，以实际输出的 root 为准。
 
-[安装](install.md)后，以下命令可在空目录运行，无需账号、游戏包或官方 CLI。
+[全局安装](install.md)后，以下命令可在空目录运行，无需账号、游戏包或官方 CLI。
 
 ~~~sh
 lightfold schema bilibili.toy.update --json
@@ -23,9 +23,9 @@ lightfold api bilibili.toy.update --input '{"id":"101","path":"./dist","yes":fal
 
 ## English
 
-Run `npx -y lightfold-cli@0.44.1 --example --en` to build four local packages. Replace `--example` with `"./My Game.zip"` to build your own game. Use the returned root for the next command, for example `npx -y lightfold-cli@0.44.1 check --root "./My Game-port" --en --json`.
+Run `npx -y lightfold-cli@latest --example --en` to build four local packages. Replace `--example` with `"./My Game.zip"` to build your own game. Use the returned root for the next command, for example `npx -y lightfold-cli@latest check --root "./My Game-port" --en --json`.
 
-After [installation](install.md#english), run these in an empty directory without an account, game or platform CLI.
+After [global installation](install.md#english), run these in an empty directory without an account, game or platform CLI.
 
 ~~~sh
 lightfold schema bilibili.toy.update --en --json

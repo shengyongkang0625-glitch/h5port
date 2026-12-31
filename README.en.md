@@ -20,7 +20,7 @@ npx -y lightfold-cli@latest "./game.zip" --en
 npm install -g lightfold-cli@latest
 ~~~
 
-Starting with 0.44.3, a writable global npm install checks for a newer stable release in the background after a successful import, build, conversion or local check. It checks at most once every 24 hours. Updates apply on the next run after installation finishes. Set `LIGHTFOLD_AUTO_UPDATE=0` to opt out. [Update details and exclusions](docs/install.md#auto-update-en)
+Starting with 0.44.3, a writable global npm install checks for a newer stable release in the background after a successful import, build, conversion or local check. A successful check is valid for 24 hours. Updates take effect on the next run after installation finishes. From 0.44.4, a failed check or install can retry on the next eligible command after 15 minutes. Set `LIGHTFOLD_AUTO_UPDATE=0` to opt out. [Update details and exclusions](docs/install.md#auto-update-en)
 
 No game handy? Run the bundled example in an empty directory.
 

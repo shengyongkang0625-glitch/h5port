@@ -20,7 +20,7 @@ npx -y lightfold-cli@latest "./game.zip"
 npm install -g lightfold-cli@latest
 ~~~
 
-从 0.44.3 起，当前用户可写的 npm 全局安装会在导入、构建、转换或本地复查成功后，自动在后台检查并安装最新稳定版。每 24 小时最多检查一次，更新完成后下次运行生效。设置 `LIGHTFOLD_AUTO_UPDATE=0` 可关闭。[更新范围与排错](docs/install.md#upgrade)
+从 0.44.3 起，当前用户可写的 npm 全局安装会在导入、构建、转换或本地复查成功后，自动在后台检查并安装最新稳定版。检查成功后间隔 24 小时，更新完成后下次运行生效。0.44.4 起，联网或安装失败后，最早 15 分钟后再次使用时重试。设置 `LIGHTFOLD_AUTO_UPDATE=0` 可关闭。[更新范围与排错](docs/install.md#upgrade)
 
 没有游戏包时，在空目录运行内置示例。
 

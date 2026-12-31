@@ -35,8 +35,8 @@ npm install --ignore-scripts ../lightfold-src
 
 0.44.3 起，运行 `npm install -g lightfold-cli@latest` 一次即可启用全局自动更新。已安装更早版本的用户也需要先运行一次。用 `lightfold --version` 查看当前版本。
 
-- 导入游戏、运行 `--example` 或 `init`、`build`、`convert`、本地 `check` 成功后，后台最多每 24 小时检查一次 npm 官方源。只安装更高的稳定版。更新不读取游戏内容或 npm 登录信息。新包在独立目录安装并验证版本，完成后下次运行生效。
-- 需要当前用户拥有且可写的 npm 全局目录和 Node.js 自带的 npm。更新器不提权，不执行安装脚本。断网、下载或验证失败时保留当前版本，稍后可重新执行全局安装命令立即升级或修复。
+- 导入游戏、运行 `--example` 或 `init`、`build`、`convert`、本地 `check` 成功后，后台检查 npm 官方源。一次成功检查后，至少 24 小时后再次执行上述命令才会检查。单独运行 `lightfold --version` 只显示本机版本。只安装更高的稳定版。更新不读取游戏内容或 npm 登录信息。新包在独立目录安装并验证版本，完成后下次运行生效。
+- 需要当前用户拥有且可写的 npm 全局目录和 Node.js 自带的 npm。更新器不提权，不执行安装脚本。断网、下载或验证失败时保留当前版本。0.44.4 起，失败后最早 15 分钟后再次使用时重试。0.44.3 的检查间隔仍为 24 小时。无需保持终端开启等待定时任务。
 - 项目依赖、源码链接、npx、CI、帮助、版本查询、接口调用、预演和官方预检不触发后台更新。需要禁止后台联网或固定版本时，在环境中设置 `LIGHTFOLD_AUTO_UPDATE=0`。如需复现构建，优先使用下面的固定版本命令。
 
 安装后找不到命令时，用 `npm prefix -g` 查看全局前缀，在 macOS 和 Linux 上检查其 bin 子目录是否在 PATH 中。用 `command -v lightfold` 或 PowerShell 的 `Get-Command lightfold` 检查命令来源。无全局写权限时可选源码方式。升级后按[迁移说明](migration.md)刷新接口。用 `npm uninstall -g lightfold-cli` 移除全局命令。
@@ -74,8 +74,8 @@ Save the [dynamic API example](../README.en.md) as `plan.mjs` and run `node plan
 
 Run `npm install -g lightfold-cli@latest` once to install the updater included from 0.44.3 onward. Earlier versions need this one-time upgrade. Check the installed version with `lightfold --version`.
 
-- After a successful game import, `--example`, `init`, `build`, `convert` or local `check`, the CLI checks the public npm registry in the background at most once every 24 hours. It installs only newer stable releases. The updater uses an isolated directory and checks the candidate version before switching. The next command after completion uses the new version.
-- The updater needs a writable, user-owned global npm install and the npm bundled with Node.js. It skips install scripts, does not elevate privileges and does not use your game files or npm credentials. Failed downloads or validation leave the current version in place. Rerun the install command for an immediate upgrade or repair.
+- After a successful game import, `--example`, `init`, `build`, `convert` or local `check`, the CLI checks the public npm registry in the background. After a successful check, it waits at least 24 hours and checks again on the next eligible command. Running `lightfold --version` alone only reports the installed version. It installs only newer stable releases. The updater uses an isolated directory and checks the candidate version before switching. The next command after completion uses the new version.
+- The updater needs a writable, user-owned global npm install and the npm bundled with Node.js. It skips install scripts, does not elevate privileges and does not use your game files or npm credentials. Failed downloads or validation leave the current version in place. From 0.44.4, a failed check or install can retry the next time you use an eligible command after 15 minutes. Version 0.44.3 still waits 24 hours. No timer or persistent service is required.
 - Project dependencies, source links, npx, CI, help, version checks, API calls, dry runs and official preflights do not trigger the updater. Set `LIGHTFOLD_AUTO_UPDATE=0` to disable background checks. Use a pinned version for reproducible builds.
 
 If the command is missing, check `npm prefix -g` and PATH. On macOS and Linux, add the prefix's bin directory to PATH. Uninstall with `npm uninstall -g lightfold-cli`.

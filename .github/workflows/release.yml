@@ -106,7 +106,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Verify public bytes and a clean npx install
+      - name: Verify the public package, clean installs and global auto-update
         env:
           VERSION: ${{ needs.build.outputs.version }}
           SHA256: ${{ needs.build.outputs.sha256 }}

@@ -51,6 +51,7 @@ test('global prefix lock, daily cooldown and superseded versions', local, async 
   const lookup = async () => { requests++; return '0.44.3' }
   await Promise.all(Array.from({ length: 6 }, () => refresh(f.root, lookup, f.prepare)))
   assert.equal(f.current(), '0.44.3')
+  assert.equal(fs.readFileSync(path.join(f.root, '.lightfold-update-check'), 'utf8'), '')
   await refresh(f.root, lookup, f.prepare)
   assert.equal(requests, 1)
   fs.utimesSync(path.join(f.root, '.lightfold-update-check'), 1, 1)
@@ -113,6 +114,7 @@ test('network, staging and swap failures preserve the old executable', local, as
       return f.prepare(tmp, v)
     }), new RegExp(fault))
     assert.equal(f.current(), '0.44.2')
+    assert.equal(fs.readFileSync(path.join(f.root, '.lightfold-update-check'), 'utf8'), 'retry')
     assert.deepEqual(fs.readdirSync(f.modules), ['lightfold-cli'])
     await refresh(f.root, () => assert.fail('retry loop'), f.prepare)
   }

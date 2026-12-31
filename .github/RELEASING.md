@@ -6,7 +6,7 @@ From a clean copy of `main`, choose a new stable version above npm’s current `
 git switch main
 git pull --ff-only
 npm view lightfold-cli version
-tag=v0.44.3
+tag=v0.44.5
 git tag "$tag" && git push origin "refs/tags/$tag"
 ```
 
@@ -16,7 +16,7 @@ The workflow runs the test suite in a separate network namespace. Tests requirin
 
 The npm trusted publisher is scoped to this repository, `release.yml` and the `npm` environment. Only the publish job can request an OIDC token. Do not add a long-lived npm secret. Restrict write and tag access to trusted maintainers. The publish job has no checkout or application build steps.
 
-After publication a fresh runner checks the public tarball digest, runs `npx -y lightfold-cli@latest`, builds the example and checks all four ZIPs. This verifies the npm release. It never uploads games to platforms.
+After publication a fresh runner verifies the public tarball digest and both npx and global installs. It then installs the previous stable package from the public registry in a separate prefix. Only that isolated client runs without the CI flag. The ordinary example command triggers the old version’s background updater. The CLI must report the new version and recheck all four ZIPs. No second install command, clock adjustment or manual updater invocation is used. No games are uploaded.
 
 ## Rehearsal and recovery
 

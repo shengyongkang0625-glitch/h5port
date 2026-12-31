@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { newer } from '../lib/auto-update.mjs'
 
 const [source, version, expected] = process.argv.slice(2)
 const published = source === '--public'
@@ -26,15 +27,20 @@ async function waitForRelease() {
     return res
   }
   while (Date.now() < deadline) {
-    let manifest, bytes
+    let manifest, bytes, index
     try {
       manifest = await (await get(registry + 'lightfold-cli/latest')).json()
-      if (manifest.version === version && manifest.name === 'lightfold-cli' && manifest.dist?.tarball === archive)
-        bytes = await (await get(archive)).arrayBuffer()
+      if (manifest.version === version && manifest.name === 'lightfold-cli' && manifest.dist?.tarball === archive) {
+        index = await (await get(registry + 'lightfold-cli')).json()
+        if (index['dist-tags']?.latest === version && index.versions?.[version]?.dist?.integrity === manifest.dist.integrity)
+          bytes = await (await get(archive)).arrayBuffer()
+      }
     } catch { /* Retry transient registry and propagation errors. */ }
     if (bytes) {
       assert(sha256(Buffer.from(bytes)) === expected.toLowerCase(), 'Public tarball SHA256 mismatch')
-      return
+      return Object.keys(index.versions)
+        .filter(v => newer(v, version) && !index.versions[v].deprecated)
+        .sort((a, b) => newer(a, b) ? 1 : -1)[0]
     }
     await sleep(10_000)
   }
@@ -44,8 +50,9 @@ async function waitForRelease() {
 // The version endpoint can update before npm's install metadata reaches every edge.
 class RegistryLag extends Error {}
 
-function verifyInstall(cwd, mode, retry) {
-  const spec = published ? 'lightfold-cli@latest' : path.resolve(source)
+async function verifyInstall(cwd, mode, retry, previous) {
+  const upgrade = mode === 'upgrade'
+  const spec = upgrade ? 'lightfold-cli@' + previous : published ? 'lightfold-cli@latest' : path.resolve(source)
   const prefix = path.join(cwd, 'prefix')
   const bin = path.join(prefix, 'bin')
   // Keep npm and npx from discovering a parent project or its .npmrc.
@@ -66,27 +73,28 @@ function verifyInstall(cwd, mode, retry) {
     assert(result.status === 0, mode + ' failed running ' + path.basename(cmd) + ' ' + args[0])
     return result.stdout.trim()
   }
-  function checkVersion(actual) {
-    if (published && actual !== version && /^\d+\.\d+\.\d+$/.test(actual))
+  function checkVersion(actual, target) {
+    if (published && !upgrade && actual !== target && /^\d+\.\d+\.\d+$/.test(actual))
       throw new RegistryLag(mode + ' resolved ' + actual + ', expected ' + version)
-    assert.equal(actual, version, 'CLI version mismatch')
+    assert.equal(actual, target, 'CLI version mismatch')
   }
+  const initial = upgrade ? previous : version
   let cli
   if (mode === 'npx') {
     cli = ['npx', '-y', spec]
   } else {
-    const globalInstall = mode === 'global'
+    const globalInstall = mode === 'global' || upgrade
     const target = globalInstall ? ['-g', '--prefix', prefix] : ['--prefix', cwd]
     run('npm', 'install', ...target, '--ignore-scripts', spec)
     const modules = globalInstall ? path.join(prefix, 'lib/node_modules') : path.join(cwd, 'node_modules')
     const pkg = JSON.parse(fs.readFileSync(path.join(modules, 'lightfold-cli/package.json'), 'utf8'))
     assert(pkg.name === 'lightfold-cli' && !pkg.private, 'Unexpected installed package')
-    checkVersion(pkg.version)
+    checkVersion(pkg.version, initial)
     // Require the new global executable before invoking it by name through PATH.
     if (globalInstall) fs.accessSync(path.join(bin, 'lightfold'), fs.constants.X_OK)
     cli = globalInstall ? ['lightfold'] : [path.join(modules, '.bin/lightfold')]
   }
-  checkVersion(run(...cli, '--version'))
+  checkVersion(run(...cli, '--version'), initial)
   const root = 'lightfold-example'
   function verifyFiles(items, field) {
     assert.deepEqual(items.map(i => i.channel).sort(), ['bilibili', 'taptap', 'toutiao', 'wechat'])
@@ -96,12 +104,28 @@ function verifyInstall(cwd, mode, retry) {
       assert(bytes.length === item.bytes && sha256(bytes) === item.sha256, 'ZIP verification failed')
     }
   }
+  // Only the isolated consumer process should behave like a normal global install.
+  // One ordinary command triggers the updater. Never run npm again in this prefix.
+  if (upgrade) delete env.CI
   const build = JSON.parse(run(...cli, '--example', '--en', '--json'))
+  env.CI = 'true'
   assert(build.command === 'init' && build.root === root && build.ok === true, 'Invalid build report')
   assert(['uploaded', 'submitted', 'published', 'online', 'verificationRequested'].every(k => build[k] === false), 'Expected local build only')
   assert(build.summary.requested === 4 && build.summary.built === 4 && build.summary.blocked === 0, 'Incomplete build')
   assert(build.items.every(i => i.status === 'built'), 'Missing build')
   verifyFiles(build.items, 'package')
+  if (upgrade) {
+    const modules = path.join(prefix, 'lib/node_modules')
+    const pkg = path.join(modules, 'lightfold-cli/package.json')
+    const deadline = Date.now() + 120_000
+    while (Date.now() < deadline) {
+      await sleep(1000)
+      if (fs.existsSync(path.join(modules, '.lightfold-cli-update-lock'))) continue
+      if (JSON.parse(fs.readFileSync(pkg, 'utf8')).version === version) break
+    }
+    checkVersion(run(...cli, '--version'), version)
+    console.log('Global auto-update verified: ' + previous + ' -> ' + version)
+  }
   const check = JSON.parse(run(...cli, 'check', '--root', root, '--en', '--json'))
   assert(check.command === 'check' && check.ok === true && check.game === build.id, 'Invalid check report')
   assert(check.allUploaded === false && check.mode === 'local' && check.counts.checked === 4, 'Expected 4 local checks')
@@ -110,12 +134,17 @@ function verifyInstall(cwd, mode, retry) {
   console.log(`lightfold-cli@${version} ${published ? 'npm latest' : 'tarball'} (${mode}) built 4/4, checked 4/4, local only`)
 }
 
-if (published) await waitForRelease()
-for (const mode of [published ? 'npx' : 'local', 'global']) {
+const previous = published ? await waitForRelease() : undefined
+const modes = published ? ['npx', 'global'] : ['local', 'global']
+if (published && newer('0.44.3', version)) {
+  assert(previous && !newer(previous, '0.44.3'), 'Missing published predecessor with automatic updates')
+  modes.push('upgrade')
+}
+for (const mode of modes) {
   for (let attempt = 0; ; attempt++) {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'lightfold-install-'))
     try {
-      verifyInstall(cwd, mode, attempt > 0)
+      await verifyInstall(cwd, mode, attempt > 0, previous)
       break
     } catch (err) {
       if (!(err instanceof RegistryLag) || attempt >= 4) throw err
